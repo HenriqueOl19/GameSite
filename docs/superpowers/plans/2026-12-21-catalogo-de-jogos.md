@@ -33,7 +33,7 @@
 
 ---
 
-### Tarefa 0: Ambiente e esqueleto do projeto
+### Task 0: Ambiente e esqueleto do projeto
 
 **Arquivos:**
 - Criar: o projeto Next.js na raiz de `GameSite/`, `vitest.config.ts`, `vitest.setup.ts`, `.env.example`
@@ -49,7 +49,7 @@
 
 ---
 
-### Tarefa 1: Cliente do IGDB (token, limite, novas tentativas)
+### Task 1: Cliente do IGDB (token, limite, novas tentativas)
 
 **Arquivos:**
 - Criar: `src/lib/igdb/token.ts`, `src/lib/igdb/limiter.ts`, `src/lib/igdb/client.ts`, `src/lib/igdb/escape.ts`
@@ -75,7 +75,7 @@
 
 ---
 
-### Tarefa 2: Tipos, URLs de imagem e mappers
+### Task 2: Tipos, URLs de imagem e mappers
 
 **Arquivos:**
 - Criar: `src/lib/catalog/types.ts`, `src/lib/catalog/images.ts`, `src/lib/catalog/mappers.ts`, `src/lib/igdb/constants.ts`
@@ -113,7 +113,7 @@
 
 ---
 
-### Tarefa 3: Estilos (tabela, busca local, filtro) e conferência no IGDB
+### Task 3: Estilos (tabela, busca local, filtro) e conferência no IGDB
 
 **Arquivos:**
 - Criar: `scripts/igdb-inspect.mjs`, `src/lib/catalog/styles.ts`
@@ -143,7 +143,7 @@
 
 ---
 
-### Tarefa 4: Consultas do catálogo (em alta, sempre populares, estilo, jogo, busca)
+### Task 4: Consultas do catálogo (em alta, sempre populares, estilo, jogo, busca)
 
 **Arquivos:**
 - Criar: `src/lib/catalog/ranking.ts` (lógica pura), `src/lib/catalog/catalog.ts` (chama o IGDB)
@@ -178,7 +178,7 @@
 
 ---
 
-### Tarefa 5: Layout, cabeçalho com busca, API de sugestões e componentes de jogo
+### Task 5: Layout, cabeçalho com busca, API de sugestões e componentes de jogo
 
 **Arquivos:**
 - Criar: `src/app/api/sugestoes/route.ts`, `src/components/Header.tsx`, `src/components/SearchBox.tsx` (`"use client"`), `src/components/GameCard.tsx`, `src/components/GameRow.tsx`, `src/components/GameGrid.tsx`, `src/app/not-found.tsx`
@@ -203,7 +203,7 @@
 
 ---
 
-### Tarefa 6: Página inicial (vitrine)
+### Task 6: Página inicial (vitrine)
 
 **Arquivos:**
 - Criar: `src/components/Hero.tsx`, `src/lib/catalog/home.ts`
@@ -225,7 +225,7 @@
 
 ---
 
-### Tarefa 7: Página do jogo
+### Task 7: Página do jogo
 
 **Arquivos:**
 - Criar: `src/app/jogo/[slug]/page.tsx`
@@ -245,7 +245,7 @@
 
 ---
 
-### Tarefa 8: Página do estilo
+### Task 8: Página do estilo
 
 **Arquivos:**
 - Criar: `src/app/estilo/[slug]/page.tsx`, `src/components/SortTabs.tsx`
@@ -269,7 +269,7 @@
 
 ---
 
-### Tarefa 9: Página de resultados da busca
+### Task 9: Página de resultados da busca
 
 **Arquivos:**
 - Criar: `src/app/busca/page.tsx`
@@ -289,7 +289,7 @@
 
 ---
 
-### Tarefa 10: Conferência final e publicação
+### Task 10: Conferência final e publicação
 
 - [ ] **Passo 1: Conferir em `npm run dev`.** Na página inicial, nenhum jogo do destaque ou de "Em alta agora" foi lançado há mais de 12 meses (confira os anos), e Minecraft, GTA V ou Fortnite, se aparecerem, estão só em "Sempre populares". Buscar "Elden Ring" leva à página do jogo, e buscar "souls" sugere o estilo Soulslike. `/jogo/nao-existe` e `/estilo/nao-existe` mostram a 404 em português. Tire prints e mostre ao usuário.
 - [ ] **Passo 2: Conferir o ranking à mão.** Compare os 10 primeiros de "Em alta agora" com o top atual da Steam e da Twitch. Se a lista parecer estranha, avalie trocar para o tipo 1 (Visitas) ou combinar os dois, conforme a especificação, e registre a decisão.
