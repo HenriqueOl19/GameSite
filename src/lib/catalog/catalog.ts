@@ -5,7 +5,8 @@ import { escapeApicalypse } from "@/lib/igdb/escape";
 import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary } from "./mappers";
 import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
-import type { GameDetail, GameSummary, Style } from "./types";
+import { mapTimeToBeat } from "./ficha";
+import type { GameDetail, GameSummary, Style, TimeToBeat } from "./types";
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
 export type StyleSort = "em-alta" | "melhores" | "lancamentos";
@@ -128,7 +129,23 @@ export async function getJogo(slug: string): Promise<GameDetail | null> {
     `fields ${GAME_DETAIL_FIELDS}; where slug = "${escapeApicalypse(slug)}"; limit 1;`,
     { revalidate: REVALIDATE.game },
   );
-  return raw.length ? mapGameDetail(raw[0], findStyle) : null;
+  if (!raw.length) return null;
+  const game = mapGameDetail(raw[0], findStyle);
+  return { ...game, timeToBeat: await getTempoParaZerar(game.id) };
+}
+
+/** Tempo para zerar do IGDB. Se a consulta falhar, a página do jogo aparece sem essa parte. */
+async function getTempoParaZerar(gameId: number): Promise<TimeToBeat | null> {
+  try {
+    const raw = await igdbQuery<unknown>(
+      "game_time_to_beats",
+      `fields hastily,normally,completely,count; where game_id = ${gameId}; limit 1;`,
+      { revalidate: REVALIDATE.game },
+    );
+    return mapTimeToBeat(raw[0]);
+  } catch {
+    return null;
+  }
 }
 
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {

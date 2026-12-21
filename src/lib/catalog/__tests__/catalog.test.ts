@@ -178,6 +178,38 @@ describe("getJogo", () => {
     await getJogo('x"; fields *');
     expect(bodyFor("games")).toContain('where slug = "x; fields *"');
   });
+
+  const TTB = { hastily: 156960, normally: 414000, completely: 623880, count: 29 };
+
+  it("busca o tempo para zerar pelo id do jogo e preenche a ficha", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => (endpoint === "games" ? [fixture] : [TTB]));
+    const g = await getJogo("elden-ring");
+    const body = bodyFor("game_time_to_beats");
+    expect(body).toContain("where game_id = 119133");
+    expect(body).toContain("limit 1");
+    expect(g?.timeToBeat).toEqual(TTB);
+  });
+
+  it("se o tempo para zerar falhar, o jogo continua vindo, sem essa parte", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => {
+      if (endpoint === "games") return [fixture];
+      throw new Error("fora do ar");
+    });
+    const g = await getJogo("elden-ring");
+    expect(g?.name).toBe("Elden Ring");
+    expect(g?.timeToBeat).toBeNull();
+  });
+
+  it("sem registro de tempo, timeToBeat é null", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => (endpoint === "games" ? [fixture] : []));
+    await expect(getJogo("elden-ring")).resolves.toMatchObject({ timeToBeat: null });
+  });
+
+  it("jogo não encontrado não busca o tempo", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await getJogo("nao-existe");
+    expect(bodiesFor("game_time_to_beats")).toEqual([]);
+  });
 });
 
 describe("buscarJogos", () => {

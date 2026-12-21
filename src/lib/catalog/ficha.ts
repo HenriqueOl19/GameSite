@@ -1,4 +1,4 @@
-import type { ClassInd, PortugueseSupport } from "./types";
+import type { ClassInd, PortugueseSupport, TimeToBeat } from "./types";
 
 type Raw = Record<string, unknown>;
 const list = (raw: unknown, key: string): unknown[] => {
@@ -61,4 +61,24 @@ export function mapGameModes(raw: unknown): number[] {
   return list(raw, "game_modes")
     .map((m) => (typeof m === "number" ? m : (m as Raw)?.id))
     .filter((id): id is number => typeof id === "number" && id in GAME_MODE_LABEL);
+}
+
+const positive = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
+
+/** Tempo para zerar (segundos). Zero ou ausente vira null; sem nenhum dos três tempos, devolve null. */
+export function mapTimeToBeat(raw: unknown): TimeToBeat | null {
+  const r = (raw ?? {}) as Raw;
+  const result: TimeToBeat = {
+    hastily: positive(r.hastily),
+    normally: positive(r.normally),
+    completely: positive(r.completely),
+    count: positive(r.count),
+  };
+  return result.hastily === null && result.normally === null && result.completely === null ? null : result;
+}
+
+/** "44 h", arredondando para a hora mais próxima; abaixo de 1 hora, "menos de 1 h". */
+export function formatHours(seconds: number): string {
+  if (seconds < 3600) return "menos de 1 h";
+  return `${Math.round(seconds / 3600)} h`;
 }
