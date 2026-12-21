@@ -27,6 +27,8 @@ function send(endpoint: string, body: string, token: string, clientId: string, r
         "Content-Type": "text/plain",
       },
       body,
+      // POST com Authorization só entra no cache do Next com force-cache explícito.
+      cache: "force-cache",
       next: { revalidate },
     } as RequestInit),
   );

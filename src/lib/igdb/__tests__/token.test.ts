@@ -28,6 +28,17 @@ describe("getAccessToken", () => {
     expect(init.method).toBe("POST");
   });
 
+  it("guarda o token no cache compartilhado do Next por 1 dia", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(tokenResponse("tok1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { getAccessToken } = await import("../token");
+
+    await getAccessToken();
+    const init = fetchMock.mock.calls[0][1];
+    expect(init.cache).toBe("force-cache");
+    expect(init.next).toEqual({ revalidate: 86400 });
+  });
+
   it("reaproveita o token enquanto ele é válido", async () => {
     const fetchMock = vi.fn().mockResolvedValue(tokenResponse("tok1"));
     vi.stubGlobal("fetch", fetchMock);
@@ -49,6 +60,7 @@ describe("getAccessToken", () => {
     await getAccessToken();
     await expect(getAccessToken({ forceRefresh: true })).resolves.toBe("tok2");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][1].cache).toBe("no-store");
   });
 
   it("falha com mensagem clara sem credenciais", async () => {

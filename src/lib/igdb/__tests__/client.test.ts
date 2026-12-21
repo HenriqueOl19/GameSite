@@ -32,6 +32,7 @@ describe("igdbQuery", () => {
     expect(init.headers["Client-ID"]).toBe("cid");
     expect(init.headers.Authorization).toBe("Bearer tok");
     expect(init.next).toEqual({ revalidate: 60 });
+    expect(init.cache).toBe("force-cache");
   });
 
   it("com 401 renova o token e tenta de novo uma vez", async () => {
