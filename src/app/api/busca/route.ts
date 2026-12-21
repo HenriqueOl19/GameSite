@@ -8,10 +8,14 @@ export async function GET(request: Request) {
   }
 
   const styles = searchStyles(q).map(({ slug, name }) => ({ slug, name }));
-  const games = await buscarJogos(q).catch(() => []);
-
-  return Response.json(
-    { games, styles },
-    { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
-  );
+  try {
+    const games = await buscarJogos(q);
+    return Response.json(
+      { games, styles },
+      { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
+    );
+  } catch {
+    // Falha do IGDB: devolve só os estilos e não deixa a CDN guardar essa resposta incompleta.
+    return Response.json({ games: [], styles }, { headers: { "Cache-Control": "no-store" } });
+  }
 }

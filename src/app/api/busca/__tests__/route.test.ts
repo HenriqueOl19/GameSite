@@ -33,5 +33,6 @@ describe("GET /api/busca", () => {
     const body = await res.json();
     expect(body.games).toEqual([]);
     expect(body.styles.length).toBeGreaterThan(0);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 });

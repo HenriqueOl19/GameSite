@@ -24,13 +24,21 @@ export default async function SearchPage({ searchParams }: Props) {
   }
 
   const styles = searchStyles(q, 10);
-  const games = await buscarJogos(q, 30).catch(() => []);
+  const found = await buscarJogos(q, 30).then(
+    (games) => ({ games, failed: false }),
+    () => ({ games: [], failed: true }),
+  );
+  const { games, failed } = found;
 
   return (
     <div className="pt-8">
       <h1 className="text-2xl font-bold text-white">Resultados para &ldquo;{q}&rdquo;</h1>
 
-      {styles.length === 0 && games.length === 0 && (
+      {failed && (
+        <p className="mt-6 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
+      )}
+
+      {!failed && styles.length === 0 && games.length === 0 && (
         <p className="mt-6 text-zinc-400">Nada encontrado para &quot;{q}&quot;.</p>
       )}
 

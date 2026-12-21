@@ -48,5 +48,7 @@ describe("página de resultados da busca", () => {
     buscarJogos.mockRejectedValue(new Error("fora do ar"));
     await renderPage({ q: "souls" });
     expect(screen.getByRole("link", { name: "Soulslike" })).toBeInTheDocument();
+    expect(screen.getByText("Não foi possível carregar os jogos agora.")).toBeInTheDocument();
+    expect(screen.queryByText(/Nada encontrado/)).toBeNull();
   });
 });

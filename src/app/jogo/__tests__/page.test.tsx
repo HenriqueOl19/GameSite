@@ -10,7 +10,7 @@ const notFound = vi.fn(() => {
 });
 vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
 
-import Page from "../[slug]/page";
+import Page, { generateMetadata } from "../[slug]/page";
 
 const FULL: GameDetail = {
   id: 1,
@@ -38,6 +38,22 @@ const renderPage = async (slug: string) => render(await Page({ params: Promise.r
 beforeEach(() => {
   getJogo.mockReset();
   notFound.mockClear();
+});
+
+describe("título da página do jogo", () => {
+  it("usa o nome do jogo", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
+      title: "Elden Ring — GameSite",
+    });
+  });
+
+  it("se o IGDB falhar, usa um título neutro (não 'não encontrado')", async () => {
+    getJogo.mockRejectedValue(new Error("fora do ar"));
+    await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
+      title: "GameSite",
+    });
+  });
 });
 
 describe("página do jogo", () => {

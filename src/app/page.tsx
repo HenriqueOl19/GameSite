@@ -6,14 +6,14 @@ export const revalidate = 21600;
 
 export default async function Home() {
   const data = await getHomeData();
+  // Sem o ranking principal, falhar de propósito: o cache (ISR) continua servindo a última
+  // versão boa da página, e sem nenhuma versão a página de erro (app/error.tsx) aparece.
+  if (data.error) {
+    throw new Error("Não foi possível carregar o ranking em alta do IGDB");
+  }
 
   return (
     <>
-      {data.error && (
-        <p className="mt-10 rounded-md bg-zinc-900 p-4 text-center text-zinc-300">
-          Não foi possível carregar os jogos agora. Tente de novo em alguns minutos.
-        </p>
-      )}
       {data.hero && <Hero game={data.hero} />}
       <GameRow title="Em alta agora" games={data.trending} />
       {data.styleRows.map(({ style, games }) => (

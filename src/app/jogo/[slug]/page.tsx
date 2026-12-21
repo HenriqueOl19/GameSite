@@ -15,8 +15,12 @@ export async function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const game = await getJogo((await params).slug).catch(() => null);
-  return { title: game ? `${game.name} — GameSite` : "Jogo não encontrado — GameSite" };
+  try {
+    const game = await getJogo((await params).slug);
+    return { title: game ? `${game.name} — GameSite` : "Jogo não encontrado — GameSite" };
+  } catch {
+    return { title: "GameSite" };
+  }
 }
 
 export default async function GamePage({ params }: Props) {
