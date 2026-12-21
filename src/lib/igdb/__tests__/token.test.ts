@@ -22,21 +22,30 @@ describe("getAccessToken", () => {
     await expect(getAccessToken()).resolves.toBe("tok1");
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toContain("https://id.twitch.tv/oauth2/token");
-    expect(String(url)).toContain("grant_type=client_credentials");
-    expect(String(url)).toContain("client_id=cid");
-    expect(String(url)).toContain("client_secret=secret");
+    expect(String(url)).not.toContain("secret");
+    expect(String(init.body)).toContain("client_id=cid");
+    expect(String(init.body)).toContain("client_secret=secret");
+    expect(String(init.body)).toContain("grant_type=client_credentials");
     expect(init.method).toBe("POST");
   });
 
-  it("guarda o token no cache compartilhado do Next por 1 dia", async () => {
+  it("chamadas simultâneas compartilham um único pedido de token", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(tokenResponse("tok1"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { getAccessToken } = await import("../token");
+
+    const tokens = await Promise.all([getAccessToken(), getAccessToken(), getAccessToken()]);
+    expect(tokens).toEqual(["tok1", "tok1", "tok1"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("não guarda o token no cache de fetch do Next", async () => {
     const fetchMock = vi.fn().mockResolvedValue(tokenResponse("tok1"));
     vi.stubGlobal("fetch", fetchMock);
     const { getAccessToken } = await import("../token");
 
     await getAccessToken();
-    const init = fetchMock.mock.calls[0][1];
-    expect(init.cache).toBe("force-cache");
-    expect(init.next).toEqual({ revalidate: 86400 });
+    expect(fetchMock.mock.calls[0][1].cache).toBe("no-store");
   });
 
   it("reaproveita o token enquanto ele é válido", async () => {
@@ -60,7 +69,6 @@ describe("getAccessToken", () => {
     await getAccessToken();
     await expect(getAccessToken({ forceRefresh: true })).resolves.toBe("tok2");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls[1][1].cache).toBe("no-store");
   });
 
   it("falha com mensagem clara sem credenciais", async () => {

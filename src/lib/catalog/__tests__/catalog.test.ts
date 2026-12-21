@@ -48,6 +48,14 @@ beforeEach(() => {
 });
 
 describe("getEmAlta", () => {
+  it("a consulta é a mesma em horários diferentes do mesmo dia", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, new Date("2026-12-21T08:00:00Z"));
+    await getEmAlta(21, new Date("2026-12-21T20:00:00Z"));
+    const games = bodiesFor("games");
+    expect(games[0]).toBe(games[games.length - 1]);
+  });
+
   it("pede a popularidade do tipo 3 em ordem decrescente", async () => {
     mockRanking([1, 2, 3]);
     await getEmAlta(21, NOW);
@@ -101,7 +109,7 @@ describe("getEmAltaDoEstilo", () => {
     const gamesBody = bodiesFor("games")[0];
     expect(gamesBody).toContain("keywords = (17326)");
     expect(gamesBody).toContain(`first_release_date >= ${CUTOFF}`);
-    expect(gamesBody).toContain(`first_release_date <= ${NOW.getTime() / 1000}`);
+    expect(gamesBody).toContain(`first_release_date <= ${NOW.getTime() / 1000 + 86400}`);
     expect(gamesBody).toContain("themes != (42)");
     const popBody = bodyFor("popularity_primitives");
     expect(popBody).toContain("popularity_type = 3");
@@ -135,7 +143,7 @@ describe("getJogosDoEstilo", () => {
     const res = await getJogosDoEstilo(SOULSLIKE, "lancamentos", 1, NOW);
     const body = bodyFor("games");
     expect(body).toContain("sort first_release_date desc");
-    expect(body).toContain(`first_release_date <= ${NOW.getTime() / 1000}`);
+    expect(body).toContain(`first_release_date <= ${NOW.getTime() / 1000 + 86400}`);
     expect(body).toContain("offset 0");
     expect(res.hasMore).toBe(false);
   });

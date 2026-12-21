@@ -3,7 +3,7 @@ import { igdbQuery } from "@/lib/igdb/client";
 import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
 import { escapeApicalypse } from "@/lib/igdb/escape";
 import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary } from "./mappers";
-import { baseFilters, rankByPopularity, recentCutoff } from "./ranking";
+import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
 import type { GameDetail, GameSummary, Style } from "./types";
 
@@ -19,8 +19,6 @@ const MAX_LIMIT = 500;
 const TRENDING_POPULARITY_PAGES = 3;
 /** Páginas de lançamentos recentes de um estilo usadas como candidatos. */
 const STYLE_CANDIDATE_PAGES = 2;
-
-const nowSeconds = (now: Date) => Math.floor(now.getTime() / 1000);
 
 const chunks = <T>(items: T[], size: number): T[][] =>
   Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
@@ -80,7 +78,7 @@ export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = ne
       igdbQuery<{ id: number }>(
         "games",
         `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)} & first_release_date >= ${recentCutoff(now)} & ` +
-          `first_release_date <= ${nowSeconds(now)} & ${baseFilters()}; sort first_release_date desc; ` +
+          `first_release_date <= ${releasedBy(now)} & ${baseFilters()}; sort first_release_date desc; ` +
           `limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
         { revalidate: REVALIDATE.ranking },
       ),
@@ -113,7 +111,7 @@ export async function getJogosDoEstilo(
   const order =
     sort === "melhores"
       ? { where: `total_rating_count >= ${MIN_RATING_COUNT}`, sort: "total_rating desc" }
-      : { where: `first_release_date <= ${nowSeconds(now)}`, sort: "first_release_date desc" };
+      : { where: `first_release_date <= ${releasedBy(now)}`, sort: "first_release_date desc" };
 
   const raw = await igdbQuery<unknown>(
     "games",

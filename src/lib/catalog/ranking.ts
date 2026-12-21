@@ -1,8 +1,19 @@
 import { EROTIC_THEME_ID, MAIN_GAME_TYPES, RECENT_WINDOW_DAYS } from "@/lib/igdb/constants";
 
-/** Timestamp Unix (segundos) de `now` menos a janela de recência. */
+const DAY = 24 * 60 * 60;
+
+// As datas são arredondadas ao dia (UTC) para a consulta ficar igual o dia inteiro;
+// se mudasse a cada segundo, nunca bateria no cache.
+const startOfDay = (now: Date) => Math.floor(now.getTime() / 1000 / DAY) * DAY;
+
+/** Início (UTC) do dia de hoje menos a janela de recência, em segundos. */
 export function recentCutoff(now: Date): number {
-  return Math.floor(now.getTime() / 1000) - RECENT_WINDOW_DAYS * 24 * 60 * 60;
+  return startOfDay(now) - RECENT_WINDOW_DAYS * DAY;
+}
+
+/** Fim do dia de hoje (UTC), em segundos: limite para "já lançado". */
+export function releasedBy(now: Date): number {
+  return startOfDay(now) + DAY;
 }
 
 /** Ordena pelo valor de popularidade (decrescente); jogos sem valor ficam de fora. */

@@ -1,9 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { baseFilters, rankByPopularity, recentCutoff } from "../ranking";
+import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "../ranking";
 
 describe("recentCutoff", () => {
   it("é agora menos 365 dias, em segundos", () => {
     expect(recentCutoff(new Date("2026-12-21T00:00:00Z"))).toBe(Date.UTC(2025, 11, 21) / 1000);
+  });
+});
+
+describe("datas arredondadas ao dia (para a consulta não mudar a cada segundo e o cache funcionar)", () => {
+  it("recentCutoff é o mesmo durante o dia todo", () => {
+    const manha = recentCutoff(new Date("2026-12-21T00:00:01Z"));
+    const noite = recentCutoff(new Date("2026-12-21T23:59:59Z"));
+    expect(manha).toBe(Date.UTC(2025, 11, 21) / 1000);
+    expect(noite).toBe(manha);
+  });
+
+  it("releasedBy é o fim do dia de hoje (UTC)", () => {
+    expect(releasedBy(new Date("2026-12-21T15:30:00Z"))).toBe(Date.UTC(2026, 11, 22) / 1000);
+    expect(releasedBy(new Date("2026-12-21T00:00:00Z"))).toBe(Date.UTC(2026, 11, 22) / 1000);
   });
 });
 
