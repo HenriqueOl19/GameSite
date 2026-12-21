@@ -59,8 +59,8 @@ describe("mapGameDetail", () => {
     expect(g.platforms).toEqual(["PC (Microsoft Windows)", "PlayStation 5"]);
     expect(g.summary).toBe("Rise, Tarnished, and be guided by grace.");
     expect(g.screenshots).toEqual([
-      "https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc1.jpg",
-      "https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc2.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_1080p/sc2.jpg",
     ]);
   });
 
@@ -74,7 +74,7 @@ describe("mapGameDetail", () => {
     ]);
   });
 
-  it("remove dos parecidos os jogos com tema Erotic", () => {
+  it("remove dos parecidos jogos adultos, DLCs e versões", () => {
     const g = mapGameDetail(fixture, findStyle);
     expect(g.similar.map((s) => s.slug)).toEqual(["dark-souls-iii", "sekiro"]);
   });

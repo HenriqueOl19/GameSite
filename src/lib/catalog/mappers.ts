@@ -1,4 +1,4 @@
-import { EROTIC_THEME_ID } from "@/lib/igdb/constants";
+import { EROTIC_THEME_ID, MAIN_GAME_TYPES } from "@/lib/igdb/constants";
 import { igdbImageUrl } from "./images";
 import type { GameDetail, GameSummary, Style, StyleSource, Tag } from "./types";
 
@@ -10,6 +10,7 @@ export const GAME_DETAIL_FIELDS = [
   "platforms.name,involved_companies.developer,involved_companies.company.name",
   "similar_games.name,similar_games.slug,similar_games.cover.image_id,similar_games.first_release_date",
   "similar_games.total_rating,similar_games.genres.name,similar_games.themes",
+  "similar_games.game_type,similar_games.version_parent",
 ].join(",");
 
 // Campos crus do IGDB: qualquer um pode faltar.
@@ -30,6 +31,15 @@ function themeIds(raw: Raw): number[] {
 
 export function isAdult(raw: unknown): boolean {
   return themeIds((raw ?? {}) as Raw).includes(EROTIC_THEME_ID);
+}
+
+/** Filtros comuns aplicados no módulo (para listas que a consulta não filtra, como similar_games). */
+export function passesCommonFilters(input: unknown): boolean {
+  const raw = (input ?? {}) as Raw;
+  if (isAdult(raw)) return false;
+  if (raw.version_parent !== undefined && raw.version_parent !== null) return false;
+  const type = num(raw.game_type);
+  return type === null || MAIN_GAME_TYPES.includes(type);
 }
 
 export function mapGameSummary(input: unknown): GameSummary {
@@ -83,10 +93,10 @@ export function mapGameDetail(
     screenshots: arr<unknown>(raw.screenshots)
       .map(imageId)
       .filter((id): id is string => id !== null)
-      .map((id) => igdbImageUrl(id, "screenshot_big")),
+      .map((id) => igdbImageUrl(id, "1080p")),
     videoId: str((arr<Raw>(raw.videos)[0] ?? {}).video_id),
     similar: arr<unknown>(raw.similar_games)
-      .filter((g) => !isAdult(g))
+      .filter(passesCommonFilters)
       .map(mapGameSummary)
       .filter((g) => g.slug !== ""),
   };

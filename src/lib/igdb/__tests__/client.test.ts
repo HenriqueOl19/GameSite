@@ -45,9 +45,13 @@ describe("igdbQuery", () => {
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer new");
   });
 
-  it("com 429 espera 1 s e tenta de novo uma vez", async () => {
+  it("com 429 tenta de novo com espera crescente (1 s, depois 2 s)", async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn().mockResolvedValueOnce(json({}, 429)).mockResolvedValueOnce(json([{ id: 3 }]));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json({}, 429))
+      .mockResolvedValueOnce(json({}, 429))
+      .mockResolvedValueOnce(json([{ id: 3 }]));
     vi.stubGlobal("fetch", fetchMock);
     const { igdbQuery } = await import("../client");
 
@@ -55,8 +59,26 @@ describe("igdbQuery", () => {
     await vi.advanceTimersByTimeAsync(999);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
-    await expect(p).resolves.toEqual([{ id: 3 }]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(p).resolves.toEqual([{ id: 3 }]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("com 429 desiste depois de 3 tentativas", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockImplementation(async () => json({}, 429));
+    vi.stubGlobal("fetch", fetchMock);
+    const { igdbQuery, IgdbError } = await import("../client");
+
+    const p = igdbQuery("games", "x;", { revalidate: 1 }).catch((e) => e);
+    await vi.advanceTimersByTimeAsync(10000);
+    const err = await p;
+    expect(err).toBeInstanceOf(IgdbError);
+    expect(err.status).toBe(429);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("lança IgdbError com o status quando falha", async () => {

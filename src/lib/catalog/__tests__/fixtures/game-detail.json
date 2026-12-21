@@ -5,47 +5,132 @@
   "summary": "Rise, Tarnished, and be guided by grace.",
   "first_release_date": 1645747200,
   "total_rating": 93.7,
-  "cover": { "id": 1, "image_id": "co4jni" },
-  "artworks": [{ "id": 2, "image_id": "ar1" }, { "id": 3, "image_id": "ar2" }],
-  "screenshots": [{ "id": 4, "image_id": "sc1" }, { "id": 5, "image_id": "sc2" }],
-  "videos": [{ "id": 6, "video_id": "E3Huy2cdih0" }],
+  "cover": {
+    "id": 1,
+    "image_id": "co4jni"
+  },
+  "artworks": [
+    {
+      "id": 2,
+      "image_id": "ar1"
+    },
+    {
+      "id": 3,
+      "image_id": "ar2"
+    }
+  ],
+  "screenshots": [
+    {
+      "id": 4,
+      "image_id": "sc1"
+    },
+    {
+      "id": 5,
+      "image_id": "sc2"
+    }
+  ],
+  "videos": [
+    {
+      "id": 6,
+      "video_id": "E3Huy2cdih0"
+    }
+  ],
   "genres": [
-    { "id": 12, "name": "Role-playing (RPG)" },
-    { "id": 31, "name": "Adventure" }
+    {
+      "id": 12,
+      "name": "Role-playing (RPG)"
+    },
+    {
+      "id": 31,
+      "name": "Adventure"
+    }
   ],
   "themes": [
-    { "id": 1, "name": "Action" },
-    { "id": 38, "name": "Open world" }
+    {
+      "id": 1,
+      "name": "Action"
+    },
+    {
+      "id": 38,
+      "name": "Open world"
+    }
   ],
   "platforms": [
-    { "id": 6, "name": "PC (Microsoft Windows)" },
-    { "id": 167, "name": "PlayStation 5" }
+    {
+      "id": 6,
+      "name": "PC (Microsoft Windows)"
+    },
+    {
+      "id": 167,
+      "name": "PlayStation 5"
+    }
   ],
   "involved_companies": [
-    { "id": 7, "developer": false, "company": { "id": 1, "name": "Bandai Namco Entertainment" } },
-    { "id": 8, "developer": true, "company": { "id": 2, "name": "FromSoftware" } }
+    {
+      "id": 7,
+      "developer": false,
+      "company": {
+        "id": 1,
+        "name": "Bandai Namco Entertainment"
+      }
+    },
+    {
+      "id": 8,
+      "developer": true,
+      "company": {
+        "id": 2,
+        "name": "FromSoftware"
+      }
+    }
   ],
   "similar_games": [
     {
       "id": 1020,
       "slug": "dark-souls-iii",
       "name": "Dark Souls III",
-      "cover": { "id": 9, "image_id": "co1vcf" },
+      "cover": {
+        "id": 9,
+        "image_id": "co1vcf"
+      },
       "first_release_date": 1458777600,
       "total_rating": 89.2,
-      "genres": [{ "id": 12, "name": "Role-playing (RPG)" }],
-      "themes": [1, 17]
+      "genres": [
+        {
+          "id": 12,
+          "name": "Role-playing (RPG)"
+        }
+      ],
+      "themes": [
+        1,
+        17
+      ],
+      "game_type": 0
     },
     {
       "id": 9999,
       "slug": "jogo-adulto",
       "name": "Jogo Adulto",
-      "themes": [42]
+      "themes": [
+        42
+      ]
     },
     {
       "id": 1021,
       "slug": "sekiro",
       "name": "Sekiro: Shadows Die Twice"
+    },
+    {
+      "id": 5001,
+      "slug": "elden-ring-dlc",
+      "name": "Shadow of the Erdtree",
+      "game_type": 1
+    },
+    {
+      "id": 5002,
+      "slug": "dark-souls-goty",
+      "name": "Dark Souls GOTY",
+      "game_type": 0,
+      "version_parent": 1020
     }
   ]
 }

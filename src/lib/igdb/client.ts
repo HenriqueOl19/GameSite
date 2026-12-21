@@ -4,6 +4,7 @@ import { createLimiter } from "./limiter";
 import { getAccessToken } from "./token";
 
 const limit = createLimiter({ perSecond: 4, concurrency: 8 });
+const MAX_ATTEMPTS_429 = 3;
 
 export class IgdbError extends Error {
   constructor(
@@ -37,8 +38,10 @@ export async function igdbQuery<T>(endpoint: string, body: string, opts: { reval
 
   if (res.status === 401) {
     res = await send(endpoint, body, await getAccessToken({ forceRefresh: true }), clientId, opts.revalidate);
-  } else if (res.status === 429) {
-    await new Promise((r) => setTimeout(r, 1000));
+  }
+  // 429: espera crescente (1 s, 2 s), no máximo 3 tentativas no total.
+  for (let attempt = 1; res.status === 429 && attempt < MAX_ATTEMPTS_429; attempt++) {
+    await new Promise((r) => setTimeout(r, 1000 * attempt));
     res = await send(endpoint, body, await getAccessToken(), clientId, opts.revalidate);
   }
 
