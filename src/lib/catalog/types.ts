@@ -70,7 +70,6 @@ export type GameDetail = GameSummary & {
   studioGames: GameSummary[];
   tags: Tag[];
   screenshots: string[];
-  videoId: string | null;
   similar: GameSummary[];
 };
 

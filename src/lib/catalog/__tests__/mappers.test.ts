@@ -69,7 +69,6 @@ describe("mapGameDetail", () => {
   it("extrai desenvolvedor, vídeo, plataformas, resumo e screenshots", () => {
     const g = mapGameDetail(fixture, findStyle);
     expect(g.developer).toBe("FromSoftware");
-    expect(g.videoId).toBe("E3Huy2cdih0");
     expect(g.platforms.filter((p) => p.available)).toEqual([
       { family: "pc", available: true, versions: ["Windows"] },
       { family: "playstation", available: true, versions: ["PS5"] },
@@ -101,7 +100,6 @@ describe("mapGameDetail", () => {
     expect(g).toMatchObject({
       heroUrl: null,
       developer: null,
-      videoId: null,
       summary: null,
       otherPlatforms: [],
       portuguese: { kind: "unknown" },

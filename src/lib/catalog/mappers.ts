@@ -137,7 +137,6 @@ export function mapGameDetail(
       .map(imageId)
       .filter((id): id is string => id !== null)
       .map((id) => igdbImageUrl(id, "1080p")),
-    videoId: str((arr<Raw>(raw.videos)[0] ?? {}).video_id),
     similar: arr<unknown>(raw.similar_games)
       .filter(passesCommonFilters)
       .map(mapGameSummary)

@@ -63,7 +63,6 @@ const FULL: GameDetail = {
     { name: "Something", styleSlug: null },
   ],
   screenshots: ["https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg"],
-  videoId: "E3Huy2cdih0",
   similar: [{ id: 2, slug: "dark-souls-iii", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [], platformFamilies: [] }],
 };
 
@@ -126,21 +125,19 @@ describe("página do jogo", () => {
     expect(screen.getByText("Something")).toBeInTheDocument();
   });
 
-  it("mostra o trailer do YouTube e os parecidos", async () => {
+  it("mostra o trailer (miniatura do YouTube) e os parecidos", async () => {
     getJogo.mockResolvedValue(FULL);
     const { container } = await renderPage("elden-ring");
-    expect(container.querySelector("iframe")).toHaveAttribute(
-      "src",
-      "https://www.youtube-nocookie.com/embed/E3Huy2cdih0",
-    );
+    expect(screen.getByRole("heading", { level: 2, name: "Trailers e imagens" })).toBeInTheDocument();
+    expect(container.querySelector('img[src="https://i.ytimg.com/vi/E3Huy2cdih0/hqdefault.jpg"]')).not.toBeNull();
     const similar = screen.getByRole("heading", { name: "Se você curtiu este, experimente" }).closest("section")!;
     expect(within(similar).getByRole("link", { name: /Dark Souls III/ })).toHaveAttribute("href", "/jogo/dark-souls-iii");
   });
 
   it("sem trailer, imagens nem parecidos, as seções somem e a página não quebra", async () => {
-    getJogo.mockResolvedValue({ ...FULL, videoId: null, screenshots: [], similar: [], summary: null, rating: null });
+    getJogo.mockResolvedValue({ ...FULL, videos: [], screenshots: [], similar: [], summary: null, rating: null });
     await renderPage("elden-ring");
-    expect(screen.queryByRole("heading", { name: "Imagens e trailer" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Trailers e imagens" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Se você curtiu este, experimente" })).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
   });
@@ -198,5 +195,31 @@ describe("página do jogo", () => {
     await renderPage("elden-ring");
     expect(screen.getByRole("heading", { level: 2, name: "Onde comprar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Compartilhar" })).toBeInTheDocument();
+  });
+
+  it("trailers, extras e as fileiras de franquia e estúdio, na ordem certa", async () => {
+    const mini = (id: number, slug: string, name: string) => ({ id, slug, name, coverUrl: null, year: 2020, rating: null, genres: [], platformFamilies: [] });
+    getJogo.mockResolvedValue({
+      ...FULL,
+      stores: [{ store: "steam", label: "Steam", url: "https://store.steampowered.com/app/1" }],
+      extras: { expansions: [mini(10, "sote", "Shadow of the Erdtree")], dlcs: [], remakes: [] },
+      franchiseGames: [mini(11, "nightreign", "Elden Ring Nightreign")],
+      studioGames: [mini(12, "sekiro", "Sekiro")],
+      similar: [mini(13, "ds3", "Dark Souls III")],
+    });
+    await renderPage("elden-ring");
+    const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    const order = ["Onde comprar", "Trailers e imagens", "Expansões e conteúdo extra", "Da mesma franquia", "Mais da FromSoftware", "Se você curtiu este, experimente"];
+    const idx = order.map((t) => h2.indexOf(t));
+    expect(idx.every((i) => i >= 0)).toBe(true);
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(screen.getByRole("button", { name: "Assistir: Gameplay" })).toBeInTheDocument();
+  });
+
+  it("sem jogos da franquia e do estúdio, essas fileiras somem", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.queryByRole("heading", { name: "Da mesma franquia" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Mais da FromSoftware" })).toBeNull();
   });
 });

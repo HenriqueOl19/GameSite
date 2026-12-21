@@ -5,11 +5,13 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { FichaCards } from "@/components/FichaCards";
 import { Gallery } from "@/components/Gallery";
+import { GameExtras } from "@/components/GameExtras";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
+import { VideoTabs } from "@/components/VideoTabs";
 import { GameRow } from "@/components/GameRow";
 import { getJogo } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
@@ -51,7 +53,7 @@ export default async function GamePage({ params }: Props) {
   const game = await getJogo((await params).slug);
   if (!game) notFound();
 
-  const hasMedia = game.videoId !== null || game.screenshots.length > 0;
+  const hasMedia = game.videos.length > 0 || game.screenshots.length > 0;
   const release = releasePhrase(game.release, new Date());
   const facts = [release.text, game.developer].filter(Boolean).join(" · ");
   const techLine = [...game.perspectives, ...game.engines.map((e) => `Motor ${e}`)].join(" · ");
@@ -141,21 +143,16 @@ export default async function GamePage({ params }: Props) {
         <section className="mt-12">
           <h2 className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
             <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
-            Imagens e trailer
+            Trailers e imagens
           </h2>
-          {game.videoId && (
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${game.videoId}`}
-              title={`Trailer de ${game.name}`}
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="mb-4 aspect-video w-full rounded-xl ring-1 ring-white/10"
-            />
-          )}
+          <VideoTabs videos={game.videos} gameName={game.name} />
           <Gallery images={game.screenshots.slice(0, 6)} title={game.name} />
         </section>
       )}
 
+      <GameExtras extras={game.extras} />
+      <GameRow title="Da mesma franquia" games={game.franchiseGames} />
+      {game.developer && <GameRow title={`Mais da ${game.developer}`} games={game.studioGames} />}
       <GameRow title="Se você curtiu este, experimente" games={game.similar} />
     </article>
   );
