@@ -118,7 +118,7 @@ function TimeToBeatCard({ time }: { time: TimeToBeat }) {
           </div>
         ))}
       </dl>
-      {time.count !== null && <p className="mt-3 text-xs text-zinc-500">Com base em {time.count} jogadores</p>}
+      {time.count !== null && <p className="mt-3 text-xs text-zinc-500">Com base em {time.count} {time.count === 1 ? "jogador" : "jogadores"}</p>}
     </Card>
   );
 }

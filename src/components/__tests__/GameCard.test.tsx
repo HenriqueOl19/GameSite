@@ -81,4 +81,10 @@ describe("GameCard premium", () => {
     render(<GameCard game={g} />);
     expect(screen.getByRole("link")).not.toHaveTextContent("Disponível em");
   });
+
+  it("no Top 10 o nome acessível também anuncia as plataformas", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
+    render(<GameCard game={{ ...g, platformFamilies: ["pc", "playstation"] }} rank={3} />);
+    expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
+  });
 });

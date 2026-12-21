@@ -26,11 +26,14 @@ export function RatingBadge({ rating, className = "" }: { rating: number | null;
 
 export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
   const genre = game.genres[0];
+  const platforms = game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ");
+  // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
+  const rankLabel = rank ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}` : undefined;
 
   return (
     <Link
       href={`/jogo/${game.slug}`}
-      aria-label={rank ? `${rank}º lugar: ${game.name}` : undefined}
+      aria-label={rankLabel}
       className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
     >
       {rank !== undefined && (
@@ -71,7 +74,7 @@ export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
       )}
       {game.platformFamilies.length > 0 && (
         <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
-          <span className="sr-only">Disponível em: {game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ")}</span>
+          <span className="sr-only">Disponível em: {platforms}</span>
           {game.platformFamilies.map((f) => (
             <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
           ))}

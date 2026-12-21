@@ -45,4 +45,11 @@ describe("PlatformStrip", () => {
     const { container } = render(<PlatformStrip platforms={NONE} otherPlatforms={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("família indisponível continua legível (só o ícone fica bem apagado)", () => {
+    render(<PlatformStrip platforms={ELDEN} otherPlatforms={[]} />);
+    const mobile = screen.getByText("Celular: não disponível").closest("li")!;
+    expect(mobile.className).not.toMatch(/opacity-35/);
+    expect(mobile.querySelector("svg")).toHaveClass("opacity-40");
+  });
 });

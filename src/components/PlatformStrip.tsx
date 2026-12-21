@@ -37,14 +37,14 @@ export function PlatformStrip({
                   data-available={available ? "true" : "false"}
                   style={available ? { borderColor: `${color}99`, backgroundColor: `${color}1a`, color } : undefined}
                   className={`flex min-w-[5.5rem] flex-col items-center gap-1 rounded-xl border px-3 py-2 text-center ${
-                    available ? "" : "border-white/10 text-zinc-500 opacity-35"
+                    available ? "" : "border-white/10 text-zinc-400"
                   }`}
                 >
                   <span className="sr-only">
                     {available ? `${label}: disponível em ${versions.join(", ")}` : `${label}: não disponível`}
                   </span>
-                  <PlatformIcon family={family} />
-                  <span aria-hidden="true" className="text-xs font-semibold text-zinc-100">
+                  <PlatformIcon family={family} className={available ? "h-6 w-6" : "h-6 w-6 opacity-40"} />
+                  <span aria-hidden="true" className={`text-xs font-semibold ${available ? "text-zinc-100" : "text-zinc-400"}`}>
                     {label}
                   </span>
                   {available && (

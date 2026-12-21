@@ -70,4 +70,9 @@ describe("FichaCards", () => {
     render(<FichaCards portuguese={{ kind: "unknown" }} classInd={null} timeToBeat={null} gameModes={[]} />);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Em português"]);
   });
+
+  it("com 1 jogador usa o singular", () => {
+    render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ ...TTB, count: 1 }} gameModes={[]} />);
+    expect(screen.getByText("Com base em 1 jogador")).toBeInTheDocument();
+  });
 });
