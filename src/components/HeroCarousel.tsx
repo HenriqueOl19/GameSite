@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { TrendingGame } from "@/lib/catalog/catalog";
 import { RatingBadge } from "./GameCard";
 
@@ -35,6 +35,10 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
   const [focused, setFocused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const reducedMotion = useReducedMotion();
+  // Foco vindo de um clique do mouse não pausa: só o foco do teclado pausa a troca.
+  const pointerDown = useRef(false);
+  const links = useRef<(HTMLAnchorElement | null)[]>([]);
+  const moveFocusToLink = useRef(false);
 
   const count = games.length;
   const autoplay = count > 1 && !reducedMotion && !hovered && !focused && !userPaused;
@@ -45,8 +49,17 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
     return () => clearTimeout(id);
   }, [autoplay, index, count, intervalMs]);
 
+  const active = count === 0 ? 0 : Math.min(index, count - 1);
+
+  // Se a troca pelo teclado aconteceu com o foco em "Ver jogo", o foco acompanha o slide novo
+  // (senão ficaria num link escondido, e Enter abriria o jogo anterior).
+  useEffect(() => {
+    if (!moveFocusToLink.current) return;
+    moveFocusToLink.current = false;
+    links.current[active]?.focus();
+  }, [active]);
+
   if (count === 0) return null;
-  const active = Math.min(index, count - 1);
 
   function go(delta: number) {
     setIndex((i) => (i + delta + count) % count);
@@ -54,6 +67,9 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
     if (count < 2) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      moveFocusToLink.current = links.current.includes(document.activeElement as HTMLAnchorElement);
+    }
     if (e.key === "ArrowRight") {
       e.preventDefault();
       go(1);
@@ -70,7 +86,16 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
       onKeyDown={onKeyDown}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onPointerDown={() => {
+        pointerDown.current = true;
+      }}
+      onFocus={() => {
+        if (pointerDown.current) {
+          pointerDown.current = false;
+          return;
+        }
+        setFocused(true);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
@@ -121,6 +146,9 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 </div>
                 <Link
                   href={`/jogo/${game.slug}`}
+                  ref={(el) => {
+                    links.current[i] = el;
+                  }}
                   tabIndex={isActive ? undefined : -1}
                   className="bg-brand-gradient mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                 >
@@ -163,7 +191,11 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
           <button
             type="button"
             aria-label={userPaused ? "Continuar destaques" : "Pausar destaques"}
-            onClick={() => setUserPaused((p) => !p)}
+            onClick={() => {
+              // Quem pede "Continuar" de propósito vence a pausa por foco (padrão WAI-ARIA).
+              if (userPaused) setFocused(false);
+              setUserPaused((p) => !p);
+            }}
             className="glass ml-auto rounded-full p-2 text-white transition hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-cyan-400"
           >
             <PauseIcon paused={userPaused} />

@@ -52,4 +52,14 @@ describe("Gallery", () => {
     const { container } = render(<Gallery images={[]} title="Elden Ring" />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("depois de clicar na imagem (foco sai do diálogo), Esc e as setas continuam funcionando", () => {
+    render(<Gallery images={images} title="Elden Ring" />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir imagem 1 de 3" }));
+    (document.activeElement as HTMLElement).blur();
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(dialogImage()).toHaveAttribute("src", "b.jpg");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });

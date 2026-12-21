@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -28,10 +28,43 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
+
+    // Ouvimos o teclado no documento inteiro: um clique na imagem tira o foco do diálogo,
+    // e Esc e as setas precisam continuar funcionando mesmo assim.
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(null);
+        thumbs.current[lastOpened.current]?.focus();
+      } else if (e.key === "ArrowRight" && count > 1) {
+        setOpen((i) => (i === null ? i : (i + 1) % count));
+      } else if (e.key === "ArrowLeft" && count > 1) {
+        setOpen((i) => (i === null ? i : (i - 1 + count) % count));
+      } else if (e.key === "Tab") {
+        // Mantém o foco dentro do diálogo.
+        const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button");
+        if (!focusable || focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const inside = dialogRef.current?.contains(document.activeElement);
+        if (!inside) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
     return () => {
+      document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previous;
     };
-  }, [isOpen]);
+  }, [isOpen, count]);
 
   if (count === 0) return null;
 
@@ -49,29 +82,6 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
     setOpen((i) => (i === null ? i : (i + delta + count) % count));
   }
 
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      close();
-    } else if (e.key === "ArrowRight" && count > 1) {
-      go(1);
-    } else if (e.key === "ArrowLeft" && count > 1) {
-      go(-1);
-    } else if (e.key === "Tab") {
-      // Mantém o foco dentro do diálogo.
-      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>("button");
-      if (!focusable || focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  }
 
   return (
     <>
@@ -105,7 +115,6 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
           role="dialog"
           aria-modal="true"
           aria-label={`Imagens de ${title}`}
-          onKeyDown={onKeyDown}
           onClick={(e) => {
             if (e.target === e.currentTarget) close();
           }}

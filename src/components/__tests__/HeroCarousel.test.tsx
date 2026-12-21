@@ -125,4 +125,35 @@ describe("HeroCarousel", () => {
     }
     expect(activeSlide()?.querySelector("a")).not.toHaveAttribute("tabindex");
   });
+
+  it("clicar com o mouse num pontinho não trava a troca automática depois que o mouse sai", () => {
+    render(<HeroCarousel games={five} />);
+    const region = screen.getByRole("region", { name: "Destaques em alta" });
+    fireEvent.mouseEnter(region);
+    const dot = screen.getByRole("button", { name: "Ir para o destaque 3" });
+    fireEvent.pointerDown(dot);
+    dot.focus();
+    fireEvent.click(dot);
+    fireEvent.mouseLeave(region);
+    act(() => vi.advanceTimersByTime(6000));
+    expect(activeSlide()).toHaveAttribute("aria-label", "4 de 5: Jogo 4");
+  });
+
+  it("Continuar destaques retoma a troca mesmo com o foco no botão", () => {
+    render(<HeroCarousel games={five} />);
+    const pause = screen.getByRole("button", { name: "Pausar destaques" });
+    pause.focus();
+    fireEvent.click(pause);
+    fireEvent.click(screen.getByRole("button", { name: "Continuar destaques" }));
+    act(() => vi.advanceTimersByTime(6000));
+    expect(activeSlide()).toHaveAttribute("aria-label", "2 de 5: Jogo 2");
+  });
+
+  it("trocar de slide pelo teclado com o foco em Ver jogo leva o foco ao link do novo slide", () => {
+    render(<HeroCarousel games={five} />);
+    const link1 = screen.getByRole("link", { name: /Ver jogo/ });
+    link1.focus();
+    fireEvent.keyDown(link1, { key: "ArrowRight" });
+    expect(document.activeElement).toHaveAttribute("href", "/jogo/j2");
+  });
 });
