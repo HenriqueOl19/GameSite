@@ -38,15 +38,18 @@ export default async function GamePage({ params }: Props) {
 
   return (
     <article className="relative">
-      {/* Fundo: a arte do jogo bem desfocada, ocupando a largura da tela. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-6 -z-10 h-[34rem] overflow-hidden">
+      {/* Fundo "luz ambiente": a arte do jogo bem desfocada, de ponta a ponta da tela,
+          desbotando suave em todas as bordas até o preto (sem bordas visíveis). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 -top-32 -z-10 h-[44rem] w-screen -translate-x-1/2 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_35%,black_25%,transparent_100%)]"
+      >
         {game.heroUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={game.heroUrl} alt="" className="h-full w-full scale-110 object-cover opacity-40 blur-2xl" />
+          <img src={game.heroUrl} alt="" className="h-full w-full scale-110 object-cover opacity-45 blur-3xl saturate-150" />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-violet-900/50 to-cyan-950/40" />
+          <div className="h-full w-full bg-gradient-to-br from-violet-700/40 to-cyan-800/30 blur-3xl" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/30 via-zinc-950/70 to-zinc-950" />
       </div>
 
       <div className="glass mt-6 flex flex-col gap-6 rounded-2xl p-5 sm:flex-row sm:p-8">

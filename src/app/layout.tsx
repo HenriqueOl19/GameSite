@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col text-zinc-100">
+      <body className="flex min-h-full flex-col overflow-x-clip text-zinc-100">
         <Header />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">{children}</main>
         <footer className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
