@@ -59,5 +59,12 @@ describe("GameCard premium", () => {
     expect(screen.getByText("3")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("link").getAttribute("aria-label")).toMatch(/^3º lugar:/);
   });
-});
 
+  it("posição com 2 dígitos ganha mais espaço ao lado da capa", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [] };
+    const { rerender } = render(<GameCard game={g} rank={3} />);
+    expect(screen.getByRole("link")).toHaveClass("pl-10");
+    rerender(<GameCard game={g} rank={10} />);
+    expect(screen.getByRole("link")).toHaveClass("pl-16");
+  });
+});

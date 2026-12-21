@@ -182,8 +182,8 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 aria-label={`Ir para o destaque ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
-                  i === active ? "bg-brand-gradient w-8" : "w-2 bg-white/40 hover:bg-white/70"
+                className={`h-1.5 w-6 rounded-full transition-opacity motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                  i === active ? "bg-brand-gradient opacity-100" : "bg-white opacity-40 hover:opacity-70"
                 }`}
               />
             ))}

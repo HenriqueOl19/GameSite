@@ -40,17 +40,50 @@ describe("GameRow", () => {
 });
 
 describe("RowScroller", () => {
-  it("as setas rolam a fileira para os lados", () => {
+  function setup(sizes: { scrollWidth: number; clientWidth: number }) {
     const scrollBy = vi.fn();
     Element.prototype.scrollBy = scrollBy;
     render(
-      <RowScroller label="Em alta agora">
+      <RowScroller>
         <li>a</li>
       </RowScroller>,
     );
+    const list = screen.getByRole("list");
+    Object.defineProperty(list, "scrollWidth", { configurable: true, value: sizes.scrollWidth });
+    Object.defineProperty(list, "clientWidth", { configurable: true, value: sizes.clientWidth });
+    list.scrollLeft = 0;
+    fireEvent.scroll(list);
+    return { list, scrollBy };
+  }
+
+  it("as setas rolam a fileira para os lados", () => {
+    const { list, scrollBy } = setup({ scrollWidth: 1000, clientWidth: 400 });
     fireEvent.click(screen.getByRole("button", { name: "Ver próximos" }));
     expect(scrollBy.mock.calls[0][0].left).toBeGreaterThan(0);
+    list.scrollLeft = 300;
+    fireEvent.scroll(list);
     fireEvent.click(screen.getByRole("button", { name: "Ver anteriores" }));
     expect(scrollBy.mock.calls[1][0].left).toBeLessThan(0);
+  });
+
+  it("no começo a seta de voltar fica desativada e a borda esquerda não esmaece", () => {
+    const { list } = setup({ scrollWidth: 1000, clientWidth: 400 });
+    expect(screen.getByRole("button", { name: "Ver anteriores" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Ver próximos" })).toBeEnabled();
+    expect(list).toHaveAttribute("data-at-start", "true");
+  });
+
+  it("no fim a seta de avançar fica desativada", () => {
+    const { list } = setup({ scrollWidth: 1000, clientWidth: 400 });
+    list.scrollLeft = 600;
+    fireEvent.scroll(list);
+    expect(screen.getByRole("button", { name: "Ver próximos" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Ver anteriores" })).toBeEnabled();
+    expect(list).toHaveAttribute("data-at-start", "false");
+  });
+
+  it("a lista não repete o título da fileira como nome", () => {
+    setup({ scrollWidth: 1000, clientWidth: 400 });
+    expect(screen.getByRole("list")).not.toHaveAttribute("aria-label");
   });
 });

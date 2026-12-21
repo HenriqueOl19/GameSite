@@ -29,12 +29,12 @@ export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
     <Link
       href={`/jogo/${game.slug}`}
       aria-label={rank ? `${rank}º lugar: ${game.name}` : undefined}
-      className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank ? "pl-10" : ""}`}
+      className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
     >
       {rank !== undefined && (
         <span
           aria-hidden="true"
-          className="text-brand-gradient pointer-events-none absolute -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
+          className="text-brand-gradient pointer-events-none absolute -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none tracking-[-0.08em] opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
         >
           {rank}
         </span>
