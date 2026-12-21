@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatCount } from "@/lib/catalog/detalhes";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { RatingScore, Ratings } from "@/lib/catalog/types";
@@ -22,12 +23,24 @@ function Pill({ label, value, unit }: { label: string; value: RatingScore; unit:
 }
 
 /** Nota da crítica e nota dos jogadores, cada uma com a quantidade de avaliações. */
-export function RatingPills({ ratings }: { ratings: Ratings }) {
+export function RatingPills({ ratings, href }: { ratings: Ratings; href?: string }) {
   if (!ratings.critics && !ratings.players) return null;
-  return (
-    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Notas">
+  const list = (
+    <ul className="flex flex-wrap gap-2" aria-label="Notas">
       {ratings.critics && <Pill label="Crítica" value={ratings.critics} unit={["análise", "análises"]} />}
       {ratings.players && <Pill label="Jogadores" value={ratings.players} unit={["avaliação", "avaliações"]} />}
     </ul>
+  );
+  if (!href) return <div className="mt-3">{list}</div>;
+  return (
+    <Link
+      href={href}
+      className="group mt-3 flex w-fit flex-wrap items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 [&_li]:transition-colors hover:[&_li]:border-violet-400/60"
+    >
+      {list}
+      <span className="text-xs font-semibold text-cyan-300 group-hover:text-cyan-200">
+        Ver as notas em detalhe <span aria-hidden="true">→</span>
+      </span>
+    </Link>
   );
 }

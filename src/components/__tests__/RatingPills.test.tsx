@@ -27,4 +27,9 @@ describe("RatingPills", () => {
     rerender(<RatingPills ratings={{ critics: null, players: null }} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("com href, as notas viram um link para a página de notas", () => {
+    render(<RatingPills ratings={{ critics: { score: 97, count: 10 }, players: null }} href="/jogo/elden-ring/notas" />);
+    expect(screen.getByRole("link", { name: /Ver as notas em detalhe/ })).toHaveAttribute("href", "/jogo/elden-ring/notas");
+  });
 });
