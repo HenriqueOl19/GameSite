@@ -6,7 +6,7 @@ import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, m
 import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
-import type { GameDetail, GameSummary, Style, TimeToBeat } from "./types";
+import type { GameDetail, GameSummary, SeriesRef, Style, TimeToBeat } from "./types";
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
 export type StyleSort = "em-alta" | "melhores" | "lancamentos";
@@ -131,7 +131,54 @@ export async function getJogo(slug: string): Promise<GameDetail | null> {
   );
   if (!raw.length) return null;
   const game = mapGameDetail(raw[0], findStyle);
-  return { ...game, timeToBeat: await getTempoParaZerar(game.id) };
+
+  // Jogos que já aparecem nos extras (expansões, DLCs, remakes) não se repetem nas fileiras.
+  const { expansions, dlcs, remakes } = game.extras;
+  const excluded = new Set([game.id, ...[...expansions, ...dlcs, ...remakes].map((g) => g.id)]);
+
+  // As três consultas extras começam juntas; a falha de uma não derruba as outras nem a página.
+  const [timeToBeat, franchise, studio] = await Promise.allSettled([
+    getTempoParaZerar(game.id),
+    game.series ? getJogosDaSerie(game.series, game.id) : Promise.resolve([]),
+    game.developerId !== null ? getJogosDoEstudio(game.developerId, game.id) : Promise.resolve([]),
+  ]);
+  const franchiseGames = (franchise.status === "fulfilled" ? franchise.value : []).filter((g) => !excluded.has(g.id));
+  const inFranchise = new Set(franchiseGames.map((g) => g.id));
+  const studioGames = (studio.status === "fulfilled" ? studio.value : []).filter(
+    (g) => !excluded.has(g.id) && !inFranchise.has(g.id),
+  );
+
+  return {
+    ...game,
+    timeToBeat: timeToBeat.status === "fulfilled" ? timeToBeat.value : null,
+    franchiseGames,
+    studioGames,
+  };
+}
+
+const RELATED_LIMIT = 20;
+
+/** Outros jogos da mesma franquia (ou coleção), do lançamento mais recente para o mais antigo. */
+async function getJogosDaSerie(series: SeriesRef, gameId: number): Promise<GameSummary[]> {
+  const field = series.kind === "franchise" ? "franchises" : "collections";
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where ${field} = (${series.id}) & id != ${gameId} & ${baseFilters()}; ` +
+      `sort first_release_date desc; limit ${RELATED_LIMIT};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
+/** Outros jogos do mesmo estúdio (desenvolvedor), dos mais populares para os menos. */
+async function getJogosDoEstudio(companyId: number, gameId: number): Promise<GameSummary[]> {
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where involved_companies.company = (${companyId}) & involved_companies.developer = true ` +
+      `& id != ${gameId} & ${baseFilters()}; sort total_rating_count desc; limit ${RELATED_LIMIT};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
 }
 
 /** Tempo para zerar do IGDB. Se a consulta falhar, a página do jogo aparece sem essa parte. */
