@@ -85,7 +85,10 @@ export default async function GamePage({ params }: Props) {
 
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{game.name}</h1>
-          <RatingPills ratings={game.ratings} href={`/jogo/${game.slug}/notas`} />
+          <RatingPills
+            ratings={game.ratings}
+            links={{ critics: `/jogo/${game.slug}/critica`, players: `/jogo/${game.slug}/jogadores` }}
+          />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <p className="text-zinc-400">{facts}</p>
             {release.countdown && (

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FULL } from "./fixture";
 
@@ -14,67 +14,82 @@ vi.mock("@/components/SteamReviews", () => ({
   SteamReviewsSkeleton: () => null,
 }));
 
-import Page, { generateMetadata } from "../[slug]/notas/page";
+import CriticaPage, { generateMetadata as criticaMeta } from "../[slug]/critica/page";
+import JogadoresPage, { generateMetadata as jogadoresMeta } from "../[slug]/jogadores/page";
 
-const renderPage = async () => render(await Page({ params: Promise.resolve({ slug: "elden-ring" }) }));
+const params = { params: Promise.resolve({ slug: "elden-ring" }) };
+const STEAM = { ...FULL, stores: [{ store: "steam" as const, label: "Steam", url: "https://store.steampowered.com/app/1245620" }] };
+const DS3 = { id: 5, slug: "ds3", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [], platformFamilies: [] };
 
 beforeEach(() => {
   getJogo.mockReset();
 });
 
-describe("página de notas", () => {
+describe("página da nota da crítica", () => {
   it("título da aba", async () => {
     getJogo.mockResolvedValue(FULL);
-    expect((await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).title).toBe(
-      "Notas de Elden Ring — GameSite",
-    );
+    expect((await criticaMeta(params)).title).toBe("Nota da crítica de Elden Ring — GameSite");
   });
 
-  it("medidores com veredito, contagens, comparação e links", async () => {
-    getJogo.mockResolvedValue({
-      ...FULL,
-      franchiseGames: [{ id: 5, slug: "ds3", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [], platformFamilies: [] }],
-    });
-    await renderPage();
-    expect(screen.getByRole("heading", { level: 1, name: "Notas de Elden Ring" })).toBeInTheDocument();
+  it("medidor da crítica, faixa, cartão dos jogadores, comparação e OpenCritic — sem Steam", async () => {
+    getJogo.mockResolvedValue({ ...STEAM, franchiseGames: [DS3] });
+    render(await CriticaPage(params));
+    expect(screen.getByRole("heading", { level: 1, name: "Nota da crítica de Elden Ring" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Voltar para o jogo/ })).toHaveAttribute("href", "/jogo/elden-ring");
     expect(screen.getByRole("img", { name: "Crítica: 97 de 100" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Jogadores: 94 de 100" })).toBeInTheDocument();
-    expect(screen.getAllByText("Aclamado")).toHaveLength(2);
+    expect(screen.getByText("Aclamado", { selector: "p" })).toBeInTheDocument();
     expect(screen.getByText("10 análises")).toBeInTheDocument();
-    expect(screen.getByText("2.388 avaliações")).toBeInTheDocument();
-    expect(screen.getByText("Crítica e jogadores concordam")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Comparado com jogos parecidos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Dark Souls III: 89/ })).toHaveAttribute("href", "/jogo/ds3");
-    expect(screen.getByRole("link", { name: "Análises da crítica no OpenCritic (abre em nova aba)" })).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("img", { name: "Faixa: Aclamado (90 a 100)" })).toBeInTheDocument();
+    const other = screen.getByRole("link", { name: /Nota dos jogadores: 94/ });
+    expect(other).toHaveAttribute("href", "/jogo/elden-ring/jogadores");
+    expect(within(other).getByText("Crítica e jogadores concordam")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Dark Souls III: 89/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Análises da crítica no OpenCritic (abre em nova aba)" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Avaliações de jogadores/ })).toBeNull();
+    expect(screen.queryByTestId("steam")).toBeNull();
   });
 
-  it("sem nenhuma nota, avisa e não quebra", async () => {
-    getJogo.mockResolvedValue({ ...FULL, rating: null, ratings: { critics: null, players: null } });
-    await renderPage();
-    expect(screen.getByText("Este jogo ainda não tem notas.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Comparado com jogos parecidos" })).toBeNull();
-  });
-
-  it("só uma nota: o outro lado diz que ainda não tem", async () => {
+  it("sem nota da crítica, avisa e não quebra", async () => {
     getJogo.mockResolvedValue({ ...FULL, ratings: { critics: null, players: { score: 70, count: 3 } } });
-    await renderPage();
-    expect(screen.getByText("Ainda sem nota")).toBeInTheDocument();
+    render(await CriticaPage(params));
+    expect(screen.getByText("A crítica ainda não deu nota a este jogo.")).toBeInTheDocument();
     expect(screen.queryByText(/concordam|gostou mais|gostaram mais/)).toBeNull();
   });
 
   it("jogo inexistente leva ao 404", async () => {
     getJogo.mockResolvedValue(null);
-    await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(CriticaPage(params)).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("página da nota dos jogadores", () => {
+  it("título da aba", async () => {
+    getJogo.mockResolvedValue(FULL);
+    expect((await jogadoresMeta(params)).title).toBe("Nota dos jogadores de Elden Ring — GameSite");
   });
 
-  it("com loja Steam, mostra a seção de avaliações da Steam; sem, não", async () => {
-    getJogo.mockResolvedValue({ ...FULL, stores: [{ store: "steam", label: "Steam", url: "https://store.steampowered.com/app/1245620" }] });
-    const { unmount } = await renderPage();
+  it("medidor dos jogadores, avaliações da Steam e link para a Steam", async () => {
+    getJogo.mockResolvedValue(STEAM);
+    render(await JogadoresPage(params));
+    expect(screen.getByRole("heading", { level: 1, name: "Nota dos jogadores de Elden Ring" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Jogadores: 94 de 100" })).toBeInTheDocument();
+    expect(screen.getByText("2.388 avaliações")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Nota da crítica: 97/ })).toHaveAttribute("href", "/jogo/elden-ring/critica");
     expect(screen.getByTestId("steam")).toHaveTextContent("1245620");
-    unmount();
+    expect(screen.getByRole("link", { name: "Avaliações de jogadores na Steam (abre em nova aba)" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /OpenCritic/ })).toBeNull();
+  });
+
+  it("sem Steam, sem seção da Steam e link para o Metacritic", async () => {
     getJogo.mockResolvedValue(FULL);
-    await renderPage();
+    render(await JogadoresPage(params));
     expect(screen.queryByTestId("steam")).toBeNull();
+    expect(screen.getByRole("link", { name: "Avaliações de jogadores no Metacritic (abre em nova aba)" })).toBeInTheDocument();
+  });
+
+  it("sem nota dos jogadores, avisa", async () => {
+    getJogo.mockResolvedValue({ ...FULL, ratings: { critics: null, players: null } });
+    render(await JogadoresPage(params));
+    expect(screen.getByText("Os jogadores ainda não deram nota a este jogo.")).toBeInTheDocument();
   });
 });

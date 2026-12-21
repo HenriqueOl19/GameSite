@@ -28,8 +28,14 @@ describe("RatingPills", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("com href, as notas viram um link para a página de notas", () => {
-    render(<RatingPills ratings={{ critics: { score: 97, count: 10 }, players: null }} href="/jogo/elden-ring/notas" />);
-    expect(screen.getByRole("link", { name: /Ver as notas em detalhe/ })).toHaveAttribute("href", "/jogo/elden-ring/notas");
+  it("com links, cada nota leva à sua página", () => {
+    render(
+      <RatingPills
+        ratings={{ critics: { score: 97, count: 10 }, players: { score: 93, count: 2388 } }}
+        links={{ critics: "/jogo/elden-ring/critica", players: "/jogo/elden-ring/jogadores" }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /Crítica/ })).toHaveAttribute("href", "/jogo/elden-ring/critica");
+    expect(screen.getByRole("link", { name: /Jogadores/ })).toHaveAttribute("href", "/jogo/elden-ring/jogadores");
   });
 });
