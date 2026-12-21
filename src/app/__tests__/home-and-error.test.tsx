@@ -1,0 +1,46 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const getHomeData = vi.fn();
+vi.mock("@/lib/catalog/home", () => ({ getHomeData: () => getHomeData() }));
+
+import ErrorPage from "../error";
+import Home from "../page";
+
+const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [] });
+
+beforeEach(() => {
+  getHomeData.mockReset();
+});
+
+describe("página inicial", () => {
+  it("se o ranking em alta falhar, lança erro para o cache manter a última versão boa", async () => {
+    getHomeData.mockResolvedValue({ hero: null, trending: [], styleRows: [], evergreen: [game(1)], error: true });
+    await expect(Home()).rejects.toThrow();
+  });
+
+  it("com dados, mostra o destaque e as fileiras", async () => {
+    getHomeData.mockResolvedValue({
+      hero: { ...game(1), heroUrl: null },
+      trending: [game(2)],
+      styleRows: [],
+      evergreen: [game(3)],
+      error: false,
+    });
+    render(await Home());
+    expect(screen.getByRole("heading", { level: 1, name: "Jogo 1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Em alta agora" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sempre populares" })).toBeInTheDocument();
+  });
+});
+
+describe("página de erro", () => {
+  it("mostra a mensagem amigável em português e permite tentar de novo", () => {
+    const retry = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<ErrorPage error={new Error("IGDB fora do ar")} retry={retry} />);
+    expect(screen.getByText("Não foi possível carregar agora.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(retry).toHaveBeenCalled();
+  });
+});

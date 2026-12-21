@@ -1,0 +1,201 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import fixture from "./fixtures/game-detail.json";
+
+const igdbQuery = vi.fn();
+vi.mock("@/lib/igdb/client", () => ({
+  igdbQuery: (endpoint: string, body: string, opts: unknown) => igdbQuery(endpoint, body, opts),
+}));
+
+import {
+  buscarJogos,
+  getEmAlta,
+  getEmAltaDoEstilo,
+  getJogo,
+  getJogosDoEstilo,
+  getSemprePopulares,
+} from "../catalog";
+import type { Style } from "../types";
+
+const NOW = new Date("2026-12-21T00:00:00Z");
+const CUTOFF = 1766275200;
+const SOULSLIKE: Style = { slug: "soulslike", name: "Soulslike", source: "keyword", igdbId: 17326 };
+
+/**
+ * popularity_primitives devolve {2:9, 3:7, 1:5} na 1ª página (ou quando filtrado por game_id)
+ * e nada nas páginas seguintes; games devolve os ids dados.
+ */
+function mockRanking(gameIds: number[]) {
+  igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+    if (endpoint === "popularity_primitives") {
+      if (body.includes("offset") && !body.includes("offset 0")) return [];
+      return [
+        { game_id: 2, value: 9 },
+        { game_id: 3, value: 7 },
+        { game_id: 1, value: 5 },
+      ];
+    }
+    if (body.includes("offset 500")) return [];
+    return gameIds.map((id) => ({ id, slug: `jogo-${id}`, name: `Jogo ${id}` }));
+  });
+}
+
+const bodiesFor = (endpoint: string) => igdbQuery.mock.calls.filter((c) => c[0] === endpoint).map((c) => c[1] as string);
+
+const bodyFor = (endpoint: string) => igdbQuery.mock.calls.find((c) => c[0] === endpoint)?.[1] as string;
+
+beforeEach(() => {
+  igdbQuery.mockReset();
+});
+
+describe("getEmAlta", () => {
+  it("a consulta é a mesma em horários diferentes do mesmo dia", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, new Date("2026-12-21T08:00:00Z"));
+    await getEmAlta(21, new Date("2026-12-21T20:00:00Z"));
+    const games = bodiesFor("games");
+    expect(games[0]).toBe(games[games.length - 1]);
+  });
+
+  it("pede a popularidade do tipo 3 em ordem decrescente", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, NOW);
+    const body = bodyFor("popularity_primitives");
+    expect(body).toContain("where popularity_type = 3");
+    expect(body).toContain("sort value desc");
+    expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 21600 });
+  });
+
+  it("busca só os ids populares, lançados nos últimos 12 meses, com os filtros comuns", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("where id = (2,3,1)");
+    expect(body).toContain(`first_release_date >= ${CUTOFF}`);
+    expect(body).toContain("themes != (42)");
+    expect(body).toContain("version_parent = null");
+    expect(body).toContain("artworks.image_id");
+  });
+
+  it("olha as 1500 primeiras posições do ranking (3 páginas)", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, NOW);
+    const bodies = bodiesFor("popularity_primitives");
+    expect(bodies).toHaveLength(3);
+    expect(bodies[0]).toContain("offset 0");
+    expect(bodies[1]).toContain("offset 500");
+    expect(bodies[2]).toContain("offset 1000");
+  });
+
+  it("devolve na ordem da popularidade, com heroUrl", async () => {
+    mockRanking([1, 2, 3]);
+    const games = await getEmAlta(21, NOW);
+    expect(games.map((g) => g.id)).toEqual([2, 3, 1]);
+    expect(games[0]).toHaveProperty("heroUrl", null);
+  });
+});
+
+describe("getSemprePopulares", () => {
+  it("pega os populares lançados há mais de 12 meses", async () => {
+    mockRanking([1]);
+    await getSemprePopulares(20, NOW);
+    expect(bodyFor("games")).toContain(`first_release_date < ${CUTOFF}`);
+  });
+});
+
+describe("getEmAltaDoEstilo", () => {
+  it("pega os lançamentos recentes do estilo e ordena pela popularidade deles", async () => {
+    mockRanking([1, 3, 4]);
+    const games = await getEmAltaDoEstilo(SOULSLIKE, 20, NOW);
+    const gamesBody = bodiesFor("games")[0];
+    expect(gamesBody).toContain("keywords = (17326)");
+    expect(gamesBody).toContain(`first_release_date >= ${CUTOFF}`);
+    expect(gamesBody).toContain(`first_release_date <= ${NOW.getTime() / 1000 + 86400}`);
+    expect(gamesBody).toContain("themes != (42)");
+    const popBody = bodyFor("popularity_primitives");
+    expect(popBody).toContain("popularity_type = 3");
+    expect(popBody).toContain("game_id = (1,3,4)");
+    expect(games.map((g) => g.id)).toEqual([3, 1]);
+  });
+
+  it("estilo sem lançamentos recentes devolve vazio sem consultar a popularidade", async () => {
+    mockRanking([]);
+    await expect(getEmAltaDoEstilo(SOULSLIKE, 20, NOW)).resolves.toEqual([]);
+    expect(bodiesFor("popularity_primitives")).toHaveLength(0);
+  });
+});
+
+describe("getJogosDoEstilo", () => {
+  it("'melhores' ordena pela nota com mínimo de avaliações e pagina", async () => {
+    igdbQuery.mockResolvedValue(Array.from({ length: 31 }, (_, i) => ({ id: i + 1, slug: `j${i}`, name: "J" })));
+    const res = await getJogosDoEstilo(SOULSLIKE, "melhores", 2, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("sort total_rating desc");
+    expect(body).toContain("total_rating_count >= 20");
+    expect(body).toContain("keywords = (17326)");
+    expect(body).toContain("limit 31");
+    expect(body).toContain("offset 30");
+    expect(res.games).toHaveLength(30);
+    expect(res.hasMore).toBe(true);
+  });
+
+  it("'lancamentos' ordena pela data, sem jogos futuros", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A" }]);
+    const res = await getJogosDoEstilo(SOULSLIKE, "lancamentos", 1, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("sort first_release_date desc");
+    expect(body).toContain(`first_release_date <= ${NOW.getTime() / 1000 + 86400}`);
+    expect(body).toContain("offset 0");
+    expect(res.hasMore).toBe(false);
+  });
+
+  it("'em-alta' usa o ranking de popularidade com o filtro do estilo", async () => {
+    mockRanking([1, 2, 3]);
+    const res = await getJogosDoEstilo(SOULSLIKE, "em-alta", 1, NOW);
+    expect(bodyFor("games")).toContain("keywords = (17326)");
+    expect(res.games.map((g) => g.id)).toEqual([2, 3, 1]);
+    expect(bodyFor("popularity_primitives")).toContain("game_id = (1,2,3)");
+    expect(res.hasMore).toBe(false);
+  });
+});
+
+describe("getJogo", () => {
+  it("busca pelo slug e devolve o detalhe com tags em pt-BR", async () => {
+    igdbQuery.mockResolvedValue([fixture]);
+    const g = await getJogo("elden-ring");
+    expect(bodyFor("games")).toContain('where slug = "elden-ring"');
+    expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 86400 });
+    expect(g?.name).toBe("Elden Ring");
+    expect(g?.tags[0]).toEqual({ name: "RPG", styleSlug: "rpg" });
+  });
+
+  it("slug inexistente devolve null", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await expect(getJogo("nao-existe")).resolves.toBeNull();
+  });
+
+  it("escapa o slug", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await getJogo('x"; fields *');
+    expect(bodyFor("games")).toContain('where slug = "x; fields *"');
+  });
+});
+
+describe("buscarJogos", () => {
+  it("termo curto ou só aspas não chama o IGDB", async () => {
+    await expect(buscarJogos("a")).resolves.toEqual([]);
+    await expect(buscarJogos('"')).resolves.toEqual([]);
+    await expect(buscarJogos("   ")).resolves.toEqual([]);
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+
+  it("escapa o termo e aplica os filtros comuns", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "elden-ring", name: "Elden Ring" }]);
+    const res = await buscarJogos('elden "ring');
+    const body = bodyFor("games");
+    expect(body).toContain('search "elden ring";');
+    expect(body).toContain("themes != (42)");
+    expect(body).toContain("limit 8");
+    expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 3600 });
+    expect(res[0].slug).toBe("elden-ring");
+  });
+});

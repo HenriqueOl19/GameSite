@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { Geist } from "next/font/google";
+import { Header } from "@/components/Header";
+import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "GameSite",
+  description: "Descubra os jogos em alta agora e encontre jogos parecidos com os que você curte.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="pt-BR" className={`${geistSans.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-zinc-950 text-zinc-100">
+        <Header />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">{children}</main>
+        <footer className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
+          Dados de jogos fornecidos pelo{" "}
+          <a href="https://www.igdb.com" className="underline hover:text-zinc-300" target="_blank" rel="noreferrer">
+            IGDB
+          </a>
+          .
+        </footer>
+      </body>
+    </html>
+  );
+}

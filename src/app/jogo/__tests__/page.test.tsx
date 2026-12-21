@@ -1,0 +1,103 @@
+import { render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { GameDetail } from "@/lib/catalog/types";
+
+const getJogo = vi.fn();
+vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (slug: string) => getJogo(slug) }));
+
+const notFound = vi.fn(() => {
+  throw new Error("NEXT_NOT_FOUND");
+});
+vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
+
+import Page, { generateMetadata } from "../[slug]/page";
+
+const FULL: GameDetail = {
+  id: 1,
+  slug: "elden-ring",
+  name: "Elden Ring",
+  coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big/co.jpg",
+  year: 2022,
+  rating: 94,
+  genres: ["Role-playing (RPG)"],
+  summary: "Rise, Tarnished.",
+  heroUrl: "https://images.igdb.com/igdb/image/upload/t_1080p/ar.jpg",
+  developer: "FromSoftware",
+  platforms: ["PC (Microsoft Windows)", "PlayStation 5"],
+  tags: [
+    { name: "RPG", styleSlug: "rpg" },
+    { name: "Something", styleSlug: null },
+  ],
+  screenshots: ["https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg"],
+  videoId: "E3Huy2cdih0",
+  similar: [{ id: 2, slug: "dark-souls-iii", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [] }],
+};
+
+const renderPage = async (slug: string) => render(await Page({ params: Promise.resolve({ slug }) }));
+
+beforeEach(() => {
+  getJogo.mockReset();
+  notFound.mockClear();
+});
+
+describe("título da página do jogo", () => {
+  it("usa o nome do jogo", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
+      title: "Elden Ring — GameSite",
+    });
+  });
+
+  it("se o IGDB falhar, usa um título neutro (não 'não encontrado')", async () => {
+    getJogo.mockRejectedValue(new Error("fora do ar"));
+    await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
+      title: "GameSite",
+    });
+  });
+});
+
+describe("página do jogo", () => {
+  it("slug inexistente leva à página 404", async () => {
+    getJogo.mockResolvedValue(null);
+    await expect(renderPage("nao-existe")).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(notFound).toHaveBeenCalled();
+  });
+
+  it("mostra nome, nota, ano, desenvolvedor, plataformas e resumo", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
+    expect(screen.getByText("94")).toBeInTheDocument();
+    expect(screen.getByText(/2022/)).toBeInTheDocument();
+    expect(screen.getByText(/FromSoftware/)).toBeInTheDocument();
+    expect(screen.getByText(/PlayStation 5/)).toBeInTheDocument();
+    expect(screen.getByText("Rise, Tarnished.")).toBeInTheDocument();
+  });
+
+  it("tags com estilo viram links para a página do estilo", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByRole("link", { name: "RPG" })).toHaveAttribute("href", "/estilo/rpg");
+    expect(screen.queryByRole("link", { name: "Something" })).toBeNull();
+    expect(screen.getByText("Something")).toBeInTheDocument();
+  });
+
+  it("mostra o trailer do YouTube e os parecidos", async () => {
+    getJogo.mockResolvedValue(FULL);
+    const { container } = await renderPage("elden-ring");
+    expect(container.querySelector("iframe")).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/E3Huy2cdih0",
+    );
+    const similar = screen.getByRole("heading", { name: "Se você curtiu este, experimente" }).closest("section")!;
+    expect(within(similar).getByRole("link", { name: /Dark Souls III/ })).toHaveAttribute("href", "/jogo/dark-souls-iii");
+  });
+
+  it("sem trailer, imagens nem parecidos, as seções somem e a página não quebra", async () => {
+    getJogo.mockResolvedValue({ ...FULL, videoId: null, screenshots: [], similar: [], summary: null, rating: null });
+    await renderPage("elden-ring");
+    expect(screen.queryByRole("heading", { name: "Imagens e trailer" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Se você curtiu este, experimente" })).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
+  });
+});
