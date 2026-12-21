@@ -4,8 +4,10 @@ import { getStyle, HOME_STYLE_SLUGS } from "./styles";
 import type { GameSummary, Style } from "./types";
 
 export type HomeData = {
-  hero: TrendingGame | null;
-  trending: GameSummary[];
+  /** Posições 1–5 do ranking em alta (carrossel). */
+  heroes: TrendingGame[];
+  /** Posições 1–10 do ranking em alta (Top 10). */
+  top10: GameSummary[];
   styleRows: { style: Style; games: GameSummary[] }[];
   evergreen: GameSummary[];
   error: boolean;
@@ -17,15 +19,15 @@ export async function getHomeData(): Promise<HomeData> {
   const styles = HOME_STYLE_SLUGS.map(getStyle).filter((s): s is Style => s !== undefined);
 
   const [trendingRes, evergreenRes, ...styleRes] = await Promise.allSettled([
-    getEmAlta(21),
+    getEmAlta(10),
     getSemprePopulares(20),
     ...styles.map((style) => getEmAltaDoEstilo(style, 20)),
   ]);
 
   const trending = ok(trendingRes as PromiseSettledResult<TrendingGame[]>, []);
   return {
-    hero: trending[0] ?? null,
-    trending: trending.slice(1),
+    heroes: trending.slice(0, 5),
+    top10: trending.slice(0, 10),
     styleRows: styles
       .map((style, i) => ({ style, games: ok(styleRes[i] as PromiseSettledResult<GameSummary[]>, []) }))
       .filter((row) => row.games.length > 0),

@@ -27,10 +27,23 @@ describe("mapGameSummary", () => {
     });
   });
 
+  it("traduz o gênero pela tabela de estilos e mantém o nome do IGDB quando não conhece", () => {
+    const g = mapGameSummary({
+      id: 1,
+      slug: "x",
+      name: "X",
+      genres: [
+        { id: 12, name: "Role-playing (RPG)" },
+        { id: 999, name: "Weird" },
+      ],
+    });
+    expect(g.genres).toEqual(["RPG", "Weird"]);
+  });
+
   it("monta a URL da capa e lista os gêneros", () => {
     const g = mapGameSummary(fixture);
     expect(g.coverUrl).toBe("https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg");
-    expect(g.genres).toEqual(["Role-playing (RPG)", "Adventure"]);
+    expect(g.genres).toEqual(["RPG", "Aventura"]);
   });
 });
 

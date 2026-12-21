@@ -1,35 +1,72 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
 
-export function GameCard({ game }: { game: GameSummary }) {
+const TONE_CLASS: Record<RatingTone, string> = {
+  high: "bg-emerald-600 text-white",
+  mid: "bg-amber-500 text-zinc-950",
+  low: "bg-rose-600 text-white",
+};
+
+export function RatingBadge({ rating, className = "" }: { rating: number | null; className?: string }) {
+  const tone = ratingTone(rating);
+  if (rating === null || tone === null) return null;
   return (
-    <Link href={`/jogo/${game.slug}`} className="group block w-full">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-zinc-800 ring-1 ring-white/5 transition group-hover:ring-violet-400/60">
+    <span
+      data-tone={tone}
+      className={`rounded-md px-1.5 py-0.5 text-xs font-bold shadow-sm ${TONE_CLASS[tone]} ${className}`}
+    >
+      {rating}
+    </span>
+  );
+}
+
+export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
+  const genre = game.genres[0];
+
+  return (
+    <Link
+      href={`/jogo/${game.slug}`}
+      aria-label={rank ? `${rank}º lugar: ${game.name}` : undefined}
+      className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank ? "pl-10" : ""}`}
+    >
+      {rank !== undefined && (
+        <span
+          aria-hidden="true"
+          className="text-brand-gradient pointer-events-none absolute -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
+        >
+          {rank}
+        </span>
+      )}
+      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         {game.coverUrl ? (
           <Image
             src={game.coverUrl}
             alt={game.name}
             fill
             sizes="(max-width: 640px) 40vw, 180px"
-            className="object-cover transition duration-300 group-hover:scale-105"
+            className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
           />
         ) : (
           <div
             data-testid="cover-placeholder"
-            className="flex h-full items-end bg-gradient-to-br from-zinc-700 to-zinc-900 p-2 text-sm font-medium text-zinc-300"
+            className="flex h-full items-end bg-gradient-to-br from-violet-900/60 via-zinc-800 to-zinc-900 p-3 text-sm font-medium text-zinc-200"
           >
             {game.name}
           </div>
         )}
-        {game.rating !== null && (
-          <span className="absolute right-1.5 top-1.5 rounded bg-emerald-700/90 px-1.5 py-0.5 text-xs font-bold text-white">
-            {game.rating}
-          </span>
-        )}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
+        <RatingBadge rating={game.rating} className="absolute right-2 top-2" />
       </div>
-      <p className="mt-2 truncate text-sm font-medium text-zinc-100">{game.name}</p>
-      {game.year !== null && <p className="text-xs text-zinc-500">{game.year}</p>}
+      <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">{game.name}</p>
+      {(genre || game.year !== null) && (
+        <p className="flex gap-1 truncate text-xs text-zinc-500">
+          {genre && <span className="truncate">{genre}</span>}
+          {genre && game.year !== null && <span aria-hidden="true">·</span>}
+          {game.year !== null && <span>{game.year}</span>}
+        </p>
+      )}
     </Link>
   );
 }

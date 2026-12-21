@@ -1,18 +1,22 @@
 import type { GameSummary } from "@/lib/catalog/types";
 import { GameCard } from "./GameCard";
+import { RowScroller } from "./RowScroller";
 
-export function GameRow({ title, games }: { title: string; games: GameSummary[] }) {
+export function GameRow({ title, games, ranked = false }: { title: string; games: GameSummary[]; ranked?: boolean }) {
   if (games.length === 0) return null;
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-violet-300">{title}</h2>
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
-        {games.map((game) => (
-          <li key={game.id} className="w-36 shrink-0 snap-start sm:w-40">
-            <GameCard game={game} />
+    <section className="mt-12">
+      <h2 className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
+        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+        {title}
+      </h2>
+      <RowScroller label={title}>
+        {games.map((game, i) => (
+          <li key={game.id} className={`shrink-0 snap-start ${ranked ? "w-44 sm:w-52" : "w-36 sm:w-40"}`}>
+            <GameCard game={game} rank={ranked ? i + 1 : undefined} />
           </li>
         ))}
-      </ul>
+      </RowScroller>
     </section>
   );
 }

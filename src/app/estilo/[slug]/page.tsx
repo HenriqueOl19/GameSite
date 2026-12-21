@@ -48,7 +48,7 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
 
   return (
     <div className="pt-8">
-      <h1 className="text-3xl font-bold text-white">{style.name}</h1>
+      <h1 className="font-display text-4xl font-bold text-white">{style.name}</h1>
       {style.description && (
         <p data-testid="style-description" className="mt-2 max-w-2xl text-zinc-400">
           {style.description}

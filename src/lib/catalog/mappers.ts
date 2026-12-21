@@ -1,15 +1,16 @@
 import { EROTIC_THEME_ID, MAIN_GAME_TYPES } from "@/lib/igdb/constants";
 import { igdbImageUrl } from "./images";
+import { findStyle as findStyleInTable } from "./styles";
 import type { GameDetail, GameSummary, Style, StyleSource, Tag } from "./types";
 
-export const GAME_SUMMARY_FIELDS = "name,slug,cover.image_id,first_release_date,total_rating,genres.name,themes";
+export const GAME_SUMMARY_FIELDS = "name,slug,cover.image_id,first_release_date,total_rating,genres.id,genres.name,themes";
 
 export const GAME_DETAIL_FIELDS = [
   GAME_SUMMARY_FIELDS,
   "summary,artworks.image_id,screenshots.image_id,videos.video_id,genres.id,themes.id,themes.name",
   "platforms.name,involved_companies.developer,involved_companies.company.name",
   "similar_games.name,similar_games.slug,similar_games.cover.image_id,similar_games.first_release_date",
-  "similar_games.total_rating,similar_games.genres.name,similar_games.themes",
+  "similar_games.total_rating,similar_games.genres.id,similar_games.genres.name,similar_games.themes",
   "similar_games.game_type,similar_games.version_parent",
 ].join(",");
 
@@ -54,8 +55,12 @@ export function mapGameSummary(input: unknown): GameSummary {
     coverUrl: cover ? igdbImageUrl(cover, "cover_big") : null,
     year: ts !== null ? new Date(ts * 1000).getUTCFullYear() : null,
     rating: rating !== null ? Math.round(rating) : null,
+    // Nome em pt-BR quando o gênero está na tabela de estilos; senão, o nome do IGDB.
     genres: arr<RawNamed>(raw.genres)
-      .map((g) => str(g?.name))
+      .map((g) => {
+        const id = num(g?.id);
+        return (id !== null ? findStyleInTable("genre", id)?.name : undefined) ?? str(g?.name);
+      })
       .filter((n): n is string => n !== null),
   };
 }
