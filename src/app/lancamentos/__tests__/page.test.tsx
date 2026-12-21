@@ -29,7 +29,9 @@ describe("/lancamentos", () => {
     render(await Page());
     expect(screen.getByRole("heading", { level: 1, name: "Lançamentos" })).toBeInTheDocument();
     expect(within(section("Acabaram de sair")).getByRole("link", { name: /Jogo 1/ })).toBeInTheDocument();
-    expect(within(section("Em breve")).getByText("Lança em 19 de novembro de 2027 · faltam 333 dias")).toBeInTheDocument();
+    // Data curta numa linha e a contagem num selo à parte, para caber no card do celular.
+    expect(within(section("Em breve")).getByText("19 de novembro de 2027")).toBeInTheDocument();
+    expect(within(section("Em breve")).getByText("faltam 333 dias")).toBeInTheDocument();
     vi.useRealTimers();
   });
 

@@ -8,7 +8,10 @@ import { NAV_LINKS, POPULAR_STYLES } from "./navLinks";
 /** Menu do celular: o botão ☰ abre um painel lateral com as páginas e os estilos populares. */
 export function MobileMenu() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // Aberto só na página em que foi aberto: voltar/avançar no navegador fecha e destrava a rolagem.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const setOpen = (value: boolean) => setOpenOn(value ? pathname : null);
   const button = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -24,7 +27,7 @@ export function MobileMenu() {
     closeButton.current?.focus();
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setOpen(false);
+        setOpenOn(null);
         button.current?.focus();
       }
     }

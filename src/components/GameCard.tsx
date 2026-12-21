@@ -24,7 +24,17 @@ export function RatingBadge({ rating, className = "" }: { rating: number | null;
   );
 }
 
-export function GameCard({ game, rank, subtitle }: { game: GameSummary; rank?: number; subtitle?: string }) {
+export function GameCard({
+  game,
+  rank,
+  subtitle,
+  badge,
+}: {
+  game: GameSummary;
+  rank?: number;
+  subtitle?: string;
+  badge?: string;
+}) {
   const genre = game.genres[0];
   const platforms = game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ");
   // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
@@ -63,6 +73,11 @@ export function GameCard({ game, rank, subtitle }: { game: GameSummary; rank?: n
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
         <RatingBadge rating={game.rating} className="absolute right-2 top-2" />
+        {badge && (
+          <span className="bg-brand-gradient absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-lg shadow-black/50">
+            {badge}
+          </span>
+        )}
       </div>
       <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">{game.name}</p>
       {subtitle ? (

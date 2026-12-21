@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HOME_STYLE_SLUGS } from "@/lib/catalog/styles";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+let pathname = "/";
+vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 import { MobileMenu } from "../MobileMenu";
 
@@ -46,5 +47,15 @@ describe("MobileMenu", () => {
     open();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Em alta" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("trocar de página (botão voltar) fecha o painel e destrava a rolagem", () => {
+    const { rerender } = render(<MobileMenu />);
+    open();
+    pathname = "/em-alta";
+    rerender(<MobileMenu />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+    pathname = "/";
   });
 });

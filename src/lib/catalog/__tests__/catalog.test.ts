@@ -217,7 +217,7 @@ describe("getJogo", () => {
 describe("getJogo: fileiras da mesma franquia e do mesmo estúdio", () => {
   const summary = (id: number) => ({ id, slug: `g${id}`, name: `G${id}` });
   const isFranchise = (body: string) => body.includes("franchises =") || body.includes("collections =");
-  const isStudio = (body: string) => body.includes("involved_companies.company =");
+  const isStudio = (body: string) => body.includes("sort total_rating_count desc");
 
   function mockDetail(
     detail: object,
@@ -225,6 +225,10 @@ describe("getJogo: fileiras da mesma franquia e do mesmo estúdio", () => {
   ) {
     igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
       if (endpoint === "game_time_to_beats") return [];
+      if (endpoint === "involved_companies") {
+        const games = (await (rows.studio ?? (async () => []))()) as { id: number }[];
+        return games.map((g) => ({ game: g.id }));
+      }
       if (isFranchise(body)) return (rows.franchise ?? (async () => []))();
       if (isStudio(body)) return (rows.studio ?? (async () => []))();
       return [detail];
@@ -256,7 +260,10 @@ describe("getJogo: fileiras da mesma franquia e do mesmo estúdio", () => {
     });
     const g = await getJogo("elden-ring");
     const body = bodiesFor("games").find(isStudio)!;
-    expect(body).toContain("involved_companies.company = (1012) & involved_companies.developer = true");
+    // 1º acha os jogos que a empresa DESENVOLVEU (mesma entrada company+developer), depois busca esses jogos.
+    expect(bodyFor("involved_companies")).toContain("where company = 1012 & developer = true");
+    expect(body).toContain("where id = (1,240009,3)");
+    expect(body).not.toContain("involved_companies.company");
     expect(body).toContain("sort total_rating_count desc");
     expect(body).toContain("limit 20");
     expect(g?.studioGames.map((x) => x.id)).toEqual([3]);
@@ -340,7 +347,7 @@ describe("getEmBreve", () => {
     ]);
     const games = await getEmBreve(24, NOW);
     const body = bodyFor("games");
-    expect(body).toContain("first_release_date > 1797897600");
+    expect(body).toContain("first_release_date >= 1797897600");
     expect(body).toContain("first_release_date <= 1813449600");
     expect(body).toContain("sort hypes desc");
     expect(body).toContain("limit 24");
@@ -357,7 +364,7 @@ describe("getAcabaramDeSair", () => {
     const games = await getAcabaramDeSair(24, NOW);
     const body = bodyFor("games");
     expect(body).toContain("first_release_date >= 1795219200");
-    expect(body).toContain("first_release_date <= 1797897600");
+    expect(body).toContain("first_release_date < 1797897600");
     expect(games.map((g) => g.id)).toEqual([2, 3, 1]);
   });
 });

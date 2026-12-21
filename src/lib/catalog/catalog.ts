@@ -81,7 +81,8 @@ export async function getAcabaramDeSair(limit = 24, now: Date = new Date()): Pro
   const end = releasedBy(now);
   const start = end - DAY_S - JUST_RELEASED_DAYS * DAY_S;
   const raw = await rankedGames(
-    `first_release_date >= ${start} & first_release_date <= ${end}`,
+    // As datas do IGDB ficam às 00:00 UTC: "< amanhã 00:00" é tudo o que já saiu até hoje.
+    `first_release_date >= ${start} & first_release_date < ${end}`,
     GAME_SUMMARY_FIELDS,
     limit,
     TRENDING_POPULARITY_PAGES,
@@ -96,7 +97,7 @@ export async function getEmBreve(limit = 24, now: Date = new Date()): Promise<Up
   const raw = await igdbQuery<unknown>(
     "games",
     `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
-      `where first_release_date > ${start} & first_release_date <= ${end} & ${baseFilters()}; ` +
+      `where first_release_date >= ${start} & first_release_date <= ${end} & ${baseFilters()}; ` +
       `sort hypes desc; limit ${limit};`,
     { revalidate: REVALIDATE.ranking },
   );
@@ -206,10 +207,19 @@ async function getJogosDaSerie(series: SeriesRef, gameId: number): Promise<GameS
 
 /** Outros jogos do mesmo estúdio (desenvolvedor), dos mais populares para os menos. */
 async function getJogosDoEstudio(companyId: number, gameId: number): Promise<GameSummary[]> {
+  // Em duas etapas: no filtro direto em games, "company = X" e "developer = true" podem casar com
+  // entradas diferentes (ex.: a empresa só publicou e outra desenvolveu). Aqui as duas valem para a mesma entrada.
+  const involved = await igdbQuery<{ game?: number }>(
+    "involved_companies",
+    `fields game; where company = ${companyId} & developer = true; sort id desc; limit 500;`,
+    { revalidate: REVALIDATE.game },
+  );
+  const ids = [...new Set(involved.flatMap((i) => (typeof i.game === "number" ? [i.game] : [])))];
+  if (ids.length === 0) return [];
   const raw = await igdbQuery<unknown>(
     "games",
-    `fields ${GAME_SUMMARY_FIELDS}; where involved_companies.company = (${companyId}) & involved_companies.developer = true ` +
-      `& id != ${gameId} & ${baseFilters()}; sort total_rating_count desc; limit ${RELATED_LIMIT};`,
+    `fields ${GAME_SUMMARY_FIELDS}; where id = (${ids.join(",")}) & id != ${gameId} & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit ${RELATED_LIMIT};`,
     { revalidate: REVALIDATE.game },
   );
   return raw.map(mapGameSummary).filter((g) => g.slug !== "");

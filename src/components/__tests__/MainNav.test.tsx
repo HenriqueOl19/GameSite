@@ -80,4 +80,20 @@ describe("MainNav", () => {
     fireEvent.click(screen.getByRole("link", { name: "Ver todos os estilos" }));
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
+
+  it("trocar de página fecha o painel (inclusive pelo botão voltar)", () => {
+    const { rerender } = render(<MainNav />);
+    const button = open();
+    pathname = "/em-alta";
+    rerender(<MainNav />);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("clicar num link do menu com o painel aberto fecha o painel", () => {
+    render(<MainNav />);
+    const button = open();
+    fireEvent.pointerDown(screen.getByRole("link", { name: "Em alta" }));
+    fireEvent.click(screen.getByRole("link", { name: "Em alta" }));
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
 });

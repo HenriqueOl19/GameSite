@@ -8,7 +8,7 @@ import type { GameSummary } from "@/lib/catalog/types";
 export const revalidate = 21600;
 export const metadata: Metadata = { title: "Lançamentos — GameSite" };
 
-type Item = { game: GameSummary; subtitle?: string };
+type Item = { game: GameSummary; subtitle?: string; badge?: string };
 
 function Section({ id, title, hint, items }: { id: string; title: string; hint: string; items: Item[] | null }) {
   let body: ReactNode;
@@ -17,9 +17,9 @@ function Section({ id, title, hint, items }: { id: string; title: string; hint: 
   else
     body = (
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-        {items.map(({ game, subtitle }) => (
+        {items.map(({ game, subtitle, badge }) => (
           <li key={game.id}>
-            <GameCard game={game} subtitle={subtitle} />
+            <GameCard game={game} subtitle={subtitle} badge={badge} />
           </li>
         ))}
       </ul>
@@ -44,7 +44,9 @@ export default async function LancamentosPage() {
     upcoming.status === "fulfilled"
       ? upcoming.value.map(({ release, ...game }) => {
           const phrase = releasePhrase(release, now);
-          return { game, subtitle: phrase.countdown ? `${phrase.text} · ${phrase.countdown}` : phrase.text };
+          // Data curta (sem "Lança em"/"Previsto para") e a contagem num selo sobre a capa: cabe no celular.
+          const subtitle = phrase.text.replace(/^(Lança em|Lançado em|Previsto para o|Previsto para) /, "");
+          return { game, subtitle, badge: phrase.countdown ?? undefined };
         })
       : null;
 
