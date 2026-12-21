@@ -73,7 +73,10 @@ Dados: `first_release_date` e `release_dates.date`, `release_dates.date_format`,
 | 3–6 | trimestres 1 a 4 |
 | 7 | a definir |
 
-**Qual data vale:** a `release_dates` com a menor `date`. Se nenhuma tiver `date`, usa a que tiver `y`. Sem nenhuma, "Data a definir".
+**Qual data vale (decisão minha, depois da revisão):**
+1. Se existe `first_release_date`, ela é a data. O IGDB já a calcula como o lançamento mais cedo. O formato é o da `release_dates` com essa mesma `date`. Sem nenhuma correspondente, conta como data exata (formato 0). Isso cobre jogos antigos que têm `first_release_date` e nenhuma `release_dates`.
+2. Sem `first_release_date`, vale a `release_dates` com a menor `date`. Se nenhuma tiver `date`, vale a que tiver `y` (o menor `y`, com o seu formato).
+3. Sem nada disso, "Data a definir".
 
 **Frases** (datas por extenso em pt-BR, no fuso UTC, porque o IGDB guarda o dia em UTC):
 
@@ -129,6 +132,7 @@ Dados: `websites.url` e `websites.type`. A tabela de tipos foi conferida em `web
 - Franquia: `franchises[0].id`. Sem franquia, usa `collections[0].id`.
 - Consulta: jogos `where franchises = (id)` (ou `collections = (id)`), com os filtros comuns do site (sem adultos, sem DLCs nem versões), excluindo o próprio jogo, `sort first_release_date desc`, `limit 20`.
 - Fileira "Da mesma franquia". Os cards são os mesmos de hoje, com nota e ícones de plataforma.
+- **Sem repetição com a seção de extras (decisão minha):** jogos que já aparecem em "Expansões e conteúdo extra" (por exemplo, um remake) não entram nesta fileira, nem na do estúdio.
 - Sem franquia, ou com 0 jogos depois de excluir o atual, a fileira some.
 
 ### 5. Expansões, DLCs e remakes
