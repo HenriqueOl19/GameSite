@@ -127,4 +127,12 @@ describe("página do jogo", () => {
     expect(screen.getByText("PlayStation: disponível em PS5")).toBeInTheDocument();
     expect(screen.queryByText(/PlayStation 5/)).toBeNull();
   });
+
+  it("mostra os cartões de português e classificação indicativa", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByRole("heading", { level: 2, name: "Em português" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Classificação indicativa" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Modos de jogo" })).toBeInTheDocument();
+  });
 });

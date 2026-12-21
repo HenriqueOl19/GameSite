@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RatingBadge } from "@/components/GameCard";
+import { FichaCards } from "@/components/FichaCards";
 import { Gallery } from "@/components/Gallery";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { GameRow } from "@/components/GameRow";
@@ -83,6 +84,13 @@ export default async function GamePage({ params }: Props) {
           {game.summary && <p className="mt-5 max-w-3xl leading-relaxed text-zinc-300">{game.summary}</p>}
         </div>
       </div>
+
+      <FichaCards
+        portuguese={game.portuguese}
+        classInd={game.classInd}
+        timeToBeat={game.timeToBeat}
+        gameModes={game.gameModes}
+      />
 
       {hasMedia && (
         <section className="mt-12">
