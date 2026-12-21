@@ -10,6 +10,13 @@ const notFound = vi.fn(() => {
 });
 vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
 
+// O resumo é um Server Component assíncrono (tradução pelo DeepL), que o jsdom não renderiza:
+// aqui ele vira um componente simples que mostra o texto original.
+vi.mock("@/components/GameSummaryText", () => ({
+  GameSummaryText: ({ text }: { text: string }) => <p data-testid="resumo">{text}</p>,
+  SummarySkeleton: () => null,
+}));
+
 import Page, { generateMetadata } from "../[slug]/page";
 
 const FULL: GameDetail = {
@@ -134,5 +141,11 @@ describe("página do jogo", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Em português" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Classificação indicativa" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Modos de jogo" })).toBeInTheDocument();
+  });
+
+  it("o resumo vai para o componente de tradução", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByTestId("resumo")).toHaveTextContent("Rise, Tarnished.");
   });
 });

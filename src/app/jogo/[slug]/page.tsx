@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { RatingBadge } from "@/components/GameCard";
 import { FichaCards } from "@/components/FichaCards";
 import { Gallery } from "@/components/Gallery";
+import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { GameRow } from "@/components/GameRow";
 import { getJogo } from "@/lib/catalog/catalog";
@@ -81,7 +83,11 @@ export default async function GamePage({ params }: Props) {
             </ul>
           )}
           <PlatformStrip platforms={game.platforms} otherPlatforms={game.otherPlatforms} />
-          {game.summary && <p className="mt-5 max-w-3xl leading-relaxed text-zinc-300">{game.summary}</p>}
+          {game.summary && (
+            <Suspense fallback={<SummarySkeleton />}>
+              <GameSummaryText text={game.summary} />
+            </Suspense>
+          )}
         </div>
       </div>
 
