@@ -68,3 +68,32 @@ export function platformFamiliesOf(raw: unknown): PlatformFamily[] {
     .platforms.filter((p) => p.available)
     .map((p) => p.family);
 }
+
+// ---------- Filtro por plataforma (listas Em alta e Lançamentos) ----------
+
+const SLUG: Record<PlatformFamily, string> = {
+  pc: "pc",
+  playstation: "playstation",
+  xbox: "xbox",
+  nintendo: "nintendo",
+  mobile: "celular",
+};
+
+/** Valor usado na URL (?plataforma=...). */
+export function platformSlug(family: PlatformFamily): string {
+  return SLUG[family];
+}
+
+/** Lê ?plataforma= da URL; valor desconhecido vira "todas" (null). */
+export function parsePlatform(value: string | string[] | undefined): PlatformFamily | null {
+  const v = Array.isArray(value) ? value[0] : value;
+  return PLATFORM_FAMILIES.find((f) => SLUG[f] === v) ?? null;
+}
+
+/** Condição do IGDB para jogos da família. PC e celular vão pelo id da plataforma (não têm família). */
+export function platformWhere(family: PlatformFamily): string {
+  if (family === "pc") return "platforms = (6,14,3)";
+  if (family === "mobile") return "platforms = (34,39)";
+  const familyId = Object.entries(BY_FAMILY_ID).find(([, f]) => f === family)![0];
+  return `platforms.platform_family = ${familyId}`;
+}

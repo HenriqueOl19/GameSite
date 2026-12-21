@@ -368,3 +368,27 @@ describe("getAcabaramDeSair", () => {
     expect(games.map((g) => g.id)).toEqual([2, 3, 1]);
   });
 });
+
+describe("listas filtradas por plataforma", () => {
+  it("Em alta só com jogos de PlayStation", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(50, NOW, "playstation");
+    expect(bodyFor("games")).toContain("& platforms.platform_family = 1");
+  });
+
+  it("Em breve e Acabaram de sair também filtram", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await getEmBreve(24, NOW, "pc");
+    expect(bodyFor("games")).toContain("& platforms = (6,14,3)");
+    igdbQuery.mockReset();
+    mockRanking([1]);
+    await getAcabaramDeSair(24, NOW, "nintendo");
+    expect(bodyFor("games")).toContain("& platforms.platform_family = 5");
+  });
+
+  it("sem plataforma, a consulta não muda", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(50, NOW);
+    expect(bodyFor("games")).not.toContain("platform_family =");
+  });
+});

@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const getAcabaramDeSair = vi.fn();
 const getEmBreve = vi.fn();
 vi.mock("@/lib/catalog/catalog", () => ({
-  getAcabaramDeSair: () => getAcabaramDeSair(),
-  getEmBreve: () => getEmBreve(),
+  getAcabaramDeSair: (n: unknown, now: unknown, p: unknown) => getAcabaramDeSair(n, now, p),
+  getEmBreve: (n: unknown, now: unknown, p: unknown) => getEmBreve(n, now, p),
 }));
 
 import Page from "../page";
@@ -26,7 +26,7 @@ const section = (name: string) => screen.getByRole("heading", { level: 2, name }
 
 describe("/lancamentos", () => {
   it("as duas seções, e o Em breve mostra a data com a contagem no lugar do ano", async () => {
-    render(await Page());
+    render(await Page({ searchParams: Promise.resolve({}) }));
     expect(screen.getByRole("heading", { level: 1, name: "Lançamentos" })).toBeInTheDocument();
     expect(within(section("Acabaram de sair")).getByRole("link", { name: /Jogo 1/ })).toBeInTheDocument();
     // Data curta numa linha e a contagem num selo à parte, para caber no card do celular.
@@ -37,14 +37,14 @@ describe("/lancamentos", () => {
 
   it("seção vazia avisa que não há jogos", async () => {
     getEmBreve.mockResolvedValue([]);
-    render(await Page());
+    render(await Page({ searchParams: Promise.resolve({}) }));
     expect(within(section("Em breve")).getByText("Nenhum jogo por aqui agora.")).toBeInTheDocument();
     vi.useRealTimers();
   });
 
   it("se uma consulta falhar, só aquela seção avisa", async () => {
     getAcabaramDeSair.mockRejectedValue(new Error("fora do ar"));
-    render(await Page());
+    render(await Page({ searchParams: Promise.resolve({}) }));
     expect(within(section("Acabaram de sair")).getByText("Não foi possível carregar agora.")).toBeInTheDocument();
     expect(within(section("Em breve")).getByRole("link", { name: /Jogo 2/ })).toBeInTheDocument();
     vi.useRealTimers();
@@ -53,6 +53,16 @@ describe("/lancamentos", () => {
   it("carregando tem um aviso só", () => {
     render(<Loading />);
     expect(screen.getAllByRole("status")).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it("filtro por plataforma vale para as duas seções", async () => {
+    render(await Page({ searchParams: Promise.resolve({ plataforma: "xbox" }) }));
+    expect(getAcabaramDeSair).toHaveBeenCalledWith(undefined, undefined, "xbox");
+    expect(getEmBreve).toHaveBeenCalledWith(undefined, undefined, "xbox");
+    const nav = screen.getByRole("navigation", { name: "Filtrar por plataforma" });
+    expect(within(nav).getByRole("link", { name: "Xbox" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "PC" })).toHaveAttribute("href", "/lancamentos?plataforma=pc");
     vi.useRealTimers();
   });
 });

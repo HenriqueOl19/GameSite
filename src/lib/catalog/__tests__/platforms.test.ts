@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapPlatforms, platformFamiliesOf } from "../platforms";
+import { mapPlatforms, platformFamiliesOf , parsePlatform, platformSlug, platformWhere } from "../platforms";
 
 const ELDEN_RING = {
   platforms: [
@@ -51,5 +51,29 @@ describe("platformFamiliesOf", () => {
   it("devolve só as famílias disponíveis, na ordem", () => {
     expect(platformFamiliesOf(ELDEN_RING)).toEqual(["pc", "playstation", "xbox", "nintendo"]);
     expect(platformFamiliesOf({})).toEqual([]);
+  });
+});
+
+describe("filtro por plataforma", () => {
+  it("lê o valor da URL", () => {
+    expect(parsePlatform("playstation")).toBe("playstation");
+    expect(parsePlatform("celular")).toBe("mobile");
+    expect(parsePlatform("pc")).toBe("pc");
+    expect(parsePlatform("xyz")).toBeNull();
+    expect(parsePlatform(undefined)).toBeNull();
+    expect(parsePlatform(["pc", "xbox"])).toBe("pc");
+  });
+
+  it("slug na URL", () => {
+    expect(platformSlug("mobile")).toBe("celular");
+    expect(platformSlug("nintendo")).toBe("nintendo");
+  });
+
+  it("condição para o IGDB", () => {
+    expect(platformWhere("pc")).toBe("platforms = (6,14,3)");
+    expect(platformWhere("mobile")).toBe("platforms = (34,39)");
+    expect(platformWhere("playstation")).toBe("platforms.platform_family = 1");
+    expect(platformWhere("xbox")).toBe("platforms.platform_family = 2");
+    expect(platformWhere("nintendo")).toBe("platforms.platform_family = 5");
   });
 });

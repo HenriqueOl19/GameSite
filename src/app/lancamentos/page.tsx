@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { GameCard } from "@/components/GameCard";
+import { PlatformFilter } from "@/components/PlatformFilter";
 import { getAcabaramDeSair, getEmBreve } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
+import { parsePlatform } from "@/lib/catalog/platforms";
 import type { GameSummary } from "@/lib/catalog/types";
 
 export const revalidate = 21600;
@@ -36,9 +38,15 @@ function Section({ id, title, hint, items }: { id: string; title: string; hint: 
   );
 }
 
-export default async function LancamentosPage() {
+type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
+
+export default async function LancamentosPage({ searchParams }: Props) {
+  const platform = parsePlatform((await searchParams).plataforma) ?? undefined;
   const now = new Date();
-  const [recent, upcoming] = await Promise.allSettled([getAcabaramDeSair(), getEmBreve()]);
+  const [recent, upcoming] = await Promise.allSettled([
+    getAcabaramDeSair(undefined, undefined, platform),
+    getEmBreve(undefined, undefined, platform),
+  ]);
   const recentItems = recent.status === "fulfilled" ? recent.value.map((game) => ({ game })) : null;
   const upcomingItems =
     upcoming.status === "fulfilled"
@@ -57,6 +65,7 @@ export default async function LancamentosPage() {
         <h1 className="font-display text-4xl font-bold text-white">Lançamentos</h1>
         <p className="mt-2 max-w-2xl text-zinc-400">O que acabou de chegar e o que vem por aí nos próximos meses.</p>
       </header>
+      <PlatformFilter basePath="/lancamentos" active={platform ?? null} />
       <Section id="acabaram-de-sair" title="Acabaram de sair" hint="Lançados nos últimos 30 dias, dos mais jogados para os menos." items={recentItems} />
       <Section id="em-breve" title="Em breve" hint="Os mais aguardados dos próximos 6 meses." items={upcomingItems} />
     </div>

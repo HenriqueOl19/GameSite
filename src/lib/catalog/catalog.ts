@@ -7,7 +7,11 @@ import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranki
 import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
 import { mapRelease } from "./detalhes";
-import type { GameDetail, GameSummary, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
+import { platformWhere } from "./platforms";
+import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
+
+const withPlatform = (where: string, platform?: PlatformFamily | null) =>
+  platform ? `${where} & ${platformWhere(platform)}` : where;
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
 export type UpcomingGame = GameSummary & { release: ReleaseInfo };
@@ -66,9 +70,13 @@ async function rankedGames(extraWhere: string, fields: string, limit: number, pa
   return rankByPopularity(results.flat(), popularity, limit);
 }
 
-export async function getEmAlta(limit = 21, now: Date = new Date()): Promise<TrendingGame[]> {
+export async function getEmAlta(
+  limit = 21,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<TrendingGame[]> {
   const raw = await rankedGames(
-    `first_release_date >= ${recentCutoff(now)}`,
+    withPlatform(`first_release_date >= ${recentCutoff(now)}`, platform),
     `${GAME_SUMMARY_FIELDS},artworks.image_id,screenshots.image_id`,
     limit,
     TRENDING_POPULARITY_PAGES,
@@ -77,12 +85,16 @@ export async function getEmAlta(limit = 21, now: Date = new Date()): Promise<Tre
 }
 
 /** Acabaram de sair: lançados nos últimos 30 dias (até o fim de hoje), pelos mais jogados agora. */
-export async function getAcabaramDeSair(limit = 24, now: Date = new Date()): Promise<GameSummary[]> {
+export async function getAcabaramDeSair(
+  limit = 24,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<GameSummary[]> {
   const end = releasedBy(now);
   const start = end - DAY_S - JUST_RELEASED_DAYS * DAY_S;
   const raw = await rankedGames(
     // As datas do IGDB ficam às 00:00 UTC: "< amanhã 00:00" é tudo o que já saiu até hoje.
-    `first_release_date >= ${start} & first_release_date < ${end}`,
+    withPlatform(`first_release_date >= ${start} & first_release_date < ${end}`, platform),
     GAME_SUMMARY_FIELDS,
     limit,
     TRENDING_POPULARITY_PAGES,
@@ -91,13 +103,17 @@ export async function getAcabaramDeSair(limit = 24, now: Date = new Date()): Pro
 }
 
 /** Em breve: lançamentos dos próximos 180 dias, dos mais aguardados (hypes) para os menos. */
-export async function getEmBreve(limit = 24, now: Date = new Date()): Promise<UpcomingGame[]> {
+export async function getEmBreve(
+  limit = 24,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<UpcomingGame[]> {
   const start = releasedBy(now);
   const end = start + UPCOMING_DAYS * DAY_S;
   const raw = await igdbQuery<unknown>(
     "games",
     `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
-      `where first_release_date >= ${start} & first_release_date <= ${end} & ${baseFilters()}; ` +
+      `where ${withPlatform(`first_release_date >= ${start} & first_release_date <= ${end}`, platform)} & ${baseFilters()}; ` +
       `sort hypes desc; limit ${limit};`,
     { revalidate: REVALIDATE.ranking },
   );
