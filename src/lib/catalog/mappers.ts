@@ -1,0 +1,93 @@
+import { EROTIC_THEME_ID } from "@/lib/igdb/constants";
+import { igdbImageUrl } from "./images";
+import type { GameDetail, GameSummary, Style, StyleSource, Tag } from "./types";
+
+export const GAME_SUMMARY_FIELDS = "name,slug,cover.image_id,first_release_date,total_rating,genres.name,themes";
+
+export const GAME_DETAIL_FIELDS = [
+  GAME_SUMMARY_FIELDS,
+  "summary,artworks.image_id,screenshots.image_id,videos.video_id,genres.id,themes.id,themes.name",
+  "platforms.name,involved_companies.developer,involved_companies.company.name",
+  "similar_games.name,similar_games.slug,similar_games.cover.image_id,similar_games.first_release_date",
+  "similar_games.total_rating,similar_games.genres.name,similar_games.themes",
+].join(",");
+
+// Campos crus do IGDB: qualquer um pode faltar.
+type Raw = Record<string, unknown>;
+type RawNamed = { id?: number; name?: string };
+
+const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const imageId = (v: unknown): string | null => str((v as Raw | undefined)?.image_id);
+
+/** IDs dos temas, aceitando tanto [42] quanto [{id: 42}]. */
+function themeIds(raw: Raw): number[] {
+  return arr<unknown>(raw.themes)
+    .map((t) => (typeof t === "number" ? t : num((t as Raw)?.id)))
+    .filter((id): id is number => id !== null);
+}
+
+export function isAdult(raw: unknown): boolean {
+  return themeIds((raw ?? {}) as Raw).includes(EROTIC_THEME_ID);
+}
+
+export function mapGameSummary(input: unknown): GameSummary {
+  const raw = (input ?? {}) as Raw;
+  const cover = imageId(raw.cover);
+  const ts = num(raw.first_release_date);
+  const rating = num(raw.total_rating);
+  return {
+    id: num(raw.id) ?? 0,
+    slug: str(raw.slug) ?? "",
+    name: str(raw.name) ?? "",
+    coverUrl: cover ? igdbImageUrl(cover, "cover_big") : null,
+    year: ts !== null ? new Date(ts * 1000).getUTCFullYear() : null,
+    rating: rating !== null ? Math.round(rating) : null,
+    genres: arr<RawNamed>(raw.genres)
+      .map((g) => str(g?.name))
+      .filter((n): n is string => n !== null),
+  };
+}
+
+export function heroImageUrl(input: unknown): string | null {
+  const raw = (input ?? {}) as Raw;
+  const id = imageId(arr(raw.artworks)[0]) ?? imageId(arr(raw.screenshots)[0]) ?? imageId(raw.cover);
+  return id ? igdbImageUrl(id, "1080p") : null;
+}
+
+function toTags(items: unknown, source: StyleSource, findStyle: (s: StyleSource, id: number) => Style | undefined): Tag[] {
+  return arr<RawNamed>(items).flatMap((item) => {
+    const id = num(item?.id);
+    const style = id !== null ? findStyle(source, id) : undefined;
+    const name = style?.name ?? str(item?.name);
+    return name ? [{ name, styleSlug: style?.slug ?? null }] : [];
+  });
+}
+
+export function mapGameDetail(
+  input: unknown,
+  findStyle: (source: StyleSource, id: number) => Style | undefined,
+): GameDetail {
+  const raw = (input ?? {}) as Raw;
+  const developer = arr<Raw>(raw.involved_companies).find((c) => c?.developer === true);
+  return {
+    ...mapGameSummary(raw),
+    summary: str(raw.summary),
+    heroUrl: heroImageUrl(raw),
+    developer: str((developer?.company as Raw | undefined)?.name),
+    platforms: arr<RawNamed>(raw.platforms)
+      .map((p) => str(p?.name))
+      .filter((n): n is string => n !== null),
+    tags: [...toTags(raw.genres, "genre", findStyle), ...toTags(raw.themes, "theme", findStyle)],
+    screenshots: arr<unknown>(raw.screenshots)
+      .map(imageId)
+      .filter((id): id is string => id !== null)
+      .map((id) => igdbImageUrl(id, "screenshot_big")),
+    videoId: str((arr<Raw>(raw.videos)[0] ?? {}).video_id),
+    similar: arr<unknown>(raw.similar_games)
+      .filter((g) => !isAdult(g))
+      .map(mapGameSummary)
+      .filter((g) => g.slug !== ""),
+  };
+}

@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import fixture from "./fixtures/game-detail.json";
+import { mapGameDetail, mapGameSummary } from "../mappers";
+import type { Style, StyleSource } from "../types";
+
+const STYLE_RPG: Style = { slug: "rpg", name: "RPG", source: "genre", igdbId: 12 };
+const STYLE_MUNDO: Style = { slug: "mundo-aberto", name: "Mundo aberto", source: "theme", igdbId: 38 };
+const findStyle = (source: StyleSource, id: number) =>
+  [STYLE_RPG, STYLE_MUNDO].find((s) => s.source === source && s.igdbId === id);
+
+describe("mapGameSummary", () => {
+  it("converte ano e arredonda a nota", () => {
+    const g = mapGameSummary({ id: 1, slug: "x", name: "X", first_release_date: 1645747200, total_rating: 93.7 });
+    expect(g.year).toBe(2022);
+    expect(g.rating).toBe(94);
+  });
+
+  it("aguenta jogo sem nenhum campo opcional", () => {
+    expect(mapGameSummary({ id: 1, slug: "x", name: "X" })).toEqual({
+      id: 1,
+      slug: "x",
+      name: "X",
+      coverUrl: null,
+      year: null,
+      rating: null,
+      genres: [],
+    });
+  });
+
+  it("monta a URL da capa e lista os gêneros", () => {
+    const g = mapGameSummary(fixture);
+    expect(g.coverUrl).toBe("https://images.igdb.com/igdb/image/upload/t_cover_big/co4jni.jpg");
+    expect(g.genres).toEqual(["Role-playing (RPG)", "Adventure"]);
+  });
+});
+
+describe("mapGameDetail", () => {
+  it("usa o 1º artwork como destaque", () => {
+    expect(mapGameDetail(fixture, findStyle).heroUrl).toBe(
+      "https://images.igdb.com/igdb/image/upload/t_1080p/ar1.jpg",
+    );
+  });
+
+  it("sem artworks usa o 1º screenshot; sem os dois, a capa", () => {
+    const semArt = { ...fixture, artworks: undefined };
+    expect(mapGameDetail(semArt, findStyle).heroUrl).toBe(
+      "https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg",
+    );
+    const soCapa = { ...fixture, artworks: undefined, screenshots: undefined };
+    expect(mapGameDetail(soCapa, findStyle).heroUrl).toBe(
+      "https://images.igdb.com/igdb/image/upload/t_1080p/co4jni.jpg",
+    );
+  });
+
+  it("extrai desenvolvedor, vídeo, plataformas, resumo e screenshots", () => {
+    const g = mapGameDetail(fixture, findStyle);
+    expect(g.developer).toBe("FromSoftware");
+    expect(g.videoId).toBe("E3Huy2cdih0");
+    expect(g.platforms).toEqual(["PC (Microsoft Windows)", "PlayStation 5"]);
+    expect(g.summary).toBe("Rise, Tarnished, and be guided by grace.");
+    expect(g.screenshots).toEqual([
+      "https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc1.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_screenshot_big/sc2.jpg",
+    ]);
+  });
+
+  it("tags usam o nome em pt-BR do estilo quando ele existe", () => {
+    const g = mapGameDetail(fixture, findStyle);
+    expect(g.tags).toEqual([
+      { name: "RPG", styleSlug: "rpg" },
+      { name: "Adventure", styleSlug: null },
+      { name: "Action", styleSlug: null },
+      { name: "Mundo aberto", styleSlug: "mundo-aberto" },
+    ]);
+  });
+
+  it("remove dos parecidos os jogos com tema Erotic", () => {
+    const g = mapGameDetail(fixture, findStyle);
+    expect(g.similar.map((s) => s.slug)).toEqual(["dark-souls-iii", "sekiro"]);
+  });
+
+  it("jogo mínimo não quebra", () => {
+    const g = mapGameDetail({ id: 1, slug: "x", name: "X" }, findStyle);
+    expect(g).toMatchObject({
+      heroUrl: null,
+      developer: null,
+      videoId: null,
+      summary: null,
+      platforms: [],
+      tags: [],
+      screenshots: [],
+      similar: [],
+    });
+  });
+});
