@@ -100,4 +100,11 @@ describe("página do jogo", () => {
     expect(screen.queryByRole("heading", { name: "Se você curtiu este, experimente" })).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
   });
+
+  it("a nota tem a cor da faixa e as imagens abrem pela galeria", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByText("94")).toHaveAttribute("data-tone", "high");
+    expect(screen.getByRole("button", { name: "Abrir imagem 1 de 1" })).toBeInTheDocument();
+  });
 });
