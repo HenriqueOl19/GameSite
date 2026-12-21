@@ -19,8 +19,8 @@ export function SortTabs({ basePath, active }: { basePath: string; active: Style
             aria-current={isActive ? "page" : undefined}
             className={
               isActive
-                ? "rounded-md bg-violet-500 px-3 py-1.5 text-sm font-medium text-zinc-950"
-                : "rounded-md bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-700"
+                ? "bg-brand-gradient rounded-full px-4 py-1.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/30"
+                : "rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-white"
             }
           >
             {tab.label}

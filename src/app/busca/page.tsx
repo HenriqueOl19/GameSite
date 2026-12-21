@@ -32,7 +32,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <div className="pt-8">
-      <h1 className="text-2xl font-bold text-white">Resultados para &ldquo;{q}&rdquo;</h1>
+      <h1 className="font-display text-3xl font-bold text-white">Resultados para &ldquo;{q}&rdquo;</h1>
 
       {failed && (
         <p className="mt-6 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
