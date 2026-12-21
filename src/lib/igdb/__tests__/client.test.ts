@@ -1,0 +1,80 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const getAccessToken = vi.fn();
+vi.mock("../token", () => ({ getAccessToken: (o?: unknown) => getAccessToken(o) }));
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), { status });
+}
+
+describe("igdbQuery", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    getAccessToken.mockReset().mockResolvedValue("tok");
+    process.env.IGDB_CLIENT_ID = "cid";
+    process.env.IGDB_CLIENT_SECRET = "secret";
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("faz POST no endpoint com os cabeçalhos e o corpo Apicalypse", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json([{ id: 1 }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const { igdbQuery } = await import("../client");
+
+    await expect(igdbQuery("games", "fields name;", { revalidate: 60 })).resolves.toEqual([{ id: 1 }]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.igdb.com/v4/games");
+    expect(init.method).toBe("POST");
+    expect(init.body).toBe("fields name;");
+    expect(init.headers["Client-ID"]).toBe("cid");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(init.next).toEqual({ revalidate: 60 });
+  });
+
+  it("com 401 renova o token e tenta de novo uma vez", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({}, 401)).mockResolvedValueOnce(json([{ id: 2 }]));
+    vi.stubGlobal("fetch", fetchMock);
+    getAccessToken.mockResolvedValueOnce("old").mockResolvedValueOnce("new");
+    const { igdbQuery } = await import("../client");
+
+    await expect(igdbQuery("games", "x;", { revalidate: 1 })).resolves.toEqual([{ id: 2 }]);
+    expect(getAccessToken).toHaveBeenLastCalledWith({ forceRefresh: true });
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer new");
+  });
+
+  it("com 429 espera 1 s e tenta de novo uma vez", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValueOnce(json({}, 429)).mockResolvedValueOnce(json([{ id: 3 }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const { igdbQuery } = await import("../client");
+
+    const p = igdbQuery("games", "x;", { revalidate: 1 });
+    await vi.advanceTimersByTimeAsync(999);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(p).resolves.toEqual([{ id: 3 }]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("lança IgdbError com o status quando falha", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json({}, 500));
+    vi.stubGlobal("fetch", fetchMock);
+    const { igdbQuery, IgdbError } = await import("../client");
+
+    const err = await igdbQuery("games", "x;", { revalidate: 1 }).catch((e) => e);
+    expect(err).toBeInstanceOf(IgdbError);
+    expect(err.status).toBe(500);
+  });
+
+  it("falha com mensagem clara sem credenciais", async () => {
+    delete process.env.IGDB_CLIENT_ID;
+    vi.stubGlobal("fetch", vi.fn());
+    const { igdbQuery } = await import("../client");
+    await expect(igdbQuery("games", "x;", { revalidate: 1 })).rejects.toThrow(
+      "IGDB_CLIENT_ID/IGDB_CLIENT_SECRET ausentes",
+    );
+  });
+});
