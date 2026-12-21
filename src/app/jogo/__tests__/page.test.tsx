@@ -17,6 +17,9 @@ vi.mock("@/components/GameSummaryText", () => ({
   SummarySkeleton: () => null,
 }));
 
+const traduzirResumo = vi.fn(async (text: string) => ({ text: `PT: ${text}`, translated: true }));
+vi.mock("@/lib/translate/deepl", () => ({ traduzirResumo: (t: string) => traduzirResumo(t) }));
+
 import Page, { generateMetadata } from "../[slug]/page";
 
 const FULL: GameDetail = {
@@ -72,11 +75,21 @@ beforeEach(() => {
 });
 
 describe("título da página do jogo", () => {
-  it("usa o nome do jogo", async () => {
+  it("usa o nome do jogo e monta a prévia para redes sociais", async () => {
     getJogo.mockResolvedValue(FULL);
-    await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
-      title: "Elden Ring — GameSite",
-    });
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
+    expect(meta.title).toBe("Elden Ring — GameSite");
+    const og = meta.openGraph as { title: string; description: string; images: { url: string }[] };
+    expect(og.title).toBe("Elden Ring — GameSite");
+    expect(og.images[0].url).toBe(FULL.heroUrl);
+    expect(og.description).toBe(`PT: ${FULL.summary}`);
+    expect((meta.twitter as { card: string }).card).toBe("summary_large_image");
+  });
+
+  it("sem arte de fundo, a prévia usa a capa", async () => {
+    getJogo.mockResolvedValue({ ...FULL, heroUrl: null });
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
+    expect((meta.openGraph as { images: { url: string }[] }).images[0].url).toBe(FULL.coverUrl);
   });
 
   it("se o IGDB falhar, usa um título neutro (não 'não encontrado')", async () => {
@@ -178,5 +191,12 @@ describe("página do jogo", () => {
     getJogo.mockResolvedValue(FULL);
     await renderPage("elden-ring");
     expect(decodeURIComponent(screen.getByAltText("Capa de Elden Ring").getAttribute("src")!)).toContain("t_cover_big_2x/co.jpg");
+  });
+
+  it("mostra onde comprar e o botão de compartilhar", async () => {
+    getJogo.mockResolvedValue({ ...FULL, stores: [{ store: "steam", label: "Steam", url: "https://store.steampowered.com/app/1" }] });
+    await renderPage("elden-ring");
+    expect(screen.getByRole("heading", { level: 2, name: "Onde comprar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compartilhar" })).toBeInTheDocument();
   });
 });
