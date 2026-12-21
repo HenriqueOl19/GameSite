@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 
 import { Header } from "../Header";
 
@@ -13,14 +13,14 @@ describe("Header", () => {
     expect(logo.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("tem os 6 atalhos de estilos, de Soulslike a Corrida", () => {
+  it("tem o menu principal no lugar dos antigos atalhos de estilos", () => {
     render(<Header />);
-    const nav = screen.getByRole("navigation", { name: "Estilos" });
-    const links = within(nav).getAllByRole("link");
-    expect(links).toHaveLength(6);
-    expect(links[0]).toHaveTextContent("Soulslike");
-    expect(links[0]).toHaveAttribute("href", "/estilo/soulslike");
-    expect(links[5]).toHaveTextContent("Corrida");
-    expect(links[5]).toHaveAttribute("href", "/estilo/corrida");
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    expect(within(nav).getByRole("link", { name: "Início" })).toHaveAttribute("href", "/");
+    expect(within(nav).getByRole("link", { name: "Em alta" })).toHaveAttribute("href", "/em-alta");
+    expect(within(nav).getByRole("link", { name: "Lançamentos" })).toHaveAttribute("href", "/lancamentos");
+    expect(within(nav).getByRole("button", { name: "Estilos" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Estilos" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Abrir menu" })).toBeInTheDocument();
   });
 });
