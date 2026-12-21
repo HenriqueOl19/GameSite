@@ -1,0 +1,145 @@
+import "server-only";
+import { igdbQuery } from "@/lib/igdb/client";
+import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
+import { escapeApicalypse } from "@/lib/igdb/escape";
+import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary } from "./mappers";
+import { baseFilters, rankByPopularity, recentCutoff } from "./ranking";
+import { findStyle, styleWhereClause } from "./styles";
+import type { GameDetail, GameSummary, Style } from "./types";
+
+export type TrendingGame = GameSummary & { heroUrl: string | null };
+export type StyleSort = "em-alta" | "melhores" | "lancamentos";
+export type StylePage = { games: GameSummary[]; hasMore: boolean };
+
+const PAGE_SIZE = 30;
+const MIN_RATING_COUNT = 20;
+/** O IGDB devolve no máximo 500 linhas por consulta. */
+const MAX_LIMIT = 500;
+/** Páginas do ranking olhadas para "em alta" (1500 posições): só ~4% dos mais jogados são recentes. */
+const TRENDING_POPULARITY_PAGES = 3;
+/** Páginas de lançamentos recentes de um estilo usadas como candidatos. */
+const STYLE_CANDIDATE_PAGES = 2;
+
+const nowSeconds = (now: Date) => Math.floor(now.getTime() / 1000);
+
+const chunks = <T>(items: T[], size: number): T[][] =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/** Ranking de popularidade (tipo "Jogando"), página a página, ou só dos `gameIds` dados. */
+export async function getPopularity(opts: { pages?: number; gameIds?: number[] } = {}): Promise<Map<number, number>> {
+  const where = `popularity_type = ${POPULARITY_TYPE_PLAYING}`;
+  const bodies = opts.gameIds
+    ? chunks(opts.gameIds, MAX_LIMIT).map(
+        (ids) => `fields game_id,value; where ${where} & game_id = (${ids.join(",")}); sort value desc; limit ${MAX_LIMIT};`,
+      )
+    : Array.from(
+        { length: opts.pages ?? 1 },
+        (_, page) => `fields game_id,value; where ${where}; sort value desc; limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
+      );
+  const results = await Promise.all(
+    bodies.map((body) =>
+      igdbQuery<{ game_id: number; value: number }>("popularity_primitives", body, { revalidate: REVALIDATE.ranking }),
+    ),
+  );
+  return new Map(results.flat().map((r) => [r.game_id, r.value]));
+}
+
+/** Jogos do ranking que passam por `extraWhere`, na ordem da popularidade. */
+async function rankedGames(extraWhere: string, fields: string, limit: number, pages: number): Promise<unknown[]> {
+  const popularity = await getPopularity({ pages });
+  if (popularity.size === 0) return [];
+  const results = await Promise.all(
+    chunks([...popularity.keys()], MAX_LIMIT).map((ids) =>
+      igdbQuery<{ id: number }>(
+        "games",
+        `fields ${fields}; where id = (${ids.join(",")}) & ${extraWhere} & ${baseFilters()}; limit ${MAX_LIMIT};`,
+        { revalidate: REVALIDATE.ranking },
+      ),
+    ),
+  );
+  return rankByPopularity(results.flat(), popularity, limit);
+}
+
+export async function getEmAlta(limit = 21, now: Date = new Date()): Promise<TrendingGame[]> {
+  const raw = await rankedGames(
+    `first_release_date >= ${recentCutoff(now)}`,
+    `${GAME_SUMMARY_FIELDS},artworks.image_id,screenshots.image_id`,
+    limit,
+    TRENDING_POPULARITY_PAGES,
+  );
+  return raw.map((r) => ({ ...mapGameSummary(r), heroUrl: heroImageUrl(r) }));
+}
+
+/**
+ * Em alta num estilo: os lançamentos recentes do estilo (candidatos), ordenados pela popularidade deles.
+ * O caminho inverso (ranking geral filtrado pelo estilo) deixa quase todo estilo vazio.
+ */
+export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+  const pages = await Promise.all(
+    Array.from({ length: STYLE_CANDIDATE_PAGES }, (_, page) =>
+      igdbQuery<{ id: number }>(
+        "games",
+        `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)} & first_release_date >= ${recentCutoff(now)} & ` +
+          `first_release_date <= ${nowSeconds(now)} & ${baseFilters()}; sort first_release_date desc; ` +
+          `limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
+        { revalidate: REVALIDATE.ranking },
+      ),
+    ),
+  );
+  const candidates = pages.flat();
+  if (candidates.length === 0) return [];
+  const popularity = await getPopularity({ gameIds: candidates.map((g) => g.id) });
+  return rankByPopularity(candidates, popularity, limit).map(mapGameSummary);
+}
+
+export async function getSemprePopulares(limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+  const raw = await rankedGames(`first_release_date < ${recentCutoff(now)}`, GAME_SUMMARY_FIELDS, limit, 1);
+  return raw.map(mapGameSummary);
+}
+
+export async function getJogosDoEstilo(
+  style: Style,
+  sort: StyleSort,
+  page: number,
+  now: Date = new Date(),
+): Promise<StylePage> {
+  const offset = (page - 1) * PAGE_SIZE;
+
+  if (sort === "em-alta") {
+    const all = await getEmAltaDoEstilo(style, MAX_LIMIT * STYLE_CANDIDATE_PAGES, now);
+    return { games: all.slice(offset, offset + PAGE_SIZE), hasMore: all.length > offset + PAGE_SIZE };
+  }
+
+  const order =
+    sort === "melhores"
+      ? { where: `total_rating_count >= ${MIN_RATING_COUNT}`, sort: "total_rating desc" }
+      : { where: `first_release_date <= ${nowSeconds(now)}`, sort: "first_release_date desc" };
+
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)} & ${order.where} & ${baseFilters()}; ` +
+      `sort ${order.sort}; limit ${PAGE_SIZE + 1}; offset ${offset};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return { games: raw.slice(0, PAGE_SIZE).map(mapGameSummary), hasMore: raw.length > PAGE_SIZE };
+}
+
+export async function getJogo(slug: string): Promise<GameDetail | null> {
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_DETAIL_FIELDS}; where slug = "${escapeApicalypse(slug)}"; limit 1;`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.length ? mapGameDetail(raw[0], findStyle) : null;
+}
+
+export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {
+  const term = escapeApicalypse(q);
+  if (term.length < 2) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `search "${term}"; fields ${GAME_SUMMARY_FIELDS}; where ${baseFilters()}; limit ${limit};`,
+    { revalidate: REVALIDATE.search },
+  );
+  return raw.map(mapGameSummary);
+}
