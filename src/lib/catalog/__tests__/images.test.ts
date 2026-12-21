@@ -18,4 +18,10 @@ describe("resizeIgdbUrl", () => {
   it("deixa outras URLs como estão", () => {
     expect(resizeIgdbUrl("a.jpg", "screenshot_med")).toBe("a.jpg");
   });
+
+  it("aceita o tamanho de capa em alta resolução", () => {
+    expect(resizeIgdbUrl("https://images.igdb.com/igdb/image/upload/t_cover_big/abc.jpg", "cover_big_2x")).toBe(
+      "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/abc.jpg",
+    );
+  });
 });

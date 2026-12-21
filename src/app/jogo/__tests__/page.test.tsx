@@ -173,4 +173,10 @@ describe("página do jogo", () => {
     const pills = screen.getByRole("list", { name: "Notas" });
     expect(panel.querySelectorAll("[data-tone]")).toHaveLength(pills.querySelectorAll("[data-tone]").length);
   });
+
+  it("a capa da página usa a versão em alta resolução", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(decodeURIComponent(screen.getByAltText("Capa de Elden Ring").getAttribute("src")!)).toContain("t_cover_big_2x/co.jpg");
+  });
 });

@@ -167,4 +167,11 @@ describe("HeroCarousel", () => {
       expect(dot).toHaveClass("w-6");
     }
   });
+
+  it("a capa grande do destaque usa a versão em alta resolução", () => {
+    const g = { ...game(1), coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg" };
+    const { container } = render(<HeroCarousel games={[g]} />);
+    const cover = container.querySelector('img[src*="co1"]');
+    expect(cover).toHaveAttribute("src", "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1.jpg");
+  });
 });

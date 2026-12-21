@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { TrendingGame } from "@/lib/catalog/catalog";
+import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { RatingBadge } from "./GameCard";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -161,7 +162,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
               {game.coverUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={game.coverUrl}
+                  src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")}
                   alt=""
                   loading={i === 0 ? "eager" : "lazy"}
                   className="hidden aspect-[3/4] w-44 shrink-0 rotate-2 rounded-xl object-cover shadow-2xl ring-1 ring-white/20 md:block lg:w-52"
