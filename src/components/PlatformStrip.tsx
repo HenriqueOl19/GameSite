@@ -36,7 +36,7 @@ export function PlatformStrip({
                   key={family}
                   data-available={available ? "true" : "false"}
                   style={available ? { borderColor: `${color}99`, backgroundColor: `${color}1a`, color } : undefined}
-                  className={`flex min-w-[5.5rem] flex-col items-center gap-1 rounded-xl border px-3 py-2 text-center ${
+                  className={`flex min-w-[5.5rem] flex-col items-center justify-center gap-1 rounded-xl border px-3 py-2 text-center ${
                     available ? "" : "border-white/10 text-zinc-400"
                   }`}
                 >
