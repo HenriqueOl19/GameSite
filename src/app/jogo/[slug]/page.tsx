@@ -78,7 +78,14 @@ export default async function GamePage({ params }: Props) {
               ))}
             </ul>
           )}
-          {game.platforms.length > 0 && <p className="mt-4 text-sm text-zinc-500">{game.platforms.join(" · ")}</p>}
+          {game.platforms.some((p) => p.available) && (
+            <p className="mt-4 text-sm text-zinc-500">
+              {game.platforms
+                .filter((p) => p.available)
+                .flatMap((p) => p.versions)
+                .join(" · ")}
+            </p>
+          )}
           {game.summary && <p className="mt-5 max-w-3xl leading-relaxed text-zinc-300">{game.summary}</p>}
         </div>
       </div>

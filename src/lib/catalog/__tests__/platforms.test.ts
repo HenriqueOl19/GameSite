@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { mapPlatforms, platformFamiliesOf } from "../platforms";
+
+const ELDEN_RING = {
+  platforms: [
+    { id: 169, abbreviation: "Series X|S", name: "Xbox Series X|S", platform_family: 2 },
+    { id: 48, abbreviation: "PS4", name: "PlayStation 4", platform_family: 1 },
+    { id: 508, abbreviation: "Switch 2", name: "Nintendo Switch 2", platform_family: 5 },
+    { id: 6, abbreviation: "PC", name: "PC (Microsoft Windows)" },
+    { id: 167, abbreviation: "PS5", name: "PlayStation 5", platform_family: 1 },
+    { id: 49, abbreviation: "XONE", name: "Xbox One", platform_family: 2 },
+  ],
+};
+
+describe("mapPlatforms", () => {
+  it("agrupa nas 5 famílias, na ordem fixa, com as versões", () => {
+    expect(mapPlatforms(ELDEN_RING)).toEqual({
+      platforms: [
+        { family: "pc", available: true, versions: ["Windows"] },
+        { family: "playstation", available: true, versions: ["PS4", "PS5"] },
+        { family: "xbox", available: true, versions: ["Series X|S", "XONE"] },
+        { family: "nintendo", available: true, versions: ["Switch 2"] },
+        { family: "mobile", available: false, versions: [] },
+      ],
+      otherPlatforms: [],
+    });
+  });
+
+  it("PC e celular usam nomes próprios e não repetem versões", () => {
+    const { platforms } = mapPlatforms({
+      platforms: [{ id: 6 }, { id: 14 }, { id: 3 }, { id: 34 }, { id: 39 }, { id: 6 }],
+    });
+    expect(platforms[0]).toEqual({ family: "pc", available: true, versions: ["Windows", "Mac", "Linux"] });
+    expect(platforms[4]).toEqual({ family: "mobile", available: true, versions: ["Android", "iOS"] });
+  });
+
+  it("plataformas fora das 5 famílias vão para Também em, com o nome do IGDB", () => {
+    const result = mapPlatforms({ platforms: [{ id: 29, name: "Sega Mega Drive/Genesis", platform_family: 3 }] });
+    expect(result.otherPlatforms).toEqual(["Sega Mega Drive/Genesis"]);
+    expect(result.platforms.every((p) => !p.available)).toBe(true);
+  });
+
+  it("sem plataformas, tudo indisponível", () => {
+    const result = mapPlatforms({});
+    expect(result.platforms).toHaveLength(5);
+    expect(result.otherPlatforms).toEqual([]);
+  });
+});
+
+describe("platformFamiliesOf", () => {
+  it("devolve só as famílias disponíveis, na ordem", () => {
+    expect(platformFamiliesOf(ELDEN_RING)).toEqual(["pc", "playstation", "xbox", "nintendo"]);
+    expect(platformFamiliesOf({})).toEqual([]);
+  });
+});

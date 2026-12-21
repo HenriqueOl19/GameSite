@@ -11,6 +11,7 @@ const ELDEN: GameSummary = {
   year: 2022,
   rating: 94,
   genres: ["RPG"],
+  platformFamilies: [],
 };
 
 describe("GameCard", () => {
@@ -61,7 +62,7 @@ describe("GameCard premium", () => {
   });
 
   it("posição com 2 dígitos ganha mais espaço ao lado da capa", () => {
-    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [] };
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     const { rerender } = render(<GameCard game={g} rank={3} />);
     expect(screen.getByRole("link")).toHaveClass("pl-10");
     rerender(<GameCard game={g} rank={10} />);

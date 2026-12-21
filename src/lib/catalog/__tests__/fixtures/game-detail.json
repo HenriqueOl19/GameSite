@@ -58,11 +58,14 @@
   "platforms": [
     {
       "id": 6,
-      "name": "PC (Microsoft Windows)"
+      "name": "PC (Microsoft Windows)",
+      "abbreviation": "PC"
     },
     {
       "id": 167,
-      "name": "PlayStation 5"
+      "name": "PlayStation 5",
+      "abbreviation": "PS5",
+      "platform_family": 1
     }
   ],
   "involved_companies": [
@@ -132,5 +135,44 @@
       "game_type": 0,
       "version_parent": 1020
     }
+  ],
+  "language_supports": [
+    {
+      "language": {
+        "locale": "pt-BR"
+      },
+      "language_support_type": 3
+    },
+    {
+      "language": {
+        "locale": "pt-BR"
+      },
+      "language_support_type": 2
+    },
+    {
+      "language": {
+        "locale": "fr-FR"
+      },
+      "language_support_type": 1
+    }
+  ],
+  "age_ratings": [
+    {
+      "organization": 1,
+      "rating_category": {
+        "rating": "M"
+      }
+    },
+    {
+      "organization": 6,
+      "rating_category": {
+        "rating": "16"
+      }
+    }
+  ],
+  "game_modes": [
+    1,
+    2,
+    3
   ]
 }

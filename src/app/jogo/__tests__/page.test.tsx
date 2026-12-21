@@ -20,17 +20,29 @@ const FULL: GameDetail = {
   year: 2022,
   rating: 94,
   genres: ["Role-playing (RPG)"],
+  platformFamilies: ["pc", "playstation"],
   summary: "Rise, Tarnished.",
   heroUrl: "https://images.igdb.com/igdb/image/upload/t_1080p/ar.jpg",
   developer: "FromSoftware",
-  platforms: ["PC (Microsoft Windows)", "PlayStation 5"],
+  platforms: [
+    { family: "pc", available: true, versions: ["Windows"] },
+    { family: "playstation", available: true, versions: ["PS5"] },
+    { family: "xbox", available: false, versions: [] },
+    { family: "nintendo", available: false, versions: [] },
+    { family: "mobile", available: false, versions: [] },
+  ],
+  otherPlatforms: [],
+  portuguese: { kind: "pt-BR", interface: true, subtitles: true, audio: false },
+  classInd: "16",
+  gameModes: [1, 2, 3],
+  timeToBeat: null,
   tags: [
     { name: "RPG", styleSlug: "rpg" },
     { name: "Something", styleSlug: null },
   ],
   screenshots: ["https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg"],
   videoId: "E3Huy2cdih0",
-  similar: [{ id: 2, slug: "dark-souls-iii", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [] }],
+  similar: [{ id: 2, slug: "dark-souls-iii", name: "Dark Souls III", coverUrl: null, year: 2016, rating: 89, genres: [], platformFamilies: [] }],
 };
 
 const renderPage = async (slug: string) => render(await Page({ params: Promise.resolve({ slug }) }));
@@ -70,7 +82,7 @@ describe("página do jogo", () => {
     expect(screen.getByText("94")).toBeInTheDocument();
     expect(screen.getByText(/2022/)).toBeInTheDocument();
     expect(screen.getByText(/FromSoftware/)).toBeInTheDocument();
-    expect(screen.getByText(/PlayStation 5/)).toBeInTheDocument();
+    expect(screen.getByText(/PS5/)).toBeInTheDocument();
     expect(screen.getByText("Rise, Tarnished.")).toBeInTheDocument();
   });
 

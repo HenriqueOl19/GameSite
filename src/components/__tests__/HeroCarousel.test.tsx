@@ -12,6 +12,7 @@ const game = (id: number): TrendingGame => ({
   year: 2026,
   rating: 80,
   genres: ["RPG", "Aventura", "Estratégia"],
+  platformFamilies: [],
 });
 
 const five = [1, 2, 3, 4, 5].map(game);
