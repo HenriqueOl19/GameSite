@@ -11,7 +11,7 @@ export default function Loading() {
           <div className="h-24 w-full animate-pulse rounded bg-zinc-800/70 motion-reduce:animate-none" />
         </div>
       </div>
-      <RowSkeleton />
+      <RowSkeleton announce={false} />
     </div>
   );
 }

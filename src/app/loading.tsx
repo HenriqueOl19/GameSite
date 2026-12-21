@@ -2,11 +2,11 @@ import { HeroSkeleton, RowSkeleton } from "@/components/Skeletons";
 
 export default function Loading() {
   return (
-    <>
-      <HeroSkeleton />
-      <RowSkeleton />
-      <RowSkeleton />
-      <RowSkeleton />
-    </>
+    <div role="status" aria-label="Carregando">
+      <HeroSkeleton announce={false} />
+      <RowSkeleton announce={false} />
+      <RowSkeleton announce={false} />
+      <RowSkeleton announce={false} />
+    </div>
   );
 }

@@ -156,4 +156,14 @@ describe("HeroCarousel", () => {
     fireEvent.keyDown(link1, { key: "ArrowRight" });
     expect(document.activeElement).toHaveAttribute("href", "/jogo/j2");
   });
+
+  it("os pontinhos não animam a largura (só opacidade)", () => {
+    render(<HeroCarousel games={five} />);
+    const active = screen.getByRole("button", { name: "Ir para o destaque 1" });
+    const other = screen.getByRole("button", { name: "Ir para o destaque 2" });
+    for (const dot of [active, other]) {
+      expect(dot).not.toHaveClass("transition-all");
+      expect(dot).toHaveClass("w-6");
+    }
+  });
 });

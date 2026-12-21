@@ -29,7 +29,7 @@ function LogoIcon() {
 
 export function Header() {
   return (
-    <header className="glass sticky top-0 z-30 border-b border-white/10">
+    <header className="glass sticky top-0 z-30 border-x-0 border-t-0 border-b border-white/10">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 pt-3">
         <Link
           href="/"
