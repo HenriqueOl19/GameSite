@@ -28,7 +28,9 @@ describe("página inicial", () => {
       error: false,
     });
     render(await Home());
-    expect(screen.getByRole("heading", { level: 1, name: "Jogo 1" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Jogos em alta agora" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Destaques em alta" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Jogo 1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Top 10 em alta" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Sempre populares" })).toBeInTheDocument();
   });

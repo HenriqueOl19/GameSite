@@ -1,5 +1,5 @@
 import { GameRow } from "@/components/GameRow";
-import { Hero } from "@/components/Hero";
+import { HeroCarousel } from "@/components/HeroCarousel";
 import { getHomeData } from "@/lib/catalog/home";
 
 export const revalidate = 21600;
@@ -14,7 +14,8 @@ export default async function Home() {
 
   return (
     <>
-      {data.heroes[0] && <Hero game={data.heroes[0]} />}
+      <h1 className="sr-only">Jogos em alta agora</h1>
+      <HeroCarousel games={data.heroes} />
       <GameRow title="Top 10 em alta" games={data.top10} ranked />
       {data.styleRows.map(({ style, games }) => (
         <GameRow key={style.slug} title={`Em alta em ${style.name}`} games={games} />
