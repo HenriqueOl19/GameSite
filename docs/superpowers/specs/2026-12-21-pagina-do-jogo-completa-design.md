@@ -27,6 +27,8 @@ Ela também ganha um jeito fácil de compartilhar o jogo com amigos.
 8. **Vários trailers** com seletor por tipo.
 9. **Botão "Compartilhar"** e **prévia bonita** no WhatsApp, Discord etc.
 
+10. **Menu de navegação de verdade** no cabeçalho, com 3 páginas novas: **Em alta**, **Lançamentos** e **Todos os estilos**. Pedido depois, na mesma rodada, e aprovado.
+
 Também entra o **fundo em luz ambiente**, já feito no commit `89ca612`: a arte desfocada de ponta a ponta, sem bordas.
 
 ## Fora do escopo
@@ -233,6 +235,70 @@ Qualquer outro nome, inclusive "undefined" ou vazio, vira "Vídeo".
  Mais da {estúdio}
  Se você curtiu este, experimente
 ```
+
+### 10. Menu de navegação e páginas novas
+
+Hoje o cabeçalho tem o logo, a busca e uma fileira com 6 atalhos de estilo. Ela é substituída por um menu.
+
+```
+ Computador:
+ [🎮 GameSite]  Início   Em alta   Lançamentos   Estilos ▾        [🔍 Buscar…]
+                                                    │
+               ┌────────────────────────────────────┴──────────────────────┐
+               │ Populares: Soulslike · Roguelike · RPG · Metroidvania …   │
+               │ Gêneros    │ Temas          │ Estilos                    │
+               │ Ação       │ Mundo aberto   │ Soulslike                  │
+               │ …          │ …              │ …        Ver todos →       │
+               └───────────────────────────────────────────────────────────┘
+
+ Celular:
+ [🎮 GameSite]                                   [🔍] [☰]
+```
+
+**Itens do menu:**
+
+| Item | Destino |
+|---|---|
+| Início | `/` |
+| Em alta | `/em-alta` (nova) |
+| Lançamentos | `/lancamentos` (nova) |
+| Estilos ▾ | abre o painel de estilos |
+
+- O item da página atual fica destacado: `aria-current="page"`, sublinhado com o degradê da marca. "Estilos" fica destacado em `/estilos` e em `/estilo/*`.
+- **Painel "Estilos":**
+  - É um botão com `aria-expanded` e `aria-controls`.
+  - Ao abrir, mostra no topo os 6 de `HOME_STYLE_SLUGS` como "Populares", e abaixo três colunas com **todos** os estilos de `STYLES`, agrupados por `source`:
+    - "Gêneros" (`genre`, hoje 23);
+    - "Temas" (`theme`, 21);
+    - "Estilos" (`keyword`, 14).
+  - Cada coluna em ordem alfabética pt-BR. No pé, "Ver todos os estilos →" para `/estilos`.
+  - Fecha com Esc (o foco volta ao botão), com clique fora e ao escolher um link.
+  - É um painel de links, não um `role="menu"`: a navegação é pelo Tab normal.
+- **Celular (abaixo de `md`):**
+  - Os itens do menu dão lugar a um botão ☰ "Abrir menu".
+  - O botão abre um painel lateral (`role="dialog"`, `aria-modal`, título "Menu") com: Início, Em alta, Lançamentos, Todos os estilos e os 6 populares.
+  - Fecha com Esc, com o botão "Fechar menu", com clique no fundo e ao navegar. O foco volta ao ☰ e a rolagem da página fica travada enquanto está aberto.
+  - No celular, a busca continua no cabeçalho como hoje.
+- A fileira de atalhos de estilo sai do cabeçalho.
+
+**Página "Em alta" (`/em-alta`):**
+- Título "Em alta agora", com a frase "Os jogos lançados nos últimos 12 meses que mais gente está jogando agora."
+- Grade com até **50** jogos de `getEmAlta(50)`, cada card numerado (1º, 2º…) como no Top 10. Se o ranking vier com menos, mostra os que houver, sem buracos na numeração.
+- Mesmo cache da página inicial (6 h). Se o ranking falhar, cai na página de erro, como a inicial.
+
+**Página "Lançamentos" (`/lancamentos`):**
+- Duas seções:
+  - **"Acabaram de sair":** jogos lançados nos **últimos 30 dias**, do mais popular para o menos popular. Usa o mesmo ranking de popularidade do "em alta", só com a janela de 30 dias. Até 24 jogos.
+  - **"Em breve":** jogos com lançamento depois de hoje e até **180 dias** à frente, ordenados por `hypes` (expectativa no IGDB), maior primeiro. Até 24 jogos. Cada card mostra a frase de lançamento da seção 1 no lugar do ano ("19 de novembro" e "faltam 333 dias", ou "Previsto para 2027").
+- Os filtros comuns do site valem nas duas. Uma seção vazia mostra "Nenhum jogo por aqui agora." Se uma consulta falhar, só aquela seção mostra "Não foi possível carregar agora.".
+- Cache de 6 h.
+
+**Página "Todos os estilos" (`/estilos`):**
+- Título "Todos os estilos". Três seções (Gêneros, Temas, Estilos) com cartões de vidro em grade, um por estilo, levando a `/estilo/<slug>`.
+- Cada cartão mostra o nome. Mostra também a descrição quando o estilo tem uma (hoje 6 dos 58 têm); senão, o tipo ("Gênero", "Tema" ou "Estilo").
+- Página estática, sem consultas ao IGDB.
+
+**Esqueletos de carregamento** para `/em-alta` e `/lancamentos`, com um único aviso "Carregando", como nas outras páginas.
 
 ## O que fica para quem constrói
 
