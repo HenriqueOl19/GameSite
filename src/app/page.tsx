@@ -14,8 +14,8 @@ export default async function Home() {
 
   return (
     <>
-      {data.hero && <Hero game={data.hero} />}
-      <GameRow title="Em alta agora" games={data.trending} />
+      {data.heroes[0] && <Hero game={data.heroes[0]} />}
+      <GameRow title="Top 10 em alta" games={data.top10} ranked />
       {data.styleRows.map(({ style, games }) => (
         <GameRow key={style.slug} title={`Em alta em ${style.name}`} games={games} />
       ))}

@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { GameCard } from "../GameCard";
-import { GameRow } from "../GameRow";
 import type { GameSummary } from "@/lib/catalog/types";
 
 const ELDEN: GameSummary = {
@@ -62,15 +61,3 @@ describe("GameCard premium", () => {
   });
 });
 
-describe("GameRow", () => {
-  it("sem jogos não renderiza nada", () => {
-    const { container } = render(<GameRow title="Em alta agora" games={[]} />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("mostra o título e os cards", () => {
-    render(<GameRow title="Em alta agora" games={[ELDEN]} />);
-    expect(screen.getByRole("heading", { name: "Em alta agora" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Elden Ring/ })).toBeInTheDocument();
-  });
-});

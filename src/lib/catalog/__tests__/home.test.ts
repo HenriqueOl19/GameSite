@@ -15,16 +15,18 @@ import { HOME_STYLE_SLUGS } from "../styles";
 const game = (id: number) => ({ id, slug: `j${id}`, name: `J${id}`, coverUrl: null, year: 2026, rating: null, genres: [] });
 
 beforeEach(() => {
-  getEmAlta.mockReset().mockResolvedValue([1, 2, 3].map((id) => ({ ...game(id), heroUrl: null })));
+  getEmAlta.mockReset().mockResolvedValue(
+    Array.from({ length: 12 }, (_, i) => ({ ...game(i + 1), heroUrl: null })),
+  );
   getEmAltaDoEstilo.mockReset().mockResolvedValue([game(10)]);
   getSemprePopulares.mockReset().mockResolvedValue([game(20)]);
 });
 
 describe("getHomeData", () => {
-  it("o 1º em alta é o destaque e os demais formam a fileira", async () => {
+  it("os 5 primeiros em alta vão para o destaque e os 10 primeiros para o Top 10", async () => {
     const data = await getHomeData();
-    expect(data.hero?.id).toBe(1);
-    expect(data.trending.map((g) => g.id)).toEqual([2, 3]);
+    expect(data.heroes.map((g) => g.id)).toEqual([1, 2, 3, 4, 5]);
+    expect(data.top10.map((g) => g.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(data.evergreen.map((g) => g.id)).toEqual([20]);
     expect(data.error).toBe(false);
   });
@@ -38,8 +40,8 @@ describe("getHomeData", () => {
     getEmAlta.mockRejectedValue(new Error("IGDB fora do ar"));
     const data = await getHomeData();
     expect(data.error).toBe(true);
-    expect(data.hero).toBeNull();
-    expect(data.trending).toEqual([]);
+    expect(data.heroes).toEqual([]);
+    expect(data.top10).toEqual([]);
   });
 
   it("uma fileira de estilo que falha some e as outras continuam", async () => {
