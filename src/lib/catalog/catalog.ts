@@ -6,9 +6,16 @@ import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, m
 import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
-import type { GameDetail, GameSummary, SeriesRef, Style, TimeToBeat } from "./types";
+import { mapRelease } from "./detalhes";
+import type { GameDetail, GameSummary, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
+export type UpcomingGame = GameSummary & { release: ReleaseInfo };
+
+const DAY_S = 86_400;
+const JUST_RELEASED_DAYS = 30;
+const UPCOMING_DAYS = 180;
+const RELEASE_FIELDS = "release_dates.date,release_dates.date_format,release_dates.y,release_dates.m";
 export type StyleSort = "em-alta" | "melhores" | "lancamentos";
 export type StylePage = { games: GameSummary[]; hasMore: boolean };
 
@@ -67,6 +74,33 @@ export async function getEmAlta(limit = 21, now: Date = new Date()): Promise<Tre
     TRENDING_POPULARITY_PAGES,
   );
   return raw.map((r) => ({ ...mapGameSummary(r), heroUrl: heroImageUrl(r) }));
+}
+
+/** Acabaram de sair: lançados nos últimos 30 dias (até o fim de hoje), pelos mais jogados agora. */
+export async function getAcabaramDeSair(limit = 24, now: Date = new Date()): Promise<GameSummary[]> {
+  const end = releasedBy(now);
+  const start = end - DAY_S - JUST_RELEASED_DAYS * DAY_S;
+  const raw = await rankedGames(
+    `first_release_date >= ${start} & first_release_date <= ${end}`,
+    GAME_SUMMARY_FIELDS,
+    limit,
+    TRENDING_POPULARITY_PAGES,
+  );
+  return raw.map(mapGameSummary);
+}
+
+/** Em breve: lançamentos dos próximos 180 dias, dos mais aguardados (hypes) para os menos. */
+export async function getEmBreve(limit = 24, now: Date = new Date()): Promise<UpcomingGame[]> {
+  const start = releasedBy(now);
+  const end = start + UPCOMING_DAYS * DAY_S;
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+      `where first_release_date > ${start} & first_release_date <= ${end} & ${baseFilters()}; ` +
+      `sort hypes desc; limit ${limit};`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) }));
 }
 
 /**

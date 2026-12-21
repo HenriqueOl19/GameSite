@@ -8,7 +8,9 @@ vi.mock("@/lib/igdb/client", () => ({
 
 import {
   buscarJogos,
+  getAcabaramDeSair,
   getEmAlta,
+  getEmBreve,
   getEmAltaDoEstilo,
   getJogo,
   getJogosDoEstilo,
@@ -328,5 +330,34 @@ describe("buscarJogos", () => {
     expect(body).toContain("limit 8");
     expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 3600 });
     expect(res[0].slug).toBe("elden-ring");
+  });
+});
+
+describe("getEmBreve", () => {
+  it("pede os próximos 180 dias, pelos mais aguardados, com as datas de lançamento", async () => {
+    igdbQuery.mockResolvedValue([
+      { id: 1, slug: "a", name: "A", first_release_date: 1826668800, release_dates: [{ date: 1826668800, date_format: 0 }] },
+    ]);
+    const games = await getEmBreve(24, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("first_release_date > 1797897600");
+    expect(body).toContain("first_release_date <= 1813449600");
+    expect(body).toContain("sort hypes desc");
+    expect(body).toContain("limit 24");
+    expect(body).toContain("version_parent = null");
+    expect(body).toContain("release_dates.date_format");
+    expect(games[0].release.precision).toBe("day");
+    expect(games[0].slug).toBe("a");
+  });
+});
+
+describe("getAcabaramDeSair", () => {
+  it("usa a janela dos últimos 30 dias até hoje", async () => {
+    mockRanking([1, 2, 3]);
+    const games = await getAcabaramDeSair(24, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("first_release_date >= 1795219200");
+    expect(body).toContain("first_release_date <= 1797897600");
+    expect(games.map((g) => g.id)).toEqual([2, 3, 1]);
   });
 });
