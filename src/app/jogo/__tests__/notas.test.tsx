@@ -9,6 +9,11 @@ const notFound = vi.fn(() => {
 });
 vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
 
+vi.mock("@/components/SteamReviews", () => ({
+  SteamReviews: ({ appId }: { appId: number }) => <p data-testid="steam">{appId}</p>,
+  SteamReviewsSkeleton: () => null,
+}));
+
 import Page, { generateMetadata } from "../[slug]/notas/page";
 
 const renderPage = async () => render(await Page({ params: Promise.resolve({ slug: "elden-ring" }) }));
@@ -61,5 +66,15 @@ describe("página de notas", () => {
   it("jogo inexistente leva ao 404", async () => {
     getJogo.mockResolvedValue(null);
     await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("com loja Steam, mostra a seção de avaliações da Steam; sem, não", async () => {
+    getJogo.mockResolvedValue({ ...FULL, stores: [{ store: "steam", label: "Steam", url: "https://store.steampowered.com/app/1245620" }] });
+    const { unmount } = await renderPage();
+    expect(screen.getByTestId("steam")).toHaveTextContent("1245620");
+    unmount();
+    getJogo.mockResolvedValue(FULL);
+    await renderPage();
+    expect(screen.queryByTestId("steam")).toBeNull();
   });
 });

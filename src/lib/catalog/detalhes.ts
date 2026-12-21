@@ -275,6 +275,12 @@ const MONTHS = [
   "dezembro",
 ];
 
+/** Data por extenso em pt-BR, no fuso UTC ("25 de fevereiro de 2022"). */
+export function formatLongDate(timestampSeconds: number): string {
+  const date = new Date(timestampSeconds * 1000);
+  return `${date.getUTCDate()} de ${MONTHS[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+}
+
 const DAY_MS = 86_400_000;
 const utcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 
@@ -292,7 +298,7 @@ export function releasePhrase(info: ReleaseInfo, now: Date): { text: string; cou
 
   if (info.precision === "day" && info.timestamp !== null) {
     const date = new Date(info.timestamp * 1000);
-    const label = `${date.getUTCDate()} de ${MONTHS[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+    const label = formatLongDate(info.timestamp);
     const days = Math.round((utcDay(date) - utcDay(now)) / DAY_MS);
     if (days <= 0) return { text: `Lançado em ${label}`, countdown: null };
     return { text: `Lança em ${label}`, countdown: days === 1 ? "falta 1 dia" : `faltam ${days} dias` };

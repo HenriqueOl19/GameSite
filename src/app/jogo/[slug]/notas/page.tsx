@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { RatingComparison } from "@/components/RatingComparison";
 import { ScoreGauge } from "@/components/ScoreGauge";
+import { SteamReviews, SteamReviewsSkeleton } from "@/components/SteamReviews";
 import { getJogo } from "@/lib/catalog/catalog";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { comparisonRows, ratingGap, reviewLinks } from "@/lib/catalog/notas";
+import { steamAppId } from "@/lib/steam/reviews";
 
 export const revalidate = 86400;
 
@@ -33,6 +36,8 @@ export default async function NotasPage({ params }: Props) {
   const hasAny = critics !== null || players !== null;
   const gap = ratingGap(game.ratings);
   const rows = comparisonRows(game);
+  const steam = game.stores.find((s) => s.store === "steam");
+  const appId = steam ? steamAppId(steam.url) : null;
 
   return (
     <article className="relative pt-6">
@@ -90,6 +95,12 @@ export default async function NotasPage({ params }: Props) {
         <p className="mt-8 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 text-center text-zinc-300">
           Este jogo ainda não tem notas.
         </p>
+      )}
+
+      {steam && appId !== null && (
+        <Suspense fallback={<SteamReviewsSkeleton />}>
+          <SteamReviews appId={appId} storeUrl={steam.url} />
+        </Suspense>
       )}
 
       <RatingComparison rows={rows} />
