@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RatingBadge } from "@/components/GameCard";
 import { Gallery } from "@/components/Gallery";
+import { PlatformStrip } from "@/components/PlatformStrip";
 import { GameRow } from "@/components/GameRow";
 import { getJogo } from "@/lib/catalog/catalog";
 
@@ -78,14 +79,7 @@ export default async function GamePage({ params }: Props) {
               ))}
             </ul>
           )}
-          {game.platforms.some((p) => p.available) && (
-            <p className="mt-4 text-sm text-zinc-500">
-              {game.platforms
-                .filter((p) => p.available)
-                .flatMap((p) => p.versions)
-                .join(" · ")}
-            </p>
-          )}
+          <PlatformStrip platforms={game.platforms} otherPlatforms={game.otherPlatforms} />
           {game.summary && <p className="mt-5 max-w-3xl leading-relaxed text-zinc-300">{game.summary}</p>}
         </div>
       </div>

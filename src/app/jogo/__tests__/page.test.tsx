@@ -82,7 +82,7 @@ describe("página do jogo", () => {
     expect(screen.getByText("94")).toBeInTheDocument();
     expect(screen.getByText(/2022/)).toBeInTheDocument();
     expect(screen.getByText(/FromSoftware/)).toBeInTheDocument();
-    expect(screen.getByText(/PS5/)).toBeInTheDocument();
+    expect(screen.getByText("PS5")).toBeInTheDocument();
     expect(screen.getByText("Rise, Tarnished.")).toBeInTheDocument();
   });
 
@@ -118,5 +118,13 @@ describe("página do jogo", () => {
     await renderPage("elden-ring");
     expect(screen.getByText("94")).toHaveAttribute("data-tone", "high");
     expect(screen.getByRole("button", { name: "Abrir imagem 1 de 1" })).toBeInTheDocument();
+  });
+
+  it("as plataformas aparecem na faixa de ícones, sem os nomes longos do IGDB", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByRole("list", { name: "Plataformas" })).toBeInTheDocument();
+    expect(screen.getByText("PlayStation: disponível em PS5")).toBeInTheDocument();
+    expect(screen.queryByText(/PlayStation 5/)).toBeNull();
   });
 });

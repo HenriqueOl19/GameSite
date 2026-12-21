@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
 
 import Page from "../[slug]/page";
 
-const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [] });
+const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [], platformFamilies: [] });
 
 const renderPage = async (slug: string, searchParams: Record<string, string> = {}) =>
   render(await Page({ params: Promise.resolve({ slug }), searchParams: Promise.resolve(searchParams) }));

@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
+import { PlatformIcon } from "./PlatformIcon";
 
 const TONE_CLASS: Record<RatingTone, string> = {
   high: "bg-emerald-600 text-white",
@@ -65,6 +67,14 @@ export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
           {genre && <span className="truncate">{genre}</span>}
           {genre && game.year !== null && <span aria-hidden="true">·</span>}
           {game.year !== null && <span>{game.year}</span>}
+        </p>
+      )}
+      {game.platformFamilies.length > 0 && (
+        <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
+          <span className="sr-only">Disponível em: {game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ")}</span>
+          {game.platformFamilies.map((f) => (
+            <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
+          ))}
         </p>
       )}
     </Link>

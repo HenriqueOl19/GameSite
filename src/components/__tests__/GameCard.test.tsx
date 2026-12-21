@@ -68,4 +68,17 @@ describe("GameCard premium", () => {
     rerender(<GameCard game={g} rank={10} />);
     expect(screen.getByRole("link")).toHaveClass("pl-16");
   });
+
+  it("mostra os ícones das plataformas disponíveis e anuncia quais são", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: ["pc", "playstation"] as const };
+    const { container } = render(<GameCard game={{ ...g, platformFamilies: [...g.platformFamilies] }} />);
+    expect(screen.getByRole("link")).toHaveTextContent("Disponível em: PC, PlayStation");
+    expect(container.querySelectorAll("[data-platform-icon]")).toHaveLength(2);
+  });
+
+  it("sem plataformas conhecidas não mostra a linha de ícones", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
+    render(<GameCard game={g} />);
+    expect(screen.getByRole("link")).not.toHaveTextContent("Disponível em");
+  });
 });
