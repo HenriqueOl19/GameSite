@@ -257,3 +257,58 @@ export function mapDeveloperId(raw: unknown): number | null {
   const dev = list(raw, "involved_companies").find((c) => c.developer === true);
   return num((dev?.company as Raw | undefined)?.id);
 }
+
+// ---------- Frases de lançamento ----------
+
+const MONTHS = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+const DAY_MS = 86_400_000;
+const utcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+/** Fim (exclusivo, em ms UTC) do período de uma data imprecisa: o mês, o trimestre ou o ano. */
+function periodEnd(info: ReleaseInfo): number {
+  const year = info.year!;
+  if (info.precision === "month" && info.month) return Date.UTC(year, info.month, 1);
+  if (info.precision === "quarter" && info.quarter) return Date.UTC(year, info.quarter * 3, 1);
+  return Date.UTC(year + 1, 0, 1);
+}
+
+/** Frase de lançamento em pt-BR e, para datas exatas no futuro, a contagem de dias. */
+export function releasePhrase(info: ReleaseInfo, now: Date): { text: string; countdown: string | null } {
+  if (info.precision === "tbd" || info.year === null) return { text: "Data a definir", countdown: null };
+
+  if (info.precision === "day" && info.timestamp !== null) {
+    const date = new Date(info.timestamp * 1000);
+    const label = `${date.getUTCDate()} de ${MONTHS[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+    const days = Math.round((utcDay(date) - utcDay(now)) / DAY_MS);
+    if (days <= 0) return { text: `Lançado em ${label}`, countdown: null };
+    return { text: `Lança em ${label}`, countdown: days === 1 ? "falta 1 dia" : `faltam ${days} dias` };
+  }
+
+  if (periodEnd(info) <= now.getTime()) return { text: `Lançado em ${info.year}`, countdown: null };
+  if (info.precision === "month" && info.month) {
+    return { text: `Previsto para ${MONTHS[info.month - 1]} de ${info.year}`, countdown: null };
+  }
+  if (info.precision === "quarter" && info.quarter) {
+    return { text: `Previsto para o ${info.quarter}º trimestre de ${info.year}`, countdown: null };
+  }
+  return { text: `Previsto para ${info.year}`, countdown: null };
+}
+
+/** Número com separador de milhar pt-BR ("2.388"), sem depender do ICU do servidor. */
+export function formatCount(n: number): string {
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}

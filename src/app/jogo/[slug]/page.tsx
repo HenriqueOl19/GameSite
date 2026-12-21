@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { RatingBadge } from "@/components/GameCard";
 import { FichaCards } from "@/components/FichaCards";
 import { Gallery } from "@/components/Gallery";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
+import { RatingPills } from "@/components/RatingPills";
 import { GameRow } from "@/components/GameRow";
 import { getJogo } from "@/lib/catalog/catalog";
+import { releasePhrase } from "@/lib/catalog/detalhes";
 
 export const revalidate = 86400;
 
@@ -34,7 +35,9 @@ export default async function GamePage({ params }: Props) {
   if (!game) notFound();
 
   const hasMedia = game.videoId !== null || game.screenshots.length > 0;
-  const facts = [game.year, game.developer].filter(Boolean).join(" · ");
+  const release = releasePhrase(game.release, new Date());
+  const facts = [release.text, game.developer].filter(Boolean).join(" · ");
+  const techLine = [...game.perspectives, ...game.engines.map((e) => `Motor ${e}`)].join(" · ");
 
   return (
     <article className="relative">
@@ -62,11 +65,16 @@ export default async function GamePage({ params }: Props) {
         </div>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{game.name}</h1>
-            <RatingBadge rating={game.rating} className="px-2.5 py-1 text-base" />
+          <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{game.name}</h1>
+          <RatingPills ratings={game.ratings} />
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <p className="text-zinc-400">{facts}</p>
+            {release.countdown && (
+              <span className="bg-brand-gradient rounded-full px-2.5 py-0.5 text-xs font-bold text-white">
+                {release.countdown}
+              </span>
+            )}
           </div>
-          {facts && <p className="mt-2 text-zinc-400">{facts}</p>}
           {game.tags.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {game.tags.map((tag) => (
@@ -84,6 +92,14 @@ export default async function GamePage({ params }: Props) {
                 </li>
               ))}
             </ul>
+          )}
+          {techLine && (
+            <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+              </svg>
+              <span>{techLine}</span>
+            </p>
           )}
           <PlatformStrip platforms={game.platforms} otherPlatforms={game.otherPlatforms} />
           {game.summary && (

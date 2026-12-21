@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { ReleaseInfo } from "../types";
 import {
+  formatCount,
+  releasePhrase,
   mapDeveloperId,
   mapEngines,
   mapExtras,
@@ -246,5 +249,70 @@ describe("série e estúdio", () => {
       }),
     ).toBe(29);
     expect(mapDeveloperId({ involved_companies: [{ developer: false, company: { id: 1 } }] })).toBeNull();
+  });
+});
+
+describe("releasePhrase", () => {
+  const NOW = new Date("2026-12-21T00:00:00Z");
+  const day = (iso: string): ReleaseInfo => {
+    const d = new Date(iso);
+    return { timestamp: d.getTime() / 1000, year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, quarter: null, precision: "day" };
+  };
+  const vague = (precision: ReleaseInfo["precision"], year: number, extra: Partial<ReleaseInfo> = {}): ReleaseInfo => ({
+    timestamp: null,
+    year,
+    month: null,
+    quarter: null,
+    precision,
+    ...extra,
+  });
+
+  it("data exata no passado", () => {
+    expect(releasePhrase(day("2022-02-25T00:00:00Z"), NOW)).toEqual({
+      text: "Lançado em 25 de fevereiro de 2022",
+      countdown: null,
+    });
+  });
+
+  it("data exata no futuro, com contagem", () => {
+    expect(releasePhrase(day("2027-11-19T00:00:00Z"), NOW)).toEqual({
+      text: "Lança em 19 de novembro de 2027",
+      countdown: "faltam 333 dias",
+    });
+    expect(releasePhrase(day("2026-12-22T00:00:00Z"), NOW).countdown).toBe("falta 1 dia");
+  });
+
+  it("hoje conta como lançado", () => {
+    expect(releasePhrase(day("2026-12-21T00:00:00Z"), NOW)).toEqual({
+      text: "Lançado em 21 de dezembro de 2026",
+      countdown: null,
+    });
+  });
+
+  it("datas imprecisas no futuro", () => {
+    expect(releasePhrase(vague("month", 2027, { month: 11 }), NOW).text).toBe("Previsto para novembro de 2027");
+    expect(releasePhrase(vague("year", 2027), NOW).text).toBe("Previsto para 2027");
+    expect(releasePhrase(vague("quarter", 2027, { quarter: 1 }), NOW).text).toBe("Previsto para o 1º trimestre de 2027");
+  });
+
+  it("datas imprecisas no passado mostram só o ano", () => {
+    expect(releasePhrase(vague("month", 2022, { month: 3 }), NOW).text).toBe("Lançado em 2022");
+    expect(releasePhrase(vague("year", 2022), NOW).text).toBe("Lançado em 2022");
+    expect(releasePhrase(vague("quarter", 2022, { quarter: 2 }), NOW).text).toBe("Lançado em 2022");
+  });
+
+  it("a definir", () => {
+    expect(releasePhrase({ timestamp: null, year: null, month: null, quarter: null, precision: "tbd" }, NOW)).toEqual({
+      text: "Data a definir",
+      countdown: null,
+    });
+  });
+});
+
+describe("formatCount", () => {
+  it("separador de milhar pt-BR", () => {
+    expect(formatCount(2388)).toBe("2.388");
+    expect(formatCount(1234567)).toBe("1.234.567");
+    expect(formatCount(10)).toBe("10");
   });
 });

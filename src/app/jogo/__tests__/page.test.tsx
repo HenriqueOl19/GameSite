@@ -160,4 +160,17 @@ describe("página do jogo", () => {
     await renderPage("elden-ring");
     expect(screen.getByTestId("resumo")).toHaveTextContent("Rise, Tarnished.");
   });
+
+  it("o painel mostra lançamento, as duas notas e a perspectiva com o motor", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByText("Lançado em 25 de fevereiro de 2022 · FromSoftware")).toBeInTheDocument();
+    expect(screen.getByText("Crítica")).toBeInTheDocument();
+    expect(screen.getByText("2.388 avaliações")).toBeInTheDocument();
+    expect(screen.getByText("Terceira pessoa · Motor Dantelion")).toBeInTheDocument();
+    // O selo único ao lado do nome saiu: as notas coloridas do painel são só as das pílulas.
+    const panel = screen.getByRole("heading", { level: 1 }).parentElement!;
+    const pills = screen.getByRole("list", { name: "Notas" });
+    expect(panel.querySelectorAll("[data-tone]")).toHaveLength(pills.querySelectorAll("[data-tone]").length);
+  });
 });
