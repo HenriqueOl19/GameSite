@@ -97,6 +97,67 @@ Contas de usuário, favoritos, listas pessoais, comentários, preços e links de
 - **Hospedagem:** Vercel, no plano gratuito.
 - **Idioma da interface:** português. Os resumos dos jogos vêm do IGDB em inglês; ver "Deixado para o construtor".
 
+## Integração com o IGDB
+
+### Módulo de dados
+
+- Todo o acesso ao IGDB fica num único módulo do servidor (por exemplo `lib/igdb/`), que nunca é importado por código do navegador. As páginas chamam funções com nomes do domínio, não consultas cruas:
+  - `getEmAlta(limite)`: ranking em alta (destaque + fileira "Em alta agora").
+  - `getSemprePopulares(limite)`: fileira "Sempre populares".
+  - `getJogosDoEstilo(estilo, ordem, página)`: fileiras de estilo e página do estilo.
+  - `getJogo(slug)`: página do jogo, com os parecidos.
+  - `buscarJogos(termo)`: sugestões e página de resultados.
+- As funções devolvem tipos próprios do site (por exemplo `JogoResumo` e `JogoDetalhe`), já com a URL da imagem pronta e a data convertida. O formato cru do IGDB não sai do módulo.
+- A busca enquanto se digita precisa de uma rota interna (por exemplo `GET /api/busca?q=`), que só repassa para `buscarJogos`. Ela serve o próprio site e não conta como API pública.
+
+### Credenciais e token
+
+- Variáveis de ambiente: `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET`, configuradas na Vercel e num `.env.local` fora do git.
+- O token é pedido sob demanda (`POST https://id.twitch.tv/oauth2/token?client_id=…&client_secret=…&grant_type=client_credentials`), guardado em memória e renovado quando faltar pouco para `expires_in` vencer.
+- Se uma chamada voltar 401, o módulo pede um token novo e repete a chamada **uma vez**.
+- Na Vercel cada instância tem sua própria memória, então uma instância nova pede um token novo. Isso é aceitável. Guardar o token num cache compartilhado é opcional.
+
+### Formato das chamadas
+
+- `POST https://api.igdb.com/v4/<endpoint>`, com os headers `Client-ID`, `Authorization: Bearer <token>` e `Accept: application/json`. O corpo é texto Apicalypse, não JSON.
+- Para evitar uma chamada por jogo, os dados relacionados vêm na mesma consulta com a notação de ponto (`cover.image_id`, `genres.name`, `similar_games.cover.image_id`).
+- Se o endpoint `/multiquery` estiver disponível, ele pode juntar várias consultas numa requisição (útil na vitrine). Isso fica a critério do construtor, depois de confirmar na documentação.
+- **Limite:** todas as chamadas passam por uma fila única que respeita 4 req/s e no máximo 8 simultâneas. Uma resposta 429 é repetida com espera crescente, com no máximo 3 tentativas.
+- **Filtros comuns** a todas as consultas de listagem: excluir o tema adulto (confirmar o ID de "Erotic" em `/themes`), excluir versões e edições (`version_parent = null`) e excluir DLCs, pacotes e expansões pelo campo de tipo de jogo (confirmar se o campo atual é `game_type` ou `category`).
+- **Datas:** `first_release_date` é um timestamp Unix em segundos. "Últimos 12 meses" quer dizer `first_release_date >= agora - 365 dias`, calculado no servidor.
+- **Imagens:** `https://images.igdb.com/igdb/image/upload/t_<tamanho>/<image_id>.jpg`. A sugestão é `t_cover_big` nas capas, `t_1080p` no destaque e nos screenshots e `t_thumb` nas sugestões da busca. Confirmar os nomes dos tamanhos em https://api-docs.igdb.com/#images.
+
+### Consultas por tela
+
+Esboços para orientar o construtor. Os nomes exatos dos campos devem ser conferidos na documentação.
+
+**Em alta (vitrine):** duas etapas.
+1. `popularity_primitives`: `fields game_id, value; where popularity_type = 3; sort value desc; limit 500;`
+2. `games`: `where id = (<ids>) & first_release_date >= <há 12 meses> & <filtros comuns>;`, reordenando pela ordem da etapa 1. O primeiro é o destaque, e os próximos cerca de 20 formam a fileira.
+
+**Sempre populares:** as mesmas etapas, com `first_release_date < <há 12 meses>`.
+
+**Fileira e página do estilo:** o filtro depende da origem do estilo: `genres = (<id>)`, `themes = (<id>)` ou `keywords = (<id>)`. Por ordem:
+- *Em alta agora:* cruzar os IDs da etapa 1 do ranking com o filtro do estilo.
+- *Mais bem avaliados:* `sort total_rating desc; where total_rating_count > <mínimo>;`.
+- *Lançamentos:* `sort first_release_date desc; where first_release_date <= <agora>;`.
+- Paginação com `limit` e `offset`.
+
+**Página do jogo:** `where slug = "<slug>";` com os campos `name, slug, summary, first_release_date, total_rating, genres.name, themes.name, platforms.name, involved_companies.company.name, involved_companies.developer, cover.image_id, screenshots.image_id, artworks.image_id, videos.video_id, similar_games.name, similar_games.slug, similar_games.cover.image_id`. Os parecidos também passam pelos filtros comuns, aplicados no módulo.
+
+**Busca:** `search "<termo>"; fields name, slug, first_release_date, cover.image_id; where <filtros comuns>; limit 8;`. O termo é escapado (aspas e barras) antes de entrar na consulta. Os estilos são filtrados localmente, sem chamar o IGDB.
+
+### Falhas
+
+- Se o IGDB falhar ou demorar, o site serve a última resposta em cache, mesmo vencida, em vez de quebrar.
+- Sem cache disponível, a fileira ou a página mostra uma mensagem amigável ("Não foi possível carregar agora"), e o resto da página continua funcionando.
+- Um jogo inexistente (slug sem resultado) leva à página 404.
+
+### Testes
+
+- Os testes do módulo usam respostas do IGDB gravadas como arquivos de exemplo e não chamam a API real.
+- Um script manual (fora da suíte automática) faz uma chamada real para conferir credenciais, IDs de tipos e temas e nomes de campos antes de fixá-los no código.
+
 ## Deixado para o construtor
 
 - A estrutura de pastas, as bibliotecas de interface e estilo e a escolha entre o App Router e o Pages Router do Next.js.
