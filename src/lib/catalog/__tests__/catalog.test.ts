@@ -8,7 +8,9 @@ vi.mock("@/lib/igdb/client", () => ({
 
 import {
   buscarJogos,
+  getAcabaramDeSair,
   getEmAlta,
+  getEmBreve,
   getEmAltaDoEstilo,
   getJogo,
   getJogosDoEstilo,
@@ -178,6 +180,144 @@ describe("getJogo", () => {
     await getJogo('x"; fields *');
     expect(bodyFor("games")).toContain('where slug = "x; fields *"');
   });
+
+  const TTB = { hastily: 156960, normally: 414000, completely: 623880, count: 29 };
+
+  it("busca o tempo para zerar pelo id do jogo e preenche a ficha", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => (endpoint === "games" ? [fixture] : [TTB]));
+    const g = await getJogo("elden-ring");
+    const body = bodyFor("game_time_to_beats");
+    expect(body).toContain("where game_id = 119133");
+    expect(body).toContain("limit 1");
+    expect(g?.timeToBeat).toEqual(TTB);
+  });
+
+  it("se o tempo para zerar falhar, o jogo continua vindo, sem essa parte", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => {
+      if (endpoint === "games") return [fixture];
+      throw new Error("fora do ar");
+    });
+    const g = await getJogo("elden-ring");
+    expect(g?.name).toBe("Elden Ring");
+    expect(g?.timeToBeat).toBeNull();
+  });
+
+  it("sem registro de tempo, timeToBeat é null", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => (endpoint === "games" ? [fixture] : []));
+    await expect(getJogo("elden-ring")).resolves.toMatchObject({ timeToBeat: null });
+  });
+
+  it("jogo não encontrado não busca o tempo", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await getJogo("nao-existe");
+    expect(bodiesFor("game_time_to_beats")).toEqual([]);
+  });
+});
+
+describe("getJogo: fileiras da mesma franquia e do mesmo estúdio", () => {
+  const summary = (id: number) => ({ id, slug: `g${id}`, name: `G${id}` });
+  const isFranchise = (body: string) => body.includes("franchises =") || body.includes("collections =");
+  const isStudio = (body: string) => body.includes("sort total_rating_count desc");
+
+  function mockDetail(
+    detail: object,
+    rows: { franchise?: () => Promise<unknown[]>; studio?: () => Promise<unknown[]> } = {},
+  ) {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "game_time_to_beats") return [];
+      if (endpoint === "involved_companies") {
+        const games = (await (rows.studio ?? (async () => []))()) as { id: number }[];
+        return games.map((g) => ({ game: g.id }));
+      }
+      if (isFranchise(body)) return (rows.franchise ?? (async () => []))();
+      if (isStudio(body)) return (rows.studio ?? (async () => []))();
+      return [detail];
+    });
+  }
+
+  it("consulta a franquia pelos lançamentos mais recentes, sem o próprio jogo", async () => {
+    mockDetail(fixture, { franchise: async () => [summary(1), summary(2)] });
+    const g = await getJogo("elden-ring");
+    const body = bodiesFor("games").find(isFranchise)!;
+    expect(body).toContain("franchises = (8190)");
+    expect(body).toContain("id != 119133");
+    expect(body).toContain("sort first_release_date desc");
+    expect(body).toContain("limit 20");
+    expect(body).toContain("version_parent = null");
+    expect(g?.franchiseGames.map((x) => x.id)).toEqual([1, 2]);
+  });
+
+  it("sem franquia, usa a coleção", async () => {
+    mockDetail({ ...fixture, franchises: undefined });
+    await getJogo("elden-ring");
+    expect(bodiesFor("games").find(isFranchise)).toContain("collections = (10964)");
+  });
+
+  it("consulta o estúdio pelos mais populares e não repete a franquia nem os extras", async () => {
+    mockDetail(fixture, {
+      franchise: async () => [summary(1)],
+      studio: async () => [summary(1), summary(240009), summary(3)],
+    });
+    const g = await getJogo("elden-ring");
+    const body = bodiesFor("games").find(isStudio)!;
+    // 1º acha os jogos que a empresa DESENVOLVEU (mesma entrada company+developer), depois busca esses jogos.
+    expect(bodyFor("involved_companies")).toContain("where company = 1012 & developer = true");
+    expect(body).toContain("where id = (1,240009,3)");
+    expect(body).not.toContain("involved_companies.company");
+    expect(body).toContain("sort total_rating_count desc");
+    expect(body).toContain("limit 20");
+    expect(g?.studioGames.map((x) => x.id)).toEqual([3]);
+  });
+
+  it("a franquia não repete os extras", async () => {
+    mockDetail(fixture, { franchise: async () => [summary(240009), summary(5)] });
+    const g = await getJogo("elden-ring");
+    expect(g?.franchiseGames.map((x) => x.id)).toEqual([5]);
+  });
+
+  it("se a franquia falhar, só ela some", async () => {
+    mockDetail(fixture, {
+      franchise: async () => {
+        throw new Error("fora do ar");
+      },
+      studio: async () => [summary(3)],
+    });
+    const g = await getJogo("elden-ring");
+    expect(g?.franchiseGames).toEqual([]);
+    expect(g?.studioGames.map((x) => x.id)).toEqual([3]);
+  });
+
+  it("se o estúdio falhar, só ele some", async () => {
+    mockDetail(fixture, {
+      franchise: async () => [summary(5)],
+      studio: async () => {
+        throw new Error("fora do ar");
+      },
+    });
+    const g = await getJogo("elden-ring");
+    expect(g?.studioGames).toEqual([]);
+    expect(g?.franchiseGames.map((x) => x.id)).toEqual([5]);
+  });
+
+  it("sem série nem estúdio, não faz consultas extras de jogos", async () => {
+    mockDetail({ ...fixture, franchises: undefined, collections: undefined, involved_companies: [] });
+    await getJogo("elden-ring");
+    expect(bodiesFor("games")).toHaveLength(1);
+  });
+
+  it("as consultas extras começam juntas", async () => {
+    let started = 0;
+    let release!: () => void;
+    const allStarted = new Promise<void>((r) => (release = r));
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "games" && !isFranchise(body) && !isStudio(body)) return [fixture];
+      started += 1;
+      if (started === 3) release();
+      await allStarted;
+      return [];
+    });
+    await expect(getJogo("elden-ring")).resolves.toMatchObject({ name: "Elden Ring" });
+  });
 });
 
 describe("buscarJogos", () => {
@@ -197,5 +337,58 @@ describe("buscarJogos", () => {
     expect(body).toContain("limit 8");
     expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 3600 });
     expect(res[0].slug).toBe("elden-ring");
+  });
+});
+
+describe("getEmBreve", () => {
+  it("pede os próximos 180 dias, pelos mais aguardados, com as datas de lançamento", async () => {
+    igdbQuery.mockResolvedValue([
+      { id: 1, slug: "a", name: "A", first_release_date: 1826668800, release_dates: [{ date: 1826668800, date_format: 0 }] },
+    ]);
+    const games = await getEmBreve(24, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("first_release_date >= 1797897600");
+    expect(body).toContain("first_release_date <= 1813449600");
+    expect(body).toContain("sort hypes desc");
+    expect(body).toContain("limit 24");
+    expect(body).toContain("version_parent = null");
+    expect(body).toContain("release_dates.date_format");
+    expect(games[0].release.precision).toBe("day");
+    expect(games[0].slug).toBe("a");
+  });
+});
+
+describe("getAcabaramDeSair", () => {
+  it("usa a janela dos últimos 30 dias até hoje", async () => {
+    mockRanking([1, 2, 3]);
+    const games = await getAcabaramDeSair(24, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("first_release_date >= 1795219200");
+    expect(body).toContain("first_release_date < 1797897600");
+    expect(games.map((g) => g.id)).toEqual([2, 3, 1]);
+  });
+});
+
+describe("listas filtradas por plataforma", () => {
+  it("Em alta só com jogos de PlayStation", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(50, NOW, "playstation");
+    expect(bodyFor("games")).toContain("& platforms.platform_family = 1");
+  });
+
+  it("Em breve e Acabaram de sair também filtram", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await getEmBreve(24, NOW, "pc");
+    expect(bodyFor("games")).toContain("& platforms = (6,14,3)");
+    igdbQuery.mockReset();
+    mockRanking([1]);
+    await getAcabaramDeSair(24, NOW, "nintendo");
+    expect(bodyFor("games")).toContain("& platforms.platform_family = 5");
+  });
+
+  it("sem plataforma, a consulta não muda", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(50, NOW);
+    expect(bodyFor("games")).not.toContain("platform_family =");
   });
 });

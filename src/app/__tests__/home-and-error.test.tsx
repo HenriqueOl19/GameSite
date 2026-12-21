@@ -7,7 +7,7 @@ vi.mock("@/lib/catalog/home", () => ({ getHomeData: () => getHomeData() }));
 import ErrorPage from "../error";
 import Home from "../page";
 
-const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [] });
+const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [], platformFamilies: [] });
 
 beforeEach(() => {
   getHomeData.mockReset();

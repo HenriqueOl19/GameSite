@@ -12,6 +12,7 @@ const game = (id: number): GameSummary => ({
   year: 2026,
   rating: null,
   genres: [],
+  platformFamilies: [],
 });
 
 afterEach(() => {

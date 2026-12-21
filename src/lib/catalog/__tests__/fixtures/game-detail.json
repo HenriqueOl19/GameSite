@@ -32,6 +32,7 @@
   "videos": [
     {
       "id": 6,
+      "name": "Gameplay Trailer",
       "video_id": "E3Huy2cdih0"
     }
   ],
@@ -58,11 +59,14 @@
   "platforms": [
     {
       "id": 6,
-      "name": "PC (Microsoft Windows)"
+      "name": "PC (Microsoft Windows)",
+      "abbreviation": "PC"
     },
     {
       "id": 167,
-      "name": "PlayStation 5"
+      "name": "PlayStation 5",
+      "abbreviation": "PS5",
+      "platform_family": 1
     }
   ],
   "involved_companies": [
@@ -78,7 +82,7 @@
       "id": 8,
       "developer": true,
       "company": {
-        "id": 2,
+        "id": 1012,
         "name": "FromSoftware"
       }
     }
@@ -131,6 +135,95 @@
       "name": "Dark Souls GOTY",
       "game_type": 0,
       "version_parent": 1020
+    }
+  ],
+  "language_supports": [
+    {
+      "language": {
+        "locale": "pt-BR"
+      },
+      "language_support_type": 3
+    },
+    {
+      "language": {
+        "locale": "pt-BR"
+      },
+      "language_support_type": 2
+    },
+    {
+      "language": {
+        "locale": "fr-FR"
+      },
+      "language_support_type": 1
+    }
+  ],
+  "age_ratings": [
+    {
+      "organization": 1,
+      "rating_category": {
+        "rating": "M"
+      }
+    },
+    {
+      "organization": 6,
+      "rating_category": {
+        "rating": "16"
+      }
+    }
+  ],
+  "game_modes": [
+    1,
+    2,
+    3
+  ],
+  "release_dates": [
+    {
+      "date": 1645747200,
+      "date_format": 0,
+      "y": 2022,
+      "m": 2
+    }
+  ],
+  "aggregated_rating": 96.9,
+  "aggregated_rating_count": 10,
+  "rating": 93.43,
+  "rating_count": 2388,
+  "websites": [
+    {
+      "type": 13,
+      "url": "https://store.steampowered.com/app/1245620"
+    },
+    {
+      "type": 3,
+      "url": "https://en.wikipedia.org/wiki/Elden_Ring"
+    }
+  ],
+  "franchises": [
+    {
+      "id": 8190
+    }
+  ],
+  "collections": [
+    {
+      "id": 10964
+    }
+  ],
+  "player_perspectives": [
+    {
+      "id": 2
+    }
+  ],
+  "game_engines": [
+    {
+      "name": "Dantelion"
+    }
+  ],
+  "expansions": [
+    {
+      "id": 240009,
+      "name": "Elden Ring: Shadow of the Erdtree",
+      "slug": "shadow-of-the-erdtree",
+      "first_release_date": 1719187200
     }
   ]
 }

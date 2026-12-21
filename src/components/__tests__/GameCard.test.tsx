@@ -11,6 +11,7 @@ const ELDEN: GameSummary = {
   year: 2022,
   rating: 94,
   genres: ["RPG"],
+  platformFamilies: [],
 };
 
 describe("GameCard", () => {
@@ -61,10 +62,29 @@ describe("GameCard premium", () => {
   });
 
   it("posição com 2 dígitos ganha mais espaço ao lado da capa", () => {
-    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [] };
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     const { rerender } = render(<GameCard game={g} rank={3} />);
     expect(screen.getByRole("link")).toHaveClass("pl-10");
     rerender(<GameCard game={g} rank={10} />);
     expect(screen.getByRole("link")).toHaveClass("pl-16");
+  });
+
+  it("mostra os ícones das plataformas disponíveis e anuncia quais são", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: ["pc", "playstation"] as const };
+    const { container } = render(<GameCard game={{ ...g, platformFamilies: [...g.platformFamilies] }} />);
+    expect(screen.getByRole("link")).toHaveTextContent("Disponível em: PC, PlayStation");
+    expect(container.querySelectorAll("[data-platform-icon]")).toHaveLength(2);
+  });
+
+  it("sem plataformas conhecidas não mostra a linha de ícones", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
+    render(<GameCard game={g} />);
+    expect(screen.getByRole("link")).not.toHaveTextContent("Disponível em");
+  });
+
+  it("no Top 10 o nome acessível também anuncia as plataformas", () => {
+    const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
+    render(<GameCard game={{ ...g, platformFamilies: ["pc", "playstation"] }} rank={3} />);
+    expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
   });
 });

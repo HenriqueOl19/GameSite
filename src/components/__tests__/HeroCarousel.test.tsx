@@ -12,6 +12,7 @@ const game = (id: number): TrendingGame => ({
   year: 2026,
   rating: 80,
   genres: ["RPG", "Aventura", "Estratégia"],
+  platformFamilies: [],
 });
 
 const five = [1, 2, 3, 4, 5].map(game);
@@ -165,5 +166,12 @@ describe("HeroCarousel", () => {
       expect(dot).not.toHaveClass("transition-all");
       expect(dot).toHaveClass("w-6");
     }
+  });
+
+  it("a capa grande do destaque usa a versão em alta resolução", () => {
+    const g = { ...game(1), coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg" };
+    const { container } = render(<HeroCarousel games={[g]} />);
+    const cover = container.querySelector('img[src*="co1"]');
+    expect(cover).toHaveAttribute("src", "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1.jpg");
   });
 });

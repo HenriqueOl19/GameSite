@@ -23,7 +23,7 @@ describe("página de resultados da busca", () => {
 
   it("mostra estilos e jogos encontrados", async () => {
     buscarJogos.mockResolvedValue([
-      { id: 1, slug: "dark-souls", name: "Dark Souls", coverUrl: null, year: 2011, rating: 89, genres: [] },
+      { id: 1, slug: "dark-souls", name: "Dark Souls", coverUrl: null, year: 2011, rating: 89, genres: [], platformFamilies: [] },
     ]);
     await renderPage({ q: "souls" });
     expect(buscarJogos).toHaveBeenCalledWith("souls", 30);

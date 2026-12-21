@@ -1,11 +1,7 @@
 import Link from "next/link";
-import { getStyle, HOME_STYLE_SLUGS } from "@/lib/catalog/styles";
+import { MainNav } from "./MainNav";
+import { MobileMenu } from "./MobileMenu";
 import { SearchBox } from "./SearchBox";
-
-const shortcuts = HOME_STYLE_SLUGS.flatMap((slug) => {
-  const style = getStyle(slug);
-  return style ? [style] : [];
-});
 
 function LogoIcon() {
   return (
@@ -29,8 +25,8 @@ function LogoIcon() {
 
 export function Header() {
   return (
-    <header className="glass sticky top-0 z-30 border-x-0 border-t-0 border-b border-white/10">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 pt-3">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/90 shadow-lg shadow-black/40 backdrop-blur-xl backdrop-saturate-150">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:gap-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 rounded-lg font-display text-xl font-bold tracking-tight text-white outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
@@ -40,24 +36,12 @@ export function Header() {
             Game<span className="text-brand-gradient">Site</span>
           </span>
         </Link>
-        <div className="ml-auto flex w-full justify-end">
+        <MainNav />
+        <div className="ml-auto flex min-w-0 flex-1 justify-end">
           <SearchBox />
         </div>
+        <MobileMenu />
       </div>
-      <nav aria-label="Estilos" className="mx-auto max-w-6xl px-4">
-        <ul className="no-scrollbar flex gap-2 overflow-x-auto py-2.5">
-          {shortcuts.map((style) => (
-            <li key={style.slug} className="shrink-0">
-              <Link
-                href={`/estilo/${style.slug}`}
-                className="block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-zinc-300 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
-              >
-                {style.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }

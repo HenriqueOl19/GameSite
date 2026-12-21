@@ -5,9 +5,21 @@ import { escapeApicalypse } from "@/lib/igdb/escape";
 import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary } from "./mappers";
 import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
-import type { GameDetail, GameSummary, Style } from "./types";
+import { mapTimeToBeat } from "./ficha";
+import { mapRelease } from "./detalhes";
+import { platformWhere } from "./platforms";
+import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
+
+const withPlatform = (where: string, platform?: PlatformFamily | null) =>
+  platform ? `${where} & ${platformWhere(platform)}` : where;
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
+export type UpcomingGame = GameSummary & { release: ReleaseInfo };
+
+const DAY_S = 86_400;
+const JUST_RELEASED_DAYS = 30;
+const UPCOMING_DAYS = 180;
+const RELEASE_FIELDS = "release_dates.date,release_dates.date_format,release_dates.y,release_dates.m";
 export type StyleSort = "em-alta" | "melhores" | "lancamentos";
 export type StylePage = { games: GameSummary[]; hasMore: boolean };
 
@@ -58,14 +70,54 @@ async function rankedGames(extraWhere: string, fields: string, limit: number, pa
   return rankByPopularity(results.flat(), popularity, limit);
 }
 
-export async function getEmAlta(limit = 21, now: Date = new Date()): Promise<TrendingGame[]> {
+export async function getEmAlta(
+  limit = 21,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<TrendingGame[]> {
   const raw = await rankedGames(
-    `first_release_date >= ${recentCutoff(now)}`,
+    withPlatform(`first_release_date >= ${recentCutoff(now)}`, platform),
     `${GAME_SUMMARY_FIELDS},artworks.image_id,screenshots.image_id`,
     limit,
     TRENDING_POPULARITY_PAGES,
   );
   return raw.map((r) => ({ ...mapGameSummary(r), heroUrl: heroImageUrl(r) }));
+}
+
+/** Acabaram de sair: lançados nos últimos 30 dias (até o fim de hoje), pelos mais jogados agora. */
+export async function getAcabaramDeSair(
+  limit = 24,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<GameSummary[]> {
+  const end = releasedBy(now);
+  const start = end - DAY_S - JUST_RELEASED_DAYS * DAY_S;
+  const raw = await rankedGames(
+    // As datas do IGDB ficam às 00:00 UTC: "< amanhã 00:00" é tudo o que já saiu até hoje.
+    withPlatform(`first_release_date >= ${start} & first_release_date < ${end}`, platform),
+    GAME_SUMMARY_FIELDS,
+    limit,
+    TRENDING_POPULARITY_PAGES,
+  );
+  return raw.map(mapGameSummary);
+}
+
+/** Em breve: lançamentos dos próximos 180 dias, dos mais aguardados (hypes) para os menos. */
+export async function getEmBreve(
+  limit = 24,
+  now: Date = new Date(),
+  platform?: PlatformFamily | null,
+): Promise<UpcomingGame[]> {
+  const start = releasedBy(now);
+  const end = start + UPCOMING_DAYS * DAY_S;
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+      `where ${withPlatform(`first_release_date >= ${start} & first_release_date <= ${end}`, platform)} & ${baseFilters()}; ` +
+      `sort hypes desc; limit ${limit};`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) }));
 }
 
 /**
@@ -128,7 +180,79 @@ export async function getJogo(slug: string): Promise<GameDetail | null> {
     `fields ${GAME_DETAIL_FIELDS}; where slug = "${escapeApicalypse(slug)}"; limit 1;`,
     { revalidate: REVALIDATE.game },
   );
-  return raw.length ? mapGameDetail(raw[0], findStyle) : null;
+  if (!raw.length) return null;
+  const game = mapGameDetail(raw[0], findStyle);
+
+  // Jogos que já aparecem nos extras (expansões, DLCs, remakes) não se repetem nas fileiras.
+  const { expansions, dlcs, remakes } = game.extras;
+  const excluded = new Set([game.id, ...[...expansions, ...dlcs, ...remakes].map((g) => g.id)]);
+
+  // As três consultas extras começam juntas; a falha de uma não derruba as outras nem a página.
+  const [timeToBeat, franchise, studio] = await Promise.allSettled([
+    getTempoParaZerar(game.id),
+    game.series ? getJogosDaSerie(game.series, game.id) : Promise.resolve([]),
+    game.developerId !== null ? getJogosDoEstudio(game.developerId, game.id) : Promise.resolve([]),
+  ]);
+  const franchiseGames = (franchise.status === "fulfilled" ? franchise.value : []).filter((g) => !excluded.has(g.id));
+  const inFranchise = new Set(franchiseGames.map((g) => g.id));
+  const studioGames = (studio.status === "fulfilled" ? studio.value : []).filter(
+    (g) => !excluded.has(g.id) && !inFranchise.has(g.id),
+  );
+
+  return {
+    ...game,
+    timeToBeat: timeToBeat.status === "fulfilled" ? timeToBeat.value : null,
+    franchiseGames,
+    studioGames,
+  };
+}
+
+const RELATED_LIMIT = 20;
+
+/** Outros jogos da mesma franquia (ou coleção), do lançamento mais recente para o mais antigo. */
+async function getJogosDaSerie(series: SeriesRef, gameId: number): Promise<GameSummary[]> {
+  const field = series.kind === "franchise" ? "franchises" : "collections";
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where ${field} = (${series.id}) & id != ${gameId} & ${baseFilters()}; ` +
+      `sort first_release_date desc; limit ${RELATED_LIMIT};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
+/** Outros jogos do mesmo estúdio (desenvolvedor), dos mais populares para os menos. */
+async function getJogosDoEstudio(companyId: number, gameId: number): Promise<GameSummary[]> {
+  // Em duas etapas: no filtro direto em games, "company = X" e "developer = true" podem casar com
+  // entradas diferentes (ex.: a empresa só publicou e outra desenvolveu). Aqui as duas valem para a mesma entrada.
+  const involved = await igdbQuery<{ game?: number }>(
+    "involved_companies",
+    `fields game; where company = ${companyId} & developer = true; sort id desc; limit 500;`,
+    { revalidate: REVALIDATE.game },
+  );
+  const ids = [...new Set(involved.flatMap((i) => (typeof i.game === "number" ? [i.game] : [])))];
+  if (ids.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where id = (${ids.join(",")}) & id != ${gameId} & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit ${RELATED_LIMIT};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
+/** Tempo para zerar do IGDB. Se a consulta falhar, a página do jogo aparece sem essa parte. */
+async function getTempoParaZerar(gameId: number): Promise<TimeToBeat | null> {
+  try {
+    const raw = await igdbQuery<unknown>(
+      "game_time_to_beats",
+      `fields hastily,normally,completely,count; where game_id = ${gameId}; limit 1;`,
+      { revalidate: REVALIDATE.game },
+    );
+    return mapTimeToBeat(raw[0]);
+  } catch {
+    return null;
+  }
 }
 
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {

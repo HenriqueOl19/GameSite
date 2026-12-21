@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/game-detail.json";
-import { mapGameDetail, mapGameSummary } from "../mappers";
+import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, mapGameDetail, mapGameSummary } from "../mappers";
 import type { Style, StyleSource } from "../types";
 
 const STYLE_RPG: Style = { slug: "rpg", name: "RPG", source: "genre", igdbId: 12 };
@@ -24,6 +24,7 @@ describe("mapGameSummary", () => {
       year: null,
       rating: null,
       genres: [],
+      platformFamilies: [],
     });
   });
 
@@ -68,8 +69,10 @@ describe("mapGameDetail", () => {
   it("extrai desenvolvedor, vídeo, plataformas, resumo e screenshots", () => {
     const g = mapGameDetail(fixture, findStyle);
     expect(g.developer).toBe("FromSoftware");
-    expect(g.videoId).toBe("E3Huy2cdih0");
-    expect(g.platforms).toEqual(["PC (Microsoft Windows)", "PlayStation 5"]);
+    expect(g.platforms.filter((p) => p.available)).toEqual([
+      { family: "pc", available: true, versions: ["Windows"] },
+      { family: "playstation", available: true, versions: ["PS5"] },
+    ]);
     expect(g.summary).toBe("Rise, Tarnished, and be guided by grace.");
     expect(g.screenshots).toEqual([
       "https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg",
@@ -97,12 +100,83 @@ describe("mapGameDetail", () => {
     expect(g).toMatchObject({
       heroUrl: null,
       developer: null,
-      videoId: null,
       summary: null,
-      platforms: [],
+      otherPlatforms: [],
+      portuguese: { kind: "unknown" },
+      classInd: null,
+      gameModes: [],
+      timeToBeat: null,
       tags: [],
       screenshots: [],
       similar: [],
     });
+  });
+
+  it("preenche a ficha: famílias, português, ClassInd e modos", () => {
+    const g = mapGameDetail(fixture, findStyle);
+    expect(g.platforms.map((p) => p.family)).toEqual(["pc", "playstation", "xbox", "nintendo", "mobile"]);
+    expect(g.otherPlatforms).toEqual([]);
+    expect(g.portuguese).toEqual({ kind: "pt-BR", interface: true, subtitles: true, audio: false });
+    expect(g.classInd).toBe("16");
+    expect(g.gameModes).toEqual([1, 2, 3]);
+    expect(g.timeToBeat).toBeNull();
+    expect(g.platformFamilies).toEqual(["pc", "playstation"]);
+  });
+
+  it("preenche lançamento, notas, lojas, vídeos, série e estúdio; fileiras vêm vazias", () => {
+    const g = mapGameDetail(fixture, findStyle);
+    expect(g.release).toMatchObject({ precision: "day", year: 2022 });
+    expect(g.ratings).toEqual({ critics: { score: 97, count: 10 }, players: { score: 93, count: 2388 } });
+    expect(g.stores.map((x) => x.store)).toEqual(["steam"]);
+    expect(g.videos).toEqual([{ videoId: "E3Huy2cdih0", label: "Gameplay" }]);
+    expect(g.series).toEqual({ kind: "franchise", id: 8190 });
+    expect(g.developerId).toBe(1012);
+    expect(g.extras.expansions.map((x) => x.slug)).toEqual(["shadow-of-the-erdtree"]);
+    expect(g.perspectives).toEqual(["Terceira pessoa"]);
+    expect(g.engines).toEqual(["Dantelion"]);
+    expect(g.franchiseGames).toEqual([]);
+    expect(g.studioGames).toEqual([]);
+  });
+});
+
+describe("campos pedidos ao IGDB", () => {
+  it("o resumo pede as plataformas com família", () => {
+    expect(GAME_SUMMARY_FIELDS).toContain("platforms.id");
+    expect(GAME_SUMMARY_FIELDS).toContain("platforms.platform_family");
+  });
+
+  it("o detalhe pede idiomas, classificação, modos, abreviações e plataformas dos parecidos", () => {
+    for (const field of [
+      "language_supports.language.locale",
+      "language_supports.language_support_type",
+      "age_ratings.organization",
+      "age_ratings.rating_category.rating",
+      "game_modes",
+      "platforms.abbreviation",
+      "similar_games.platforms.platform_family",
+    ]) {
+      expect(GAME_DETAIL_FIELDS).toContain(field);
+    }
+  });
+
+  it("o detalhe pede lançamento, notas, sites, série, extras, perspectiva, motor e vídeos", () => {
+    for (const field of [
+      "release_dates.date_format",
+      "aggregated_rating_count",
+      "websites.type",
+      "franchises.id",
+      "collections.id",
+      "dlcs.slug",
+      "expansions.slug",
+      "standalone_expansions.slug",
+      "remakes.slug",
+      "remasters.slug",
+      "player_perspectives.id",
+      "game_engines.name",
+      "videos.name",
+      "involved_companies.company.id",
+    ]) {
+      expect(GAME_DETAIL_FIELDS).toContain(field);
+    }
   });
 });

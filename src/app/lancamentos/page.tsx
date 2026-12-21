@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { GameCard } from "@/components/GameCard";
+import { PlatformFilter } from "@/components/PlatformFilter";
+import { getAcabaramDeSair, getEmBreve } from "@/lib/catalog/catalog";
+import { releasePhrase } from "@/lib/catalog/detalhes";
+import { parsePlatform } from "@/lib/catalog/platforms";
+import type { GameSummary } from "@/lib/catalog/types";
+
+export const revalidate = 21600;
+export const metadata: Metadata = { title: "Lançamentos — GameSite" };
+
+type Item = { game: GameSummary; subtitle?: string; badge?: string };
+
+function Section({ id, title, hint, items }: { id: string; title: string; hint: string; items: Item[] | null }) {
+  let body: ReactNode;
+  if (items === null) body = <p className="rounded-xl bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar agora.</p>;
+  else if (items.length === 0) body = <p className="text-zinc-400">Nenhum jogo por aqui agora.</p>;
+  else
+    body = (
+      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+        {items.map(({ game, subtitle, badge }) => (
+          <li key={game.id}>
+            <GameCard game={game} subtitle={subtitle} badge={badge} />
+          </li>
+        ))}
+      </ul>
+    );
+  return (
+    <section aria-labelledby={id} className="mt-10">
+      <h2 id={id} className="flex items-center gap-3 font-display text-xl font-bold text-white sm:text-2xl">
+        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+        {title}
+      </h2>
+      <p className="mb-4 mt-1 text-sm text-zinc-400">{hint}</p>
+      {body}
+    </section>
+  );
+}
+
+type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
+
+export default async function LancamentosPage({ searchParams }: Props) {
+  const platform = parsePlatform((await searchParams).plataforma) ?? undefined;
+  const now = new Date();
+  const [recent, upcoming] = await Promise.allSettled([
+    getAcabaramDeSair(undefined, undefined, platform),
+    getEmBreve(undefined, undefined, platform),
+  ]);
+  const recentItems = recent.status === "fulfilled" ? recent.value.map((game) => ({ game })) : null;
+  const upcomingItems =
+    upcoming.status === "fulfilled"
+      ? upcoming.value.map(({ release, ...game }) => {
+          const phrase = releasePhrase(release, now);
+          // Data curta (sem "Lança em"/"Previsto para") e a contagem num selo sobre a capa: cabe no celular.
+          const subtitle = phrase.text.replace(/^(Lança em|Lançado em|Previsto para o|Previsto para) /, "");
+          return { game, subtitle, badge: phrase.countdown ?? undefined };
+        })
+      : null;
+
+  return (
+    <div className="pt-8">
+      <header className="relative">
+        <span aria-hidden="true" className="bg-brand-gradient absolute -left-4 top-1 h-9 w-1 rounded-full" />
+        <h1 className="font-display text-4xl font-bold text-white">Lançamentos</h1>
+        <p className="mt-2 max-w-2xl text-zinc-400">O que acabou de chegar e o que vem por aí nos próximos meses.</p>
+      </header>
+      <PlatformFilter basePath="/lancamentos" active={platform ?? null} />
+      <Section id="acabaram-de-sair" title="Acabaram de sair" hint="Lançados nos últimos 30 dias, dos mais jogados para os menos." items={recentItems} />
+      <Section id="em-breve" title="Em breve" hint="Os mais aguardados dos próximos 6 meses." items={upcomingItems} />
+    </div>
+  );
+}

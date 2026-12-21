@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { formatHours, mapClassInd, mapGameModes, mapPortuguese, mapTimeToBeat } from "../ficha";
+
+const lang = (locale: string, type: number) => ({ language: { locale }, language_support_type: type });
+
+describe("mapPortuguese", () => {
+  it("pt-BR com interface e legendas", () => {
+    expect(mapPortuguese({ language_supports: [lang("pt-BR", 3), lang("pt-BR", 2), lang("fr-FR", 1)] })).toEqual({
+      kind: "pt-BR",
+      interface: true,
+      subtitles: true,
+      audio: false,
+    });
+  });
+
+  it("só português de Portugal", () => {
+    expect(mapPortuguese({ language_supports: [lang("pt-PT", 1)] })).toEqual({
+      kind: "pt-PT",
+      interface: false,
+      subtitles: false,
+      audio: true,
+    });
+  });
+
+  it("tem dados de idioma, mas nenhum em português", () => {
+    expect(mapPortuguese({ language_supports: [lang("fr-FR", 3)] })).toEqual({ kind: "none" });
+  });
+
+  it("sem nenhum dado de idioma é 'sem informação', nunca 'sem português'", () => {
+    expect(mapPortuguese({})).toEqual({ kind: "unknown" });
+    expect(mapPortuguese({ language_supports: [] })).toEqual({ kind: "unknown" });
+  });
+});
+
+describe("mapClassInd", () => {
+  it("pega a classificação da ClassInd entre as de vários países", () => {
+    expect(
+      mapClassInd({
+        age_ratings: [
+          { organization: 1, rating_category: { rating: "M" } },
+          { organization: 6, rating_category: { rating: "16" } },
+        ],
+      }),
+    ).toBe("16");
+  });
+
+  it("sem ClassInd, ou com valor desconhecido, devolve null", () => {
+    expect(mapClassInd({ age_ratings: [{ organization: 2, rating_category: { rating: "16" } }] })).toBeNull();
+    expect(mapClassInd({ age_ratings: [{ organization: 6, rating_category: { rating: "AL" } }] })).toBeNull();
+    expect(mapClassInd({ age_ratings: [{ organization: 6, rating_category: { rating: "X" } }] })).toBeNull();
+    expect(mapClassInd({})).toBeNull();
+  });
+});
+
+describe("mapGameModes", () => {
+  it("mantém só os modos conhecidos, aceitando ids ou objetos", () => {
+    expect(mapGameModes({ game_modes: [1, 3, 99] })).toEqual([1, 3]);
+    expect(mapGameModes({ game_modes: [{ id: 1 }] })).toEqual([1]);
+    expect(mapGameModes({})).toEqual([]);
+  });
+});
+
+describe("mapTimeToBeat", () => {
+  it("mantém os tempos e a quantidade de jogadores", () => {
+    expect(mapTimeToBeat({ hastily: 156960, normally: 414000, completely: 623880, count: 29 })).toEqual({
+      hastily: 156960,
+      normally: 414000,
+      completely: 623880,
+      count: 29,
+    });
+  });
+
+  it("zero vira null, e sem nenhum tempo devolve null", () => {
+    expect(mapTimeToBeat({ hastily: 0, normally: 3600, completely: null })).toEqual({
+      hastily: null,
+      normally: 3600,
+      completely: null,
+      count: null,
+    });
+    expect(mapTimeToBeat({ hastily: 0, normally: null })).toBeNull();
+    expect(mapTimeToBeat(undefined)).toBeNull();
+  });
+});
+
+describe("formatHours", () => {
+  it("arredonda para a hora mais próxima", () => {
+    expect(formatHours(156960)).toBe("44 h");
+    expect(formatHours(414000)).toBe("115 h");
+    expect(formatHours(5400)).toBe("2 h");
+  });
+
+  it("abaixo de 1 hora", () => {
+    expect(formatHours(1800)).toBe("menos de 1 h");
+  });
+});

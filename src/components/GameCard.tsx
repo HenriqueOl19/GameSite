@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
+import { PlatformIcon } from "./PlatformIcon";
 
 const TONE_CLASS: Record<RatingTone, string> = {
   high: "bg-emerald-600 text-white",
@@ -22,13 +24,26 @@ export function RatingBadge({ rating, className = "" }: { rating: number | null;
   );
 }
 
-export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
+export function GameCard({
+  game,
+  rank,
+  subtitle,
+  badge,
+}: {
+  game: GameSummary;
+  rank?: number;
+  subtitle?: string;
+  badge?: string;
+}) {
   const genre = game.genres[0];
+  const platforms = game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ");
+  // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
+  const rankLabel = rank ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}` : undefined;
 
   return (
     <Link
       href={`/jogo/${game.slug}`}
-      aria-label={rank ? `${rank}º lugar: ${game.name}` : undefined}
+      aria-label={rankLabel}
       className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
     >
       {rank !== undefined && (
@@ -58,13 +73,28 @@ export function GameCard({ game, rank }: { game: GameSummary; rank?: number }) {
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
         <RatingBadge rating={game.rating} className="absolute right-2 top-2" />
+        {badge && (
+          <span className="bg-brand-gradient absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-lg shadow-black/50">
+            {badge}
+          </span>
+        )}
       </div>
       <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">{game.name}</p>
-      {(genre || game.year !== null) && (
+      {subtitle ? (
+        <p className="truncate text-xs font-medium text-cyan-300/90">{subtitle}</p>
+      ) : (genre || game.year !== null) && (
         <p className="flex gap-1 truncate text-xs text-zinc-500">
           {genre && <span className="truncate">{genre}</span>}
           {genre && game.year !== null && <span aria-hidden="true">·</span>}
           {game.year !== null && <span>{game.year}</span>}
+        </p>
+      )}
+      {game.platformFamilies.length > 0 && (
+        <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
+          <span className="sr-only">Disponível em: {platforms}</span>
+          {game.platformFamilies.map((f) => (
+            <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
+          ))}
         </p>
       )}
     </Link>

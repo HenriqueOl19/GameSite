@@ -1,5 +1,40 @@
 export type Tag = { name: string; styleSlug: string | null };
 
+export type PlatformFamily = "pc" | "playstation" | "xbox" | "nintendo" | "mobile";
+
+export type PlatformAvailability = { family: PlatformFamily; available: boolean; versions: string[] };
+
+export type PortugueseSupport =
+  | { kind: "unknown" }
+  | { kind: "none" }
+  | { kind: "pt-BR" | "pt-PT"; interface: boolean; subtitles: boolean; audio: boolean };
+
+export type ClassInd = "L" | "10" | "12" | "14" | "16" | "18";
+
+export type DatePrecision = "day" | "month" | "year" | "quarter" | "tbd";
+
+export type ReleaseInfo = {
+  timestamp: number | null;
+  year: number | null;
+  month: number | null;
+  quarter: 1 | 2 | 3 | 4 | null;
+  precision: DatePrecision;
+};
+
+export type RatingScore = { score: number; count: number };
+export type Ratings = { critics: RatingScore | null; players: RatingScore | null };
+
+export type StoreId = "steam" | "epic" | "gog" | "playstation" | "xbox" | "nintendo" | "google-play" | "app-store" | "itch";
+export type StoreLink = { store: StoreId; label: string; url: string };
+export type OfficialLink = { kind: "site" | "discord"; label: string; url: string };
+
+export type GameVideo = { videoId: string; label: string };
+
+export type SeriesRef = { kind: "franchise" | "collection"; id: number };
+
+/** Tempos em segundos, como o IGDB entrega. */
+export type TimeToBeat = { hastily: number | null; normally: number | null; completely: number | null; count: number | null };
+
 export type GameSummary = {
   id: number;
   slug: string;
@@ -8,16 +43,33 @@ export type GameSummary = {
   year: number | null;
   rating: number | null;
   genres: string[];
+  platformFamilies: PlatformFamily[];
 };
 
 export type GameDetail = GameSummary & {
   summary: string | null;
   heroUrl: string | null;
   developer: string | null;
-  platforms: string[];
+  platforms: PlatformAvailability[];
+  otherPlatforms: string[];
+  portuguese: PortugueseSupport;
+  classInd: ClassInd | null;
+  gameModes: number[];
+  timeToBeat: TimeToBeat | null;
+  release: ReleaseInfo;
+  ratings: Ratings;
+  stores: StoreLink[];
+  officialLinks: OfficialLink[];
+  perspectives: string[];
+  engines: string[];
+  videos: GameVideo[];
+  extras: GameExtras;
+  series: SeriesRef | null;
+  developerId: number | null;
+  franchiseGames: GameSummary[];
+  studioGames: GameSummary[];
   tags: Tag[];
   screenshots: string[];
-  videoId: string | null;
   similar: GameSummary[];
 };
 
@@ -30,3 +82,5 @@ export type Style = {
   igdbId: number;
   description?: string;
 };
+
+export type GameExtras = { expansions: GameSummary[]; dlcs: GameSummary[]; remakes: GameSummary[] };
