@@ -1,0 +1,21 @@
+"use client";
+
+import { createAuthClient } from "better-auth/client";
+import type { Provider } from "@/lib/conta/config";
+
+let client: ReturnType<typeof createAuthClient> | null = null;
+const auth = () => (client ??= createAuthClient());
+
+/** Vai para o Google/Discord e volta para a página atual. */
+export async function signInWith(provider: Provider): Promise<void> {
+  await auth().signIn.social({ provider, callbackURL: window.location.pathname + window.location.search });
+}
+
+export async function signOutAuth(): Promise<void> {
+  await auth().signOut();
+}
+
+export async function deleteAuthUser(): Promise<void> {
+  const res = await auth().deleteUser();
+  if (res.error) throw new Error(res.error.message ?? "não foi possível excluir");
+}

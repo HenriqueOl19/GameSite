@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { listStore, saveToList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import { listStore, replaceList, saveToList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { pickSummary } from "@/lib/browser/gameSummary";
 import type { GameSummary } from "@/lib/catalog/types";
 
@@ -27,7 +27,7 @@ export function ImportListButtons({ items }: { items: SharedGame[] }) {
     items.forEach((item, i) => {
       next[item.slug] = { ...pickSummary(item), status: item.status, addedAt: now - i };
     });
-    listStore.set(next);
+    replaceList(next);
     setDone(true);
   };
 
