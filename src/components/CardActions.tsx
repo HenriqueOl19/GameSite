@@ -11,17 +11,26 @@ import { HeartIcon } from "./icons";
  * Fica ao lado do link do card, nunca dentro dele. Aparecem ao passar o mouse ou focar;
  * ficam sempre visíveis em telas de toque e quando o jogo está salvo ou escolhido.
  */
-export function CardActions({ game, className = "left-2 top-2" }: { game: GameSummary; className?: string }) {
+export function CardActions({
+  game,
+  className = "left-2 top-2",
+  showSave = true,
+}: {
+  game: GameSummary;
+  className?: string;
+  showSave?: boolean;
+}) {
   const item = useListItem(game.slug);
   const compare = useCompare();
   const saved = !!item;
   const chosen = compare?.some((i) => i.slug === game.slug) ?? false;
-  const pinned = saved || chosen;
+  const pinned = (showSave && saved) || chosen;
 
   return (
     <div
       className={`absolute ${className} z-20 flex flex-col gap-1.5 transition-opacity duration-200 [@media(hover:none)]:opacity-100 ${pinned ? "opacity-100" : "opacity-0 focus-within:opacity-100 group-hover/card:opacity-100"}`}
     >
+      {showSave && (
       <button
         type="button"
         onClick={() => (saved ? removeFromList(game.slug) : saveToList(game, "quero"))}
@@ -31,6 +40,7 @@ export function CardActions({ game, className = "left-2 top-2" }: { game: GameSu
       >
         <HeartIcon filled={saved} />
       </button>
+      )}
       <CompareButton game={game} variant="icon" />
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Space_Grotesk } from "next/font/google";
+import { CompareBar } from "@/components/CompareBar";
 import { Header } from "@/components/Header";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
           .
         </footer>
+        <CompareBar />
       </body>
     </html>
   );

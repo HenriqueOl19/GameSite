@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ListCountBadge } from "./ListCountBadge";
 import { NAV_LINKS, POPULAR_STYLES } from "./navLinks";
 
 /** Menu do celular: o botão ☰ abre um painel lateral com as páginas e os estilos populares. */
@@ -118,6 +119,7 @@ export function MobileMenu() {
                         className={linkClass(pathname === href)}
                       >
                         {label}
+                        {href === "/minha-lista" && <ListCountBadge />}
                       </Link>
                     </li>
                   ))}

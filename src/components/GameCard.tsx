@@ -36,11 +36,14 @@ export function GameCard({
   rank,
   subtitle,
   badge,
+  hideSave = false,
 }: {
   game: GameSummary;
   rank?: number;
   subtitle?: string;
   badge?: string;
+  /** Na Minha lista o coração sai do card (a página tem seu próprio "Remover"). */
+  hideSave?: boolean;
 }) {
   const genre = game.genres[0];
   const platforms = game.platformFamilies
@@ -121,7 +124,7 @@ export function GameCard({
       </div>
     </Link>
       {/* Ao lado do link (nunca dentro): botões dentro de <a> não são válidos. Com ranking, alinham à capa. */}
-      <CardActions game={game} className={rank === undefined ? "left-2 top-2" : "left-[4.25rem] top-2 sm:left-[5rem]"} />
+      <CardActions game={game} showSave={!hideSave} className={rank === undefined ? "left-2 top-2" : "left-[4.25rem] top-2 sm:left-[5rem]"} />
     </div>
   );
 }
