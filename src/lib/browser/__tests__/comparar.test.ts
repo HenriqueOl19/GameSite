@@ -25,7 +25,7 @@ describe("seleção para comparar", () => {
     [1, 2, 3].forEach((n) => c.toggleCompare(item(n)));
     expect(c.toggleCompare(item(4))).toBe("full");
     expect(stored().jogos).toHaveLength(3);
-    expect(c.compareNoticeStore.get()).toBe("Você já escolheu 3 jogos. Tire um para adicionar outro.");
+    expect(c.compareNoticeStore.get()?.text).toBe("Você já escolheu 3 jogos. Tire um para adicionar outro.");
   });
 
   it("repetir um jogo presente tira ele", () => {

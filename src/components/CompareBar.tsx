@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
-import { clearCompare, MAX_COMPARE, removeFromCompare, useCompare, useCompareNotice } from "@/lib/browser/comparar";
+import { useEffect, useRef } from "react";
+import { clearCompare, MAX_COMPARE, removeFromCompare, showCompareNotice, useCompare, useCompareNotice } from "@/lib/browser/comparar";
 import { ScaleIcon } from "./icons";
 
 /** Barra fixa no rodapé com os jogos escolhidos para comparar (até 3). */
@@ -14,12 +14,36 @@ export function CompareBar() {
   const pathname = usePathname();
   const visible = !!items && items.length > 0 && pathname !== "/comparar";
 
-  // Espaço embaixo da página para a barra não cobrir o rodapé.
+  const barRef = useRef<HTMLElement>(null);
+
+  // Espaço embaixo da página do tamanho real da barra (ela quebra em 2 linhas no celular).
+  // O CSS em globals.css usa --compare-bar-h; o ResizeObserver mantém a medida em dia.
   useEffect(() => {
     if (!visible) return;
-    document.body.classList.add("pb-28");
-    return () => document.body.classList.remove("pb-28");
+    const body = document.body;
+    body.dataset.compareBar = "on";
+    const measure = () => {
+      if (barRef.current) body.style.setProperty("--compare-bar-h", `${barRef.current.offsetHeight}px`);
+    };
+    measure();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    if (observer && barRef.current) observer.observe(barRef.current);
+    return () => {
+      observer?.disconnect();
+      delete body.dataset.compareBar;
+      body.style.removeProperty("--compare-bar-h");
+    };
   }, [visible]);
+
+  // O aviso some sozinho em alguns segundos e ao trocar de página.
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => showCompareNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+  useEffect(() => {
+    showCompareNotice(null);
+  }, [pathname]);
 
   if (!visible || !items) return null;
   const ready = items.length >= 2;
@@ -27,8 +51,9 @@ export function CompareBar() {
 
   return (
     <section
+      ref={barRef}
       aria-label="Comparação"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-zinc-950/85 shadow-[0_-12px_40px_rgb(0_0_0/0.5)] backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] border-t border-white/10 bg-zinc-950/85 shadow-[0_-12px_40px_rgb(0_0_0/0.5)] backdrop-blur-xl"
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <p className="flex items-center gap-2 text-sm font-bold text-zinc-100">
@@ -61,7 +86,7 @@ export function CompareBar() {
         </ul>
         <div className="min-w-0 flex-1 text-sm">
           <p role="status" className="text-amber-300">
-            {notice}
+            {notice && <span key={notice.id}>{notice.text}</span>}
           </p>
           {!notice && items.length === 1 && <p className="text-zinc-400">Escolha mais 1 jogo para comparar</p>}
         </div>
@@ -81,13 +106,14 @@ export function CompareBar() {
               Comparar agora
             </Link>
           ) : (
-            <a
+            <span
               role="link"
               aria-disabled="true"
+              tabIndex={0}
               className="cursor-not-allowed rounded-full bg-zinc-800 px-4 py-2 text-sm font-bold text-zinc-500"
             >
               Comparar agora
-            </a>
+            </span>
           )}
         </div>
       </div>

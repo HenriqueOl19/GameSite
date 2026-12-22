@@ -69,4 +69,9 @@ describe("página de busca com filtros", () => {
     await renderPage({ nota: "90" });
     expect(screen.getByText("Nenhum jogo encontrado com esses filtros.")).toBeInTheDocument();
   });
+
+  it("com texto, a ordem escolhida segue no formulário mesmo com o seletor desativado", async () => {
+    const { container } = await renderPage({ q: "zelda", ordem: "nota" });
+    expect(container.querySelector('input[type="hidden"][name="ordem"]')).toHaveValue("nota");
+  });
 });

@@ -84,6 +84,8 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
               <option key={s} value={s}>{SORT_LABEL[s]}</option>
             ))}
           </select>
+          {/* Um seletor desativado não é enviado: o campo oculto guarda a ordem para quando o texto sair. */}
+          {f.q && <input type="hidden" name="ordem" value={f.sort} />}
           {f.q && <p id="f-ordem-dica" className="mt-1 text-xs text-zinc-500">Com texto, a ordem é por relevância</p>}
         </div>
         <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200 sm:col-span-2">

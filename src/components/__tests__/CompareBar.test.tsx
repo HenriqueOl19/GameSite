@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearCompare, compareStore, setCompare } from "@/lib/browser/comparar";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearCompare, compareNoticeStore, compareStore, setCompare } from "@/lib/browser/comparar";
 import type { GameSummary } from "@/lib/catalog/types";
 
 let pathname = "/";
@@ -36,9 +36,11 @@ describe("CompareBar", () => {
     const region = screen.getByRole("region", { name: "Comparação" });
     expect(region).toHaveTextContent("Escolha mais 1 jogo para comparar");
     expect(screen.getByRole("button", { name: "Tirar Elden Ring da comparação" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Comparar agora" })).toHaveAttribute("aria-disabled", "true");
+    const disabled = screen.getByRole("link", { name: "Comparar agora" });
+    expect(disabled).toHaveAttribute("aria-disabled", "true");
+    expect(disabled).toHaveAttribute("tabindex", "0");
     expect(region.querySelectorAll("[data-empty-slot]")).toHaveLength(2);
-    expect(document.body.classList.contains("pb-28")).toBe(true);
+    expect(document.body.dataset.compareBar).toBe("on");
   });
 
   it("com 2 jogos 'Comparar agora' leva à página de comparação", () => {
@@ -55,7 +57,7 @@ describe("CompareBar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Limpar" }));
     expect(compareStore.get()).toEqual([]);
     expect(screen.queryByRole("region", { name: "Comparação" })).not.toBeInTheDocument();
-    expect(document.body.classList.contains("pb-28")).toBe(false);
+    expect(document.body.dataset.compareBar).toBeUndefined();
   });
 
   it("o 4º clique num card mostra o aviso na barra", () => {
@@ -66,5 +68,55 @@ describe("CompareBar", () => {
       fireEvent.click(screen.getByRole("button", { name: "Comparar Zelda" }));
     });
     expect(screen.getByRole("status")).toHaveTextContent("Você já escolheu 3 jogos. Tire um para adicionar outro.");
+  });
+
+  describe("aviso de 3 jogos", () => {
+    const full = () => {
+      setCompare([ELDEN, HADES, { id: 3, slug: "celeste", name: "Celeste", coverUrl: null }]);
+      const game: GameSummary = { id: 4, slug: "zelda", name: "Zelda", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
+      return game;
+    };
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("some sozinho depois de alguns segundos", () => {
+      vi.useFakeTimers();
+      const game = full();
+      render(<><CardActions game={game} /><CompareBar /></>);
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "Comparar Zelda" }));
+      });
+      expect(screen.getByRole("status")).toHaveTextContent("Você já escolheu 3 jogos");
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
+
+    it("repetir o clique gera um aviso novo (anunciado de novo)", () => {
+      const game = full();
+      render(<><CardActions game={game} /><CompareBar /></>);
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "Comparar Zelda" }));
+      });
+      const first = screen.getByRole("status").firstElementChild;
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "Comparar Zelda" }));
+      });
+      expect(screen.getByRole("status").firstElementChild).not.toBe(first);
+      expect(compareNoticeStore.get()?.text).toBe("Você já escolheu 3 jogos. Tire um para adicionar outro.");
+    });
+
+    it("trocar de página apaga o aviso", () => {
+      const game = full();
+      const { rerender } = render(<><CardActions game={game} /><CompareBar /></>);
+      act(() => {
+        fireEvent.click(screen.getByRole("button", { name: "Comparar Zelda" }));
+      });
+      pathname = "/em-alta";
+      rerender(<><CardActions game={game} /><CompareBar /></>);
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    });
   });
 });

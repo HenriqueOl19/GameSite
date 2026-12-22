@@ -22,7 +22,6 @@ export function CompareButton({ game, variant }: { game: CompareItem; variant: "
       <button
         type="button"
         onClick={onClick}
-        aria-pressed={chosen}
         aria-label={chosen ? `Tirar ${game.name} da comparação` : `Comparar ${game.name}`}
         data-active={chosen || undefined}
         className={`${ROUND_ACTION} ${tone}`}

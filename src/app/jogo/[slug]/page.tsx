@@ -10,7 +10,6 @@ import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
 import { CompareButton } from "@/components/CompareButton";
-import type { GameSummary } from "@/lib/catalog/types";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
@@ -20,6 +19,7 @@ import { getJogo } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { previewDescription } from "@/lib/catalog/preview";
+import type { GameSummary } from "@/lib/catalog/types";
 import { traduzirResumo } from "@/lib/translate/deepl";
 
 export const revalidate = 86400;

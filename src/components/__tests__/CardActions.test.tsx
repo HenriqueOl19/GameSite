@@ -29,7 +29,7 @@ describe("CardActions", () => {
     render(<CardActions game={ELDEN} />);
     fireEvent.click(screen.getByRole("button", { name: "Comparar Elden Ring" }));
     expect(compareStore.get()?.map((i) => i.slug)).toEqual(["elden-ring"]);
-    expect(screen.getByRole("button", { name: "Tirar Elden Ring da comparação" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Tirar Elden Ring da comparação" })).not.toHaveAttribute("aria-pressed");
   });
 
   it("com 3 jogos escolhidos, o clique não adiciona", () => {
@@ -51,5 +51,11 @@ describe("CardActions", () => {
     const html = renderToString(<CardActions game={ELDEN} />);
     expect(html).toContain("Salvar Elden Ring na lista");
     expect(html).toContain("Comparar Elden Ring");
+  });
+
+  it("o coração não usa aria-pressed (o nome já muda) e os botões aparecem ao focar o card", () => {
+    const { container } = render(<CardActions game={ELDEN} />);
+    expect(screen.getByRole("button", { name: "Salvar Elden Ring na lista" })).not.toHaveAttribute("aria-pressed");
+    expect((container.firstChild as HTMLElement).className).toContain("group-focus-within/card:opacity-100");
   });
 });

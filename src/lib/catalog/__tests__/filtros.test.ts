@@ -77,4 +77,13 @@ describe("filtersToParams", () => {
     const all = parseFilters({ estilo: "rpg", de: "2020", ate: "2024", pt: "1", classificacao: "L", ordem: "recentes" }, NOW);
     expect(filtersToParams(all)).toBe("estilo=rpg&de=2020&ate=2024&pt=1&classificacao=L&ordem=recentes");
   });
+
+  it("texto só com aspas ou barras conta como vazio", () => {
+    expect(parseFilters({ q: ' "\\" ' }, NOW).q).toBe("");
+    expect(parseFilters({ q: 'ze"lda' }, NOW).q).toBe("zelda");
+  });
+
+  it("página tem limite de 100", () => {
+    expect(parseFilters({ pagina: "999999" }, NOW).page).toBe(100);
+  });
 });
