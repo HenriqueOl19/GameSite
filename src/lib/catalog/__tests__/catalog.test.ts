@@ -8,6 +8,7 @@ vi.mock("@/lib/igdb/client", () => ({
 
 import {
   buscarJogos,
+  explorarJogos,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -17,6 +18,7 @@ import {
   getSemprePopulares,
 } from "../catalog";
 import type { Style } from "../types";
+import { parseFilters } from "../filtros";
 
 const NOW = new Date("2026-12-21T00:00:00Z");
 const CUTOFF = 1766275200;
@@ -390,5 +392,43 @@ describe("listas filtradas por plataforma", () => {
     mockRanking([1, 2, 3]);
     await getEmAlta(50, NOW);
     expect(bodyFor("games")).not.toContain("platform_family =");
+  });
+});
+
+describe("explorarJogos", () => {
+  const NOW2 = new Date("2026-12-22T12:00:00Z");
+  const many = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, slug: `j${i}`, name: `J${i}` }));
+
+  it("sem texto: filtros, populares, 31 por vez e página", async () => {
+    igdbQuery.mockResolvedValue(many(31));
+    const r = await explorarJogos(parseFilters({ nota: "80", pagina: "2" }, NOW2), NOW2);
+    const body = bodyFor("games");
+    expect(body).toContain("where total_rating >= 80 & themes != (42)");
+    expect(body).toContain("sort total_rating_count desc");
+    expect(body).toContain("limit 31");
+    expect(body).toContain("offset 30");
+    expect(r.games).toHaveLength(30);
+    expect(r.hasMore).toBe(true);
+    expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 3600 });
+  });
+
+  it("ordem por nota e por recentes", async () => {
+    igdbQuery.mockResolvedValue([]);
+    await explorarJogos(parseFilters({ ordem: "nota" }, NOW2), NOW2);
+    expect(bodyFor("games")).toContain("total_rating_count >= 5");
+    expect(bodyFor("games")).toContain("sort total_rating desc");
+    igdbQuery.mockReset().mockResolvedValue([]);
+    await explorarJogos(parseFilters({ ordem: "recentes" }, NOW2), NOW2);
+    expect(bodyFor("games")).toContain("first_release_date <= 1797984000");
+    expect(bodyFor("games")).toContain("sort first_release_date desc");
+  });
+
+  it("com texto: search, sem sort", async () => {
+    igdbQuery.mockResolvedValue(many(3));
+    const r = await explorarJogos(parseFilters({ q: "zelda", ordem: "nota" }, NOW2), NOW2);
+    const body = bodyFor("games");
+    expect(body).toContain('search "zelda";');
+    expect(body).not.toContain("sort ");
+    expect(r.hasMore).toBe(false);
   });
 });

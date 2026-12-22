@@ -7,6 +7,7 @@ import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranki
 import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
 import { mapRelease } from "./detalhes";
+import { filtersWhere, type SearchFilters } from "./filtros";
 import { platformWhere } from "./platforms";
 import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
 
@@ -253,6 +254,38 @@ async function getTempoParaZerar(gameId: number): Promise<TimeToBeat | null> {
   } catch {
     return null;
   }
+}
+
+const EXPLORE_PAGE = 30;
+
+/** Busca com filtros combinados. Com texto, o IGDB ordena por relevância (search não aceita sort). */
+export async function explorarJogos(
+  f: SearchFilters,
+  now: Date = new Date(),
+): Promise<{ games: GameSummary[]; hasMore: boolean }> {
+  const where = [filtersWhere(f, now)];
+  let sort = "";
+  if (!f.q) {
+    if (f.sort === "nota") {
+      where.push("total_rating_count >= 5");
+      sort = "sort total_rating desc; ";
+    } else if (f.sort === "recentes") {
+      where.push(`first_release_date <= ${releasedBy(now)}`);
+      sort = "sort first_release_date desc; ";
+    } else {
+      sort = "sort total_rating_count desc; ";
+    }
+  }
+  const term = escapeApicalypse(f.q);
+  const search = term ? `search "${term}"; ` : "";
+  const conditions = [...where.filter(Boolean), baseFilters()].join(" & ");
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `${search}fields ${GAME_SUMMARY_FIELDS}; where ${conditions}; ${sort}limit ${EXPLORE_PAGE + 1}; offset ${EXPLORE_PAGE * (f.page - 1)};`,
+    { revalidate: REVALIDATE.search },
+  );
+  const games = raw.map(mapGameSummary).filter((g) => g.slug !== "");
+  return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
 }
 
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {

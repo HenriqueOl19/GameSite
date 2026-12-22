@@ -1,0 +1,96 @@
+import { parsePlatform, platformSlug, platformWhere } from "./platforms";
+import { getStyle, styleWhereClause } from "./styles";
+import type { ClassInd, PlatformFamily, Style } from "./types";
+
+export type SearchSort = "populares" | "nota" | "recentes";
+export type MinRating = 60 | 70 | 80 | 90;
+
+export type SearchFilters = {
+  q: string;
+  platform: PlatformFamily | null;
+  style: Style | null;
+  from: number | null;
+  to: number | null;
+  minRating: MinRating | null;
+  portuguese: boolean;
+  maxAge: ClassInd | null;
+  sort: SearchSort;
+  page: number;
+};
+
+type Params = Record<string, string | string[] | undefined>;
+
+export const MIN_RATINGS: MinRating[] = [60, 70, 80, 90];
+export const CLASS_IND_ORDER: ClassInd[] = ["L", "10", "12", "14", "16", "18"];
+export const SEARCH_SORTS: SearchSort[] = ["populares", "nota", "recentes"];
+export const MIN_YEAR = 1980;
+export const maxYear = (now: Date) => now.getUTCFullYear() + 2;
+
+// Ids de age_rating_categories do ClassInd no IGDB (conferidos em 2026-12-22).
+const CLASS_IND_CATEGORY: Record<ClassInd, number> = { L: 28, "10": 29, "12": 30, "14": 31, "16": 32, "18": 33 };
+const PORTUGUESE_BR_LANGUAGE = 21;
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() ?? "";
+
+function year(v: string, now: Date): number | null {
+  if (!/^\d{4}$/.test(v)) return null;
+  const n = Number(v);
+  return n >= MIN_YEAR && n <= maxYear(now) ? n : null;
+}
+
+/** Lê os filtros da URL. Valores inválidos viram o padrão, sem erro. */
+export function parseFilters(params: Params, now: Date = new Date()): SearchFilters {
+  let from = year(first(params.de), now);
+  let to = year(first(params.ate), now);
+  if (from !== null && to !== null && from > to) [from, to] = [to, from];
+  const nota = Number(first(params.nota));
+  const classificacao = first(params.classificacao);
+  const ordem = first(params.ordem);
+  const pagina = Number(first(params.pagina));
+  return {
+    q: first(params.q),
+    platform: parsePlatform(params.plataforma),
+    style: getStyle(first(params.estilo)) ?? null,
+    from,
+    to,
+    minRating: (MIN_RATINGS as number[]).includes(nota) ? (nota as MinRating) : null,
+    portuguese: first(params.pt) === "1",
+    maxAge: (CLASS_IND_ORDER as string[]).includes(classificacao) ? (classificacao as ClassInd) : null,
+    sort: (SEARCH_SORTS as string[]).includes(ordem) ? (ordem as SearchSort) : "populares",
+    page: Number.isInteger(pagina) && pagina >= 1 ? pagina : 1,
+  };
+}
+
+/** Query string (sem "?") dos filtros, sem os valores padrão. A página só entra quando é maior que 1. */
+export function filtersToParams(f: SearchFilters, overrides: Partial<SearchFilters> = {}): string {
+  const v: SearchFilters = { ...f, page: 1, ...overrides };
+  const p = new URLSearchParams();
+  if (v.q) p.set("q", v.q);
+  if (v.platform) p.set("plataforma", platformSlug(v.platform));
+  if (v.style) p.set("estilo", v.style.slug);
+  if (v.from !== null) p.set("de", String(v.from));
+  if (v.to !== null) p.set("ate", String(v.to));
+  if (v.minRating !== null) p.set("nota", String(v.minRating));
+  if (v.portuguese) p.set("pt", "1");
+  if (v.maxAge) p.set("classificacao", v.maxAge);
+  if (v.sort !== "populares") p.set("ordem", v.sort);
+  if (v.page > 1) p.set("pagina", String(v.page));
+  return p.toString();
+}
+
+/** Condições do IGDB para os filtros (sem os filtros comuns). */
+export function filtersWhere(f: SearchFilters, now: Date = new Date()): string {
+  void now;
+  const parts: string[] = [];
+  if (f.platform) parts.push(platformWhere(f.platform));
+  if (f.style) parts.push(styleWhereClause(f.style));
+  if (f.from !== null) parts.push(`first_release_date >= ${Date.UTC(f.from, 0, 1) / 1000}`);
+  if (f.to !== null) parts.push(`first_release_date < ${Date.UTC(f.to + 1, 0, 1) / 1000}`);
+  if (f.minRating !== null) parts.push(`total_rating >= ${f.minRating}`);
+  if (f.portuguese) parts.push(`language_supports.language = ${PORTUGUESE_BR_LANGUAGE}`);
+  if (f.maxAge) {
+    const ids = CLASS_IND_ORDER.slice(0, CLASS_IND_ORDER.indexOf(f.maxAge) + 1).map((c) => CLASS_IND_CATEGORY[c]);
+    parts.push(`age_ratings.rating_category = (${ids.join(",")})`);
+  }
+  return parts.join(" & ");
+}
