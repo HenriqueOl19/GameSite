@@ -11,8 +11,8 @@ const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 function ListSkeleton() {
   return (
     <div role="status" aria-label="Carregando sua lista" className="mt-6">
-      <div className="grid grid-cols-3 gap-3">
-        {[0, 1, 2].map((n) => (
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[0, 1, 2, 3].map((n) => (
           <div key={n} className="h-28 animate-pulse rounded-2xl bg-zinc-800/70 motion-reduce:animate-none" />
         ))}
       </div>
@@ -87,7 +87,7 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
   },
   quero: {
     title: "Quero jogar",
-    subtitle: "A fila dos próximos.",
+    subtitle: "Já é seu, falta jogar.",
     empty: "Nada na fila. Use o ♡ nos jogos para salvar.",
     icon: (
       <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
@@ -97,6 +97,19 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
     chip: "bg-violet-400/15 text-violet-300 ring-violet-400/30",
     glow: "from-violet-500/20",
     bar: "from-violet-400 to-fuchsia-400",
+  },
+  desejo: {
+    title: "Lista de desejos",
+    subtitle: "Quero comprar. A gente avisa aqui quando entrar em promoção.",
+    empty: "Nenhum jogo na lista de desejos. No ♡ de um jogo, escolha \"Lista de desejos\".",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M9.5 2.5c1.2 0 2 .7 2.5 1.6.5-.9 1.3-1.6 2.5-1.6a2.75 2.75 0 0 1 2.4 4H20a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-7V6.5h-2V11H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.1a2.75 2.75 0 0 1 2.4-4Zm0 1.75a1 1 0 0 0 0 2h1.3c-.2-1.1-.6-2-1.3-2Zm5 0c-.7 0-1.1.9-1.3 2h1.3a1 1 0 0 0 0-2ZM4.5 12.5H11V21H6a1.5 1.5 0 0 1-1.5-1.5v-7Zm8.5 0h6.5v7A1.5 1.5 0 0 1 18 21h-5v-8.5Z" />
+      </svg>
+    ),
+    chip: "bg-rose-400/15 text-rose-300 ring-rose-400/30",
+    glow: "from-rose-500/20",
+    bar: "from-rose-400 to-pink-400",
   },
   zerei: {
     title: "Zerei",
@@ -112,7 +125,7 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
     bar: "from-amber-400 to-orange-400",
   },
 };
-const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "zerei"];
+const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
 function ListSection({ status, items, baseId }: { status: ListStatus; items: ListItem[]; baseId: string }) {
@@ -184,7 +197,7 @@ export function MyList() {
         <ShareListButton items={items} />
       </div>
       <nav aria-label="Resumo da lista" className="mt-5">
-        <ul className="grid grid-cols-3 gap-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {SECTION_ORDER.map((st) => {
             const s = SECTIONS[st];
             return (

@@ -1,10 +1,10 @@
 /** Situações da Minha lista e a letra de cada uma no link compartilhado. */
-export type SharedStatus = "quero" | "jogando" | "zerei";
+export type SharedStatus = "quero" | "jogando" | "desejo" | "zerei";
 export type SharedItem = { slug: string; status: SharedStatus };
 
 export const MAX_SHARED = 100;
-const CODE: Record<SharedStatus, string> = { quero: "q", jogando: "j", zerei: "z" };
-const FROM_CODE: Record<string, SharedStatus> = { q: "quero", j: "jogando", z: "zerei" };
+const CODE: Record<SharedStatus, string> = { quero: "q", jogando: "j", desejo: "d", zerei: "z" };
+const FROM_CODE: Record<string, SharedStatus> = { q: "quero", j: "jogando", d: "desejo", z: "zerei" };
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const toBase64Url = (text: string) => btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

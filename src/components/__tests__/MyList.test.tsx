@@ -39,7 +39,7 @@ describe("MyList", () => {
     saveToList(game(4, "hollow-knight", "Hollow Knight"), "quero");
     render(<MyList />);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Zerei"]);
+    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei"]);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
     expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
     expect(within(quero).getByRole("link", { name: /Elden Ring/ })).toBeInTheDocument();
@@ -57,6 +57,14 @@ describe("MyList", () => {
     const link = within(nav).getByRole("link", { name: /Zerei.*1/ });
     const target = document.getElementById(link.getAttribute("href")!.slice(1));
     expect(target).toBe(screen.getByRole("region", { name: "Zerei" }));
+  });
+
+  it("a lista de desejos tem seção e opção no seletor", () => {
+    saveToList(game(5, "hades", "Hades"), "desejo");
+    render(<MyList />);
+    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    expect(within(desejos).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+    expect(within(desejos).getByRole("combobox", { name: "Situação de Hades" })).toHaveValue("desejo");
   });
 
   it("seção vazia mostra um aviso curto", () => {
