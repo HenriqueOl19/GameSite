@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
 import { LIST_STATUS_LABEL, removeFromList, saveToList, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import { useWishlistDeals, type WishlistDeals } from "@/lib/browser/promocoesDesejos";
+import { formatBRL } from "@/lib/precos/formato";
+import type { StorePrice } from "@/lib/precos/types";
 import { GameCard } from "./GameCard";
 import { ShareListButton } from "./ShareListButton";
 
@@ -25,11 +28,27 @@ function ListSkeleton() {
   );
 }
 
-function ListEntry({ item }: { item: ListItem }) {
+function DealLine({ deal }: { deal: StorePrice }) {
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg bg-rose-500/10 px-2 py-1.5 text-xs text-rose-50 ring-1 ring-rose-400/25">
+      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{deal.discountPercent}%</span>
+      <span className="font-bold text-white">
+        {formatBRL(deal.final)} na {deal.label}
+      </span>
+      <s className="text-zinc-400">
+        <span className="sr-only">antes </span>
+        {formatBRL(deal.initial)}
+      </s>
+    </p>
+  );
+}
+
+function ListEntry({ item, deal }: { item: ListItem; deal?: StorePrice }) {
   const selectId = useId();
   return (
     <li>
       <GameCard game={item} hideSave />
+      {deal && <DealLine deal={deal} />}
       <div className="mt-2 flex items-center gap-2">
         <label htmlFor={selectId} className="sr-only">
           Situação de {item.name}
@@ -128,11 +147,11 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
 const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
-function ListSection({ status, items, baseId }: { status: ListStatus; items: ListItem[]; baseId: string }) {
+function ListSection({ status, items, baseId, deals }: { status: ListStatus; items: ListItem[]; baseId: string; deals?: WishlistDeals | null }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
   return (
-    <section id={`${baseId}-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
+    <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
       <div className="flex items-center gap-3">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ${s.chip}`}>{s.icon}</span>
         <div className="min-w-0">
@@ -151,7 +170,7 @@ function ListSection({ status, items, baseId }: { status: ListStatus; items: Lis
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {items.map((item) => (
-            <ListEntry key={item.slug} item={item} />
+            <ListEntry key={item.slug} item={item} deal={deals?.[item.slug]} />
           ))}
         </ul>
       )}
@@ -162,6 +181,7 @@ function ListSection({ status, items, baseId }: { status: ListStatus; items: Lis
 /** Conteúdo da página Minha lista: lê o localStorage no navegador. */
 export function MyList() {
   const list = useList();
+  const deals = useWishlistDeals();
   const baseId = useId().replace(/:/g, "");
 
   const note = (
@@ -203,7 +223,7 @@ export function MyList() {
             return (
               <li key={st}>
                 <a
-                  href={`#${baseId}-${st}`}
+                  href={`#lista-${st}`}
                   aria-label={`${s.title}: ${plural(byStatus(st).length)}`}
                   className={`group relative block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${s.glow} to-transparent p-3 transition-colors hover:border-white/25 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:p-4`}
                 >
@@ -218,7 +238,7 @@ export function MyList() {
       </nav>
       <div className="mt-10 space-y-12">
         {SECTION_ORDER.map((st) => (
-          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} />
+          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} deals={st === "desejo" ? deals : undefined} />
         ))}
       </div>
       {note}

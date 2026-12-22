@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
 import { ListCountBadge } from "./ListCountBadge";
+import { WishlistDealBadge } from "./WishlistDeals";
 import { isStylesPath, NAV_LINKS, POPULAR_STYLES } from "./navLinks";
 
 const COLUMNS: { source: StyleSource; title: string }[] = [
@@ -85,7 +86,12 @@ export function MainNav() {
               className={itemClass(active)}
             >
               {label}
-              {href === "/minha-lista" && <ListCountBadge />}
+              {href === "/minha-lista" && (
+                <>
+                  <ListCountBadge />
+                  <WishlistDealBadge />
+                </>
+              )}
               <ActiveBar show={active} />
             </Link>
           );
