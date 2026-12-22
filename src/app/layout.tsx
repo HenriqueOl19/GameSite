@@ -4,6 +4,7 @@ import { CompareBar } from "@/components/CompareBar";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { WishlistDealsBanner } from "@/components/WishlistDeals";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollToTop />
         </Suspense>
         <Header />
+        <WishlistDealsBanner />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">{children}</main>
         <footer className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
           Dados de jogos fornecidos pelo{" "}

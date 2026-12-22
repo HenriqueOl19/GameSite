@@ -26,6 +26,9 @@ describe("GOG", () => {
       store: "gog", label: "GOG", url: "https://www.gog.com/en/game/stardew_valley", final: 2499, initial: 4999, discountPercent: 50, free: false,
     });
   });
+  it("preço zerado dá null", () => {
+    expect(parseGog({ _embedded: { prices: [{ currency: { code: "BRL" }, basePrice: "0 BRL", finalPrice: "0 BRL" }] } }, "https://www.gog.com/x")).toBeNull();
+  });
   it("formato estranho dá null", () => {
     expect(parseGog({ _embedded: { prices: [] } }, "https://www.gog.com/x")).toBeNull();
     expect(parseGog({ _embedded: { prices: [{ currency: { code: "BRL" }, basePrice: "x", finalPrice: "y" }] } }, "https://www.gog.com/x")).toBeNull();
@@ -41,8 +44,8 @@ describe("Xbox", () => {
       store: "xbox", label: "Xbox", url: "https://www.xbox.com/pt-BR/games/store/-/9P3J32CTXLRZ", final: 19493, initial: 29990, discountPercent: 35, free: false,
     });
   });
-  it("grátis e formato estranho", () => {
-    expect(parseXbox(json(0, 0), "X")).toMatchObject({ free: true });
+  it("preço zerado (sem venda) e formato estranho dão null", () => {
+    expect(parseXbox(json(0, 0), "X")).toBeNull();
     expect(parseXbox({ Products: [] }, "X")).toBeNull();
   });
 });
@@ -57,6 +60,18 @@ describe("PlayStation", () => {
   it("grátis e página sem preço", () => {
     expect(parsePlayStation(`"basePriceValue":0,"discountedValue":0,"currencyCode":"BRL","isFree":true`, "1")).toMatchObject({ free: true });
     expect(parsePlayStation("<html>nada</html>", "1")).toBeNull();
+  });
+  it("pula a oferta do PS Plus (R$ 0 para assinantes) e usa a oferta normal", () => {
+    const plus = `"basePriceValue":11490,"discountedValue":0,"currencyCode":"BRL","qualifications":[{"__typename":"Qualification","type":"ENTITLEMENT_IN_CART","value":"SUB001"}],"applicability":"APPLICABLE","isFree":false,"isTiedToSubscription":false`;
+    const normal = `"basePriceValue":16990,"discountedValue":8495,"currencyCode":"BRL","qualifications":[],"applicability":"APPLICABLE","isFree":false,"isTiedToSubscription":false`;
+    expect(parsePlayStation(`{${plus}},{${normal}}`, "1")).toMatchObject({ final: 8495, initial: 16990, discountPercent: 50 });
+    expect(parsePlayStation(`{${plus}}`, "1")).toBeNull();
+    const tied = `"basePriceValue":5000,"discountedValue":1000,"currencyCode":"BRL","qualifications":[],"isFree":false,"isTiedToSubscription":true`;
+    expect(parsePlayStation(`{${tied}},{${normal}}`, "1")).toMatchObject({ final: 8495 });
+  });
+
+  it("zerado sem isFree (ainda não está à venda) dá null", () => {
+    expect(parsePlayStation(`"basePriceValue":0,"discountedValue":0,"currencyCode":"BRL","isFree":false`, "1")).toBeNull();
   });
 });
 
@@ -73,16 +88,17 @@ describe("Nintendo", () => {
     });
     expect(parseNintendoPrice({ prices: [{ ...base, discount_price: { currency: "BRL", raw_value: "194.95" } }] }, url)).toMatchObject({ final: 19495, discountPercent: 50 });
     expect(parseNintendoPrice({ prices: [{ title_id: 1, sales_status: "not_found" }] }, url)).toBeNull();
+    expect(parseNintendoPrice({ prices: [{ ...base, regular_price: { currency: "BRL", raw_value: "0" } }] }, url)).toBeNull();
   });
 });
 
 describe("App Store", () => {
-  it("lê preço e grátis", () => {
+  it("lê o preço; zerado dá null", () => {
     const r = (price: number) => ({ resultCount: 1, results: [{ price, currency: "BRL", trackViewUrl: "https://apps.apple.com/br/app/x/id1?uo=4" }] });
     expect(parseAppStore(r(29.9))).toEqual({
       store: "app-store", label: "App Store", url: "https://apps.apple.com/br/app/x/id1", final: 2990, initial: 2990, discountPercent: 0, free: false,
     });
-    expect(parseAppStore(r(0))).toMatchObject({ free: true });
+    expect(parseAppStore(r(0))).toBeNull();
     expect(parseAppStore({ resultCount: 0, results: [] })).toBeNull();
   });
 });

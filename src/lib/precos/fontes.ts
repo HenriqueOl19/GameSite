@@ -18,10 +18,15 @@ const LABEL: Record<PriceStore, string> = {
   "app-store": "App Store",
 };
 
-/** Monta o preço; o desconto é calculado (as lojas nem sempre informam). */
-function make(store: PriceStore, url: string, final: number, initial: number, free = false): StorePrice {
+/**
+ * Monta o preço; o desconto é calculado (as lojas nem sempre informam).
+ * Preço zerado só vale como "Grátis" quando a loja diz que é grátis: zerado sem isso
+ * costuma ser jogo ainda sem venda, então fica sem preço.
+ */
+function make(store: PriceStore, url: string, final: number, initial: number, free = false): StorePrice | null {
   const base = Math.max(initial, final);
-  const isFree = free || base === 0;
+  if (base === 0 && !free) return null;
+  const isFree = free;
   return {
     store,
     label: LABEL[store],
@@ -72,13 +77,23 @@ export function parseXbox(json: unknown, bigId: string): StorePrice | null {
   return null;
 }
 
-/** A página brasileira da PS Store traz um JSON com os valores em centavos. */
+/**
+ * A página brasileira da PS Store traz um JSON com os valores em centavos. Ofertas ligadas a
+ * assinatura (PS Plus: "qualifications" preenchido ou isTiedToSubscription) são puladas.
+ */
 export function parsePlayStation(html: string, conceptId: string): StorePrice | null {
-  const m = /"basePriceValue":(\d+),"discountedValue":(\d+),"currencyCode":"BRL"/.exec(html);
-  if (!m) return null;
-  // "isFree" vem logo depois, no mesmo objeto de preço.
-  const free = /^[^{}]*?"isFree":true/.test(html.slice(m.index + m[0].length, m.index + m[0].length + 400));
-  return make("playstation", `https://store.playstation.com/pt-br/concept/${conceptId}`, Number(m[2]), Number(m[1]), free);
+  const re = /"basePriceValue":(\d+),"discountedValue":(\d+),"currencyCode":"BRL"/g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    // Os campos desta oferta: o texto até a próxima oferta (no máximo 600 caracteres).
+    const rest = html.slice(m.index + m[0].length, m.index + m[0].length + 600);
+    const next = rest.indexOf('"basePriceValue"');
+    const own = next === -1 ? rest : rest.slice(0, next);
+    const subscription = !own.startsWith(',"qualifications":[]') && own.startsWith(',"qualifications":');
+    if (subscription || own.includes('"isTiedToSubscription":true')) continue;
+    const free = own.includes('"isFree":true');
+    return make("playstation", `https://store.playstation.com/pt-br/concept/${conceptId}`, Number(m[2]), Number(m[1]), free);
+  }
+  return null;
 }
 
 /** O nsuid das Américas (vale para o Brasil) começa com 7001. */

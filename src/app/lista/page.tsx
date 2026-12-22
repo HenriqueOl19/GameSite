@@ -13,6 +13,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 const GROUPS: { status: SharedStatus; label: string }[] = [
   { status: "quero", label: "Quero jogar" },
   { status: "jogando", label: "Jogando" },
+  { status: "desejo", label: "Lista de desejos" },
   { status: "zerei", label: "Zerei" },
 ];
 

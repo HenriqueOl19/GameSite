@@ -51,6 +51,14 @@ describe("preços em Onde comprar", () => {
     expect(await screen.findByTestId("price-steam")).toHaveTextContent("Grátis");
   });
 
+  it("loja sem preço avisa que não há informação", async () => {
+    stub({ prices: [price("steam", "Steam", 17842)] });
+    renderLinks();
+    await screen.findByTestId("price-steam");
+    expect(screen.getByTestId("price-none-playstation")).toHaveTextContent("Sem informação de preço");
+    expect(screen.queryByTestId("price-none-steam")).not.toBeInTheDocument();
+  });
+
   it("falha não mostra preço nem a nota", async () => {
     stub({}, false);
     renderLinks();

@@ -4,11 +4,16 @@ import type { GameSummary } from "@/lib/catalog/types";
 import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 
-export type ListStatus = "quero" | "jogando" | "zerei";
+export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
 export type ListItem = GameSummary & { status: ListStatus; addedAt: number };
 type ListMap = Record<string, ListItem>;
 
-export const LIST_STATUS_LABEL: Record<ListStatus, string> = { quero: "Quero jogar", jogando: "Jogando", zerei: "Zerei" };
+export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
+  quero: "Quero jogar",
+  jogando: "Jogando",
+  desejo: "Lista de desejos",
+  zerei: "Zerei",
+};
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 

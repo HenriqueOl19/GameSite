@@ -32,7 +32,7 @@ export function PricesProvider({ slug, children }: { slug: string; children: Rea
 
 const usePrices = () => useContext(PricesContext);
 
-/** Preço de uma loja, abaixo do link. Sem provedor ou sem preço, não mostra nada. */
+/** Preço de uma loja, abaixo do link. Sem provedor não mostra nada; sem preço, avisa. */
 export function PriceTag({ store }: { store: PriceStore }) {
   const state = usePrices();
   if (!state) return null;
@@ -40,7 +40,13 @@ export function PriceTag({ store }: { store: PriceStore }) {
     return <span data-testid={`price-loading-${store}`} aria-hidden="true" className="mt-1.5 block h-4 w-16 animate-pulse rounded bg-zinc-800/80 motion-reduce:animate-none" />;
   }
   const price = state.prices.find((p) => p.store === store);
-  if (!price) return null;
+  if (!price) {
+    return (
+      <p data-testid={`price-none-${store}`} className="mt-1.5 px-1 text-xs text-zinc-500">
+        Sem informação de preço
+      </p>
+    );
+  }
   const best = state.prices.length > 1 && cheapest(state.prices).has(store);
   return (
     <p data-testid={`price-${store}`} className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-sm">

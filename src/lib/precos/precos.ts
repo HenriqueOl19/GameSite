@@ -45,7 +45,7 @@ function cachedPrice(key: string, load: () => Promise<StorePrice | null>): Promi
       if (!price) throw new Error("sem preço");
       return price;
     },
-    ["preco", key],
+    ["preco-v2", key],
     { revalidate: PRICE_REVALIDATE },
   )().catch(() => null);
 }

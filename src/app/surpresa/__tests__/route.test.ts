@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sortearJogo = vi.fn();
-vi.mock("@/lib/catalog/catalog", () => ({ sortearJogo: (...a: unknown[]) => sortearJogo(...a) }));
+const gostoDosJogos = vi.fn();
+vi.mock("@/lib/catalog/catalog", () => ({
+  sortearJogo: (...a: unknown[]) => sortearJogo(...a),
+  gostoDosJogos: (...a: unknown[]) => gostoDosJogos(...a),
+}));
 
 import { GET } from "../route";
 
@@ -9,6 +13,7 @@ const call = (qs: string) => GET(new Request(`http://localhost:3000/surpresa${qs
 
 beforeEach(() => {
   sortearJogo.mockReset();
+  gostoDosJogos.mockReset();
 });
 
 describe("GET /surpresa", () => {
@@ -32,5 +37,21 @@ describe("GET /surpresa", () => {
     const res = await call("");
     expect(res.status).toBe(307);
     expect(res.headers.get("Location")).toBe("http://localhost:3000/busca?surpresa=vazio");
+  });
+
+  it("com gosto, lê os estilos dos jogos válidos e sorteia por eles", async () => {
+    gostoDosJogos.mockResolvedValue({ genreIds: [31], exclude: ["hades", "celeste"] });
+    sortearJogo.mockResolvedValue("dead-cells");
+    const res = await call("?plataforma=pc&gosto=hades,celeste,MAU!,hades");
+    expect(gostoDosJogos).toHaveBeenCalledWith(["hades", "celeste"]);
+    expect(sortearJogo.mock.calls[0][3]).toEqual({ genreIds: [31], exclude: ["hades", "celeste"] });
+    expect(res.headers.get("Location")).toBe("http://localhost:3000/jogo/dead-cells");
+  });
+
+  it("gosto sem estilos sorteia sem ele", async () => {
+    gostoDosJogos.mockResolvedValue({ genreIds: [], exclude: ["x"] });
+    sortearJogo.mockResolvedValue("hades");
+    await call("?gosto=x");
+    expect(sortearJogo.mock.calls[0][3]).toBeUndefined();
   });
 });

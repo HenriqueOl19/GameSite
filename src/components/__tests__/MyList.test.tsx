@@ -34,24 +34,43 @@ describe("MyList", () => {
     expect(screen.getByText("A lista fica salva neste navegador. Em outro aparelho, a lista é outra.")).toBeInTheDocument();
   });
 
-  it("abas com contagem filtram a grade", () => {
+  it("separa os jogos em seções por situação, com contagem", () => {
     fill();
+    saveToList(game(4, "hollow-knight", "Hollow Knight"), "quero");
     render(<MyList />);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Todos (3)", "Quero jogar (1)", "Jogando (1)", "Zerei (1)"]);
-    expect(screen.getByRole("tab", { name: "Todos (3)" })).toHaveAttribute("aria-selected", "true");
-    fireEvent.click(screen.getByRole("tab", { name: "Zerei (1)" }));
-    const panel = screen.getByRole("tabpanel");
-    expect(within(panel).getByRole("link", { name: /Celeste/ })).toBeInTheDocument();
-    expect(within(panel).queryByRole("link", { name: /Hades/ })).not.toBeInTheDocument();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei"]);
+    const quero = screen.getByRole("region", { name: "Quero jogar" });
+    expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
+    expect(within(quero).getByRole("link", { name: /Elden Ring/ })).toBeInTheDocument();
+    expect(within(quero).getByRole("link", { name: /Hollow Knight/ })).toBeInTheDocument();
+    expect(within(quero).queryByRole("link", { name: /Hades/ })).not.toBeInTheDocument();
+    const jogando = screen.getByRole("region", { name: "Jogando agora" });
+    expect(within(jogando).getByText("1 jogo")).toBeInTheDocument();
+    expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
   });
 
-  it("as setas trocam de aba", () => {
+  it("o resumo do topo leva a cada seção", () => {
     fill();
     render(<MyList />);
-    const todos = screen.getByRole("tab", { name: "Todos (3)" });
-    fireEvent.keyDown(todos, { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Quero jogar (1)" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Quero jogar (1)" })).toHaveFocus();
+    const nav = screen.getByRole("navigation", { name: "Resumo da lista" });
+    const link = within(nav).getByRole("link", { name: /Zerei.*1/ });
+    const target = document.getElementById(link.getAttribute("href")!.slice(1));
+    expect(target).toBe(screen.getByRole("region", { name: "Zerei" }));
+  });
+
+  it("a lista de desejos tem seção e opção no seletor", () => {
+    saveToList(game(5, "hades", "Hades"), "desejo");
+    render(<MyList />);
+    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    expect(within(desejos).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+    expect(within(desejos).getByRole("combobox", { name: "Situação de Hades" })).toHaveValue("desejo");
+  });
+
+  it("seção vazia mostra um aviso curto", () => {
+    saveToList(game(1, "elden-ring", "Elden Ring"), "quero");
+    render(<MyList />);
+    expect(within(screen.getByRole("region", { name: "Zerei" })).getByText("Nenhum jogo zerado ainda.")).toBeInTheDocument();
   });
 
   it("o seletor troca a situação e 'Remover' tira o jogo", () => {

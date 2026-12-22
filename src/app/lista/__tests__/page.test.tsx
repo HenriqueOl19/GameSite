@@ -28,6 +28,11 @@ describe("lista compartilhada", () => {
     expect(screen.getByRole("button", { name: "Juntar à minha lista" })).toBeInTheDocument();
   });
 
+  it("mostra a lista de desejos", async () => {
+    await renderPage(encodeListLink([{ slug: "hades", status: "desejo" }]));
+    expect(within(screen.getByRole("region", { name: "Lista de desejos (1)" })).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+  });
+
   it("link inválido mostra a mensagem", async () => {
     await renderPage("%%%");
     expect(screen.getByText("Este link de lista não é válido.")).toBeInTheDocument();
