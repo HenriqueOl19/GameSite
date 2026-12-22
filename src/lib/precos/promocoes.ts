@@ -60,7 +60,7 @@ export function getPromocoes(): Promise<Deal[]> {
       if (deals.length === 0) throw new Error("sem promoções");
       return deals;
     },
-    ["promocoes-v1"],
+    ["promocoes-v2"],
     { revalidate: PROMO_REVALIDATE },
   )().catch(() => [] as Deal[]);
 }

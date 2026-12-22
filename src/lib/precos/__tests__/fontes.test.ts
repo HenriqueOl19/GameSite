@@ -61,6 +61,15 @@ describe("PlayStation", () => {
     expect(parsePlayStation(`"basePriceValue":0,"discountedValue":0,"currencyCode":"BRL","isFree":true`, "1")).toMatchObject({ free: true });
     expect(parsePlayStation("<html>nada</html>", "1")).toBeNull();
   });
+  it("pula a oferta do PS Plus (R$ 0 para assinantes) e usa a oferta normal", () => {
+    const plus = `"basePriceValue":11490,"discountedValue":0,"currencyCode":"BRL","qualifications":[{"__typename":"Qualification","type":"ENTITLEMENT_IN_CART","value":"SUB001"}],"applicability":"APPLICABLE","isFree":false,"isTiedToSubscription":false`;
+    const normal = `"basePriceValue":16990,"discountedValue":8495,"currencyCode":"BRL","qualifications":[],"applicability":"APPLICABLE","isFree":false,"isTiedToSubscription":false`;
+    expect(parsePlayStation(`{${plus}},{${normal}}`, "1")).toMatchObject({ final: 8495, initial: 16990, discountPercent: 50 });
+    expect(parsePlayStation(`{${plus}}`, "1")).toBeNull();
+    const tied = `"basePriceValue":5000,"discountedValue":1000,"currencyCode":"BRL","qualifications":[],"isFree":false,"isTiedToSubscription":true`;
+    expect(parsePlayStation(`{${tied}},{${normal}}`, "1")).toMatchObject({ final: 8495 });
+  });
+
   it("zerado sem isFree (ainda não está à venda) dá null", () => {
     expect(parsePlayStation(`"basePriceValue":0,"discountedValue":0,"currencyCode":"BRL","isFree":false`, "1")).toBeNull();
   });

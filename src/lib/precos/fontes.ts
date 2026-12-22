@@ -77,13 +77,23 @@ export function parseXbox(json: unknown, bigId: string): StorePrice | null {
   return null;
 }
 
-/** A página brasileira da PS Store traz um JSON com os valores em centavos. */
+/**
+ * A página brasileira da PS Store traz um JSON com os valores em centavos. Ofertas ligadas a
+ * assinatura (PS Plus: "qualifications" preenchido ou isTiedToSubscription) são puladas.
+ */
 export function parsePlayStation(html: string, conceptId: string): StorePrice | null {
-  const m = /"basePriceValue":(\d+),"discountedValue":(\d+),"currencyCode":"BRL"/.exec(html);
-  if (!m) return null;
-  // "isFree" vem logo depois, no mesmo objeto de preço.
-  const free = /^[^{}]*?"isFree":true/.test(html.slice(m.index + m[0].length, m.index + m[0].length + 400));
-  return make("playstation", `https://store.playstation.com/pt-br/concept/${conceptId}`, Number(m[2]), Number(m[1]), free);
+  const re = /"basePriceValue":(\d+),"discountedValue":(\d+),"currencyCode":"BRL"/g;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    // Os campos desta oferta: o texto até a próxima oferta (no máximo 600 caracteres).
+    const rest = html.slice(m.index + m[0].length, m.index + m[0].length + 600);
+    const next = rest.indexOf('"basePriceValue"');
+    const own = next === -1 ? rest : rest.slice(0, next);
+    const subscription = !own.startsWith(',"qualifications":[]') && own.startsWith(',"qualifications":');
+    if (subscription || own.includes('"isTiedToSubscription":true')) continue;
+    const free = own.includes('"isFree":true');
+    return make("playstation", `https://store.playstation.com/pt-br/concept/${conceptId}`, Number(m[2]), Number(m[1]), free);
+  }
+  return null;
 }
 
 /** O nsuid das Américas (vale para o Brasil) começa com 7001. */

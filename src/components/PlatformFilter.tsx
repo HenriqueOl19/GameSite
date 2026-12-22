@@ -10,20 +10,24 @@ const chip = (active: boolean) =>
       : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/25 hover:text-white"
   }`;
 
-/** Fileira de filtros: Todas + as 5 plataformas. A escolha fica na URL (?plataforma=...). */
-export function PlatformFilter({ basePath, active }: { basePath: string; active: PlatformFamily | null }) {
+/** Fileira de filtros: Todas + as 5 plataformas. A escolha fica na URL (?plataforma=...); `extraQuery` mantém outros filtros. */
+export function PlatformFilter({ basePath, active, extraQuery = "" }: { basePath: string; active: PlatformFamily | null; extraQuery?: string }) {
+  const href = (plataforma?: string) => {
+    const q = [plataforma ? `plataforma=${plataforma}` : "", extraQuery].filter(Boolean).join("&");
+    return q ? `${basePath}?${q}` : basePath;
+  };
   return (
     <nav aria-label="Filtrar por plataforma" className="mt-6">
       <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         <li>
-          <Link href={basePath} aria-current={active === null ? "page" : undefined} className={chip(active === null)}>
+          <Link href={href()} aria-current={active === null ? "page" : undefined} className={chip(active === null)}>
             Todas
           </Link>
         </li>
         {PLATFORM_FAMILIES.map((family) => (
           <li key={family}>
             <Link
-              href={`${basePath}?plataforma=${platformSlug(family)}`}
+              href={href(platformSlug(family))}
               aria-current={active === family ? "page" : undefined}
               className={chip(active === family)}
             >
