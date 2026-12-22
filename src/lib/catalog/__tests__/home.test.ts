@@ -7,7 +7,9 @@ vi.mock("../catalog", () => ({
   getEmAlta: () => getEmAlta(),
   getEmAltaDoEstilo: (style: { slug: string }) => getEmAltaDoEstilo(style),
   getSemprePopulares: () => getSemprePopulares(),
+  getCooperativos: () => getCooperativos(),
 }));
+const getCooperativos = vi.fn();
 
 import { getHomeData } from "../home";
 import { HOME_STYLE_SLUGS } from "../styles";
@@ -20,6 +22,7 @@ beforeEach(() => {
   );
   getEmAltaDoEstilo.mockReset().mockResolvedValue([game(10)]);
   getSemprePopulares.mockReset().mockResolvedValue([game(20)]);
+  getCooperativos.mockReset().mockResolvedValue([game(30)]);
 });
 
 describe("getHomeData", () => {
@@ -28,6 +31,7 @@ describe("getHomeData", () => {
     expect(data.heroes.map((g) => g.id)).toEqual([1, 2, 3, 4, 5]);
     expect(data.top10.map((g) => g.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(data.evergreen.map((g) => g.id)).toEqual([20]);
+    expect(data.friends.map((g) => g.id)).toEqual([30]);
     expect(data.error).toBe(false);
   });
 

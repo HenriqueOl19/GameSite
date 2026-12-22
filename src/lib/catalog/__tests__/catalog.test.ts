@@ -1,3 +1,6 @@
+const getGamePassIds = vi.fn();
+vi.mock("@/lib/precos/assinaturas", () => ({ getGamePassIds: () => getGamePassIds() }));
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import fixture from "./fixtures/game-detail.json";
 
@@ -13,6 +16,7 @@ import {
   sortearJogo,
   gostoDosJogos,
   getJogosComLojas,
+  getCooperativos,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -572,5 +576,40 @@ describe("getJogosComLojas", () => {
   it("sem ids não consulta", async () => {
     expect(await getJogosComLojas([], [])).toEqual([]);
     expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("busca: incluso no Game Pass", () => {
+  const NOW4 = new Date("2026-12-22T12:00:00Z");
+  beforeEach(() => {
+    igdbQuery.mockReset();
+    getGamePassIds.mockReset();
+  });
+
+  it("limita aos jogos do Game Pass (pelo id da Microsoft no IGDB)", async () => {
+    getGamePassIds.mockResolvedValue(["9NBLGGH4R315", "9P3J32CTXLRZ"]);
+    igdbQuery.mockImplementation(async (endpoint: string) => (endpoint === "external_games" ? [{ game: 5 }, { game: 6 }, { game: 5 }] : [{ id: 5, slug: "halo", name: "Halo" }]));
+    const out = await explorarJogos(parseFilters({ gp: "1" }, NOW4), NOW4);
+    expect(bodyFor("external_games")).toContain('external_game_source = 11 & uid = ("9NBLGGH4R315","9P3J32CTXLRZ")');
+    expect(bodyFor("games")).toContain("id = (5,6)");
+    expect(out.games.map((g) => g.slug)).toEqual(["halo"]);
+  });
+
+  it("sem a lista do Game Pass, nenhum resultado", async () => {
+    getGamePassIds.mockResolvedValue([]);
+    expect(await explorarJogos(parseFilters({ gp: "1" }, NOW4), NOW4)).toEqual({ games: [], hasMore: false });
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("getCooperativos", () => {
+  it("cooperativos já lançados, pela popularidade", async () => {
+    igdbQuery.mockReset();
+    mockRanking([1, 2, 3]);
+    const out = await getCooperativos(2, new Date("2026-12-21T00:00:00Z"));
+    const body = igdbQuery.mock.calls.find((c) => c[0] === "games" && String(c[1]).includes("game_modes"))?.[1] as string;
+    expect(body).toContain("game_modes = (3)");
+    expect(body).toContain("first_release_date <");
+    expect(out.map((g) => g.id)).toEqual([2, 3]);
   });
 });

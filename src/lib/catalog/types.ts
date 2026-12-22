@@ -1,3 +1,4 @@
+import type { FriendsPlay } from "./ficha";
 import type { StoreIds } from "@/lib/precos/types";
 
 export type Tag = { name: string; styleSlug: string | null };
@@ -57,6 +58,7 @@ export type GameDetail = GameSummary & {
   portuguese: PortugueseSupport;
   classInd: ClassInd | null;
   gameModes: number[];
+  friends: FriendsPlay | null;
   timeToBeat: TimeToBeat | null;
   release: ReleaseInfo;
   ratings: Ratings;

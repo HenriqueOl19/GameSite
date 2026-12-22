@@ -75,4 +75,12 @@ describe("FichaCards", () => {
     render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ ...TTB, count: 1 }} gameModes={[]} />);
     expect(screen.getByText("Com base em 1 jogador")).toBeInTheDocument();
   });
+
+  it("cartão 'Jogar com amigos' só quando há modo para jogar junto", () => {
+    const friends = { onlineCoop: true, onlineCoopMax: 4, couch: false, couchMax: null, splitscreen: false, onlineMax: null, campaignCoop: false, dropIn: false };
+    const { rerender } = render(<FichaCards portuguese={{ kind: "none" }} classInd={null} timeToBeat={null} gameModes={[]} friends={friends} />);
+    expect(within(section("Jogar com amigos")).getByText("Cooperativo online até 4 jogadores")).toBeInTheDocument();
+    rerender(<FichaCards portuguese={{ kind: "none" }} classInd={null} timeToBeat={null} gameModes={[]} friends={null} />);
+    expect(screen.queryByText("Jogar com amigos")).not.toBeInTheDocument();
+  });
 });

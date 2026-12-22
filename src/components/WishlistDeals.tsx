@@ -15,6 +15,17 @@ function readDismissed(): string | null {
   }
 }
 
+function bannerText(reasons: ("promo" | "alvo")[]): string {
+  const n = reasons.length;
+  if (reasons.every((r) => r === "promo")) {
+    return n === 1 ? "1 jogo da sua lista de desejos está em promoção." : `${n} jogos da sua lista de desejos estão em promoção.`;
+  }
+  if (reasons.every((r) => r === "alvo")) {
+    return n === 1 ? "1 jogo da sua lista de desejos chegou ao seu preço-alvo." : `${n} jogos da sua lista de desejos chegaram ao seu preço-alvo.`;
+  }
+  return `${n} jogos da sua lista de desejos estão em promoção ou no seu preço-alvo.`;
+}
+
 /** Faixa abaixo do cabeçalho quando jogos da lista de desejos estão em promoção. */
 export function WishlistDealsBanner() {
   const deals = useWishlistDeals();
@@ -25,7 +36,6 @@ export function WishlistDealsBanner() {
   const signature = slugs.join(",");
   // Fechado vale até mudar o conjunto de jogos em promoção.
   if (slugs.length === 0 || dismissed === signature) return null;
-  const n = slugs.length;
   const close = () => {
     try {
       sessionStorage.setItem(DISMISS_KEY, signature);
@@ -43,9 +53,7 @@ export function WishlistDealsBanner() {
         <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rose-400/20 text-xs font-black text-rose-200">
           %
         </span>
-        <p className="min-w-0 flex-1">
-          {n === 1 ? "1 jogo da sua lista de desejos está em promoção." : `${n} jogos da sua lista de desejos estão em promoção.`}
-        </p>
+        <p className="min-w-0 flex-1">{bannerText(Object.values(deals).map((a) => a.reason))}</p>
         <Link
           href="/minha-lista#lista-desejo"
           aria-label="Ver promoções da lista de desejos"

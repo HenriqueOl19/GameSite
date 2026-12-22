@@ -4,7 +4,7 @@ import { GameGrid } from "@/components/GameGrid";
 import { SearchFiltersForm } from "@/components/SearchFiltersForm";
 import { SurpriseLink } from "@/components/SurpriseLink";
 import { explorarJogos } from "@/lib/catalog/catalog";
-import { filtersToParams, parseFilters, type SearchFilters } from "@/lib/catalog/filtros";
+import { filtersToParams, parseFilters, type SearchFilters, FRIENDS_LABEL } from "@/lib/catalog/filtros";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { searchStyles } from "@/lib/catalog/styles";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -30,6 +30,8 @@ function activeChips(f: SearchFilters): { label: string; href: string }[] {
   if (f.to !== null) chips.push({ label: `Até ${f.to}`, href: href(f, { to: null }) });
   if (f.minRating !== null) chips.push({ label: `Nota ${f.minRating}+`, href: href(f, { minRating: null }) });
   if (f.portuguese) chips.push({ label: "Com português", href: href(f, { portuguese: false }) });
+  if (f.friends) chips.push({ label: FRIENDS_LABEL[f.friends], href: href(f, { friends: null }) });
+  if (f.gamePass) chips.push({ label: "Game Pass", href: href(f, { gamePass: false }) });
   if (f.maxAge) chips.push({ label: f.maxAge === "L" ? "Livre" : `Até ${f.maxAge} anos`, href: href(f, { maxAge: null }) });
   return chips;
 }

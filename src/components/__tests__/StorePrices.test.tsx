@@ -59,6 +59,14 @@ describe("preços em Onde comprar", () => {
     expect(screen.queryByTestId("price-none-steam")).not.toBeInTheDocument();
   });
 
+  it("selos de assinatura", async () => {
+    stub({ prices: [price("steam", "Steam", 17842)], subscriptions: ["game-pass", "ps-plus"] });
+    renderLinks();
+    const list = await screen.findByRole("list", { name: "Assinaturas" });
+    expect(list).toHaveTextContent("Incluso no Game Pass");
+    expect(list).toHaveTextContent("Incluso no PS Plus Extra");
+  });
+
   it("falha não mostra preço nem a nota", async () => {
     stub({}, false);
     renderLinks();

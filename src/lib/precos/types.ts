@@ -21,3 +21,7 @@ export type StoreIds = {
   nintendoUrl: string | null;
   appStore: string | null;
 };
+
+/** Assinaturas em que o jogo está incluso. */
+export type Subscription = "game-pass" | "ps-plus";
+export const SUBSCRIPTION_LABEL: Record<Subscription, string> = { "game-pass": "Game Pass", "ps-plus": "PS Plus Extra" };

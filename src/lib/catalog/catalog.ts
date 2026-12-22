@@ -9,6 +9,7 @@ import { mapTimeToBeat } from "./ficha";
 import { mapRelease } from "./detalhes";
 import { filtersWhere, type SearchFilters } from "./filtros";
 import { platformWhere } from "./platforms";
+import { getGamePassIds } from "@/lib/precos/assinaturas";
 import { mapStoreIds } from "@/lib/precos/ids";
 import type { StoreIds } from "@/lib/precos/types";
 import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
@@ -145,6 +146,12 @@ export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = ne
   return rankByPopularity(candidates, popularity, limit).map(mapGameSummary);
 }
 
+/** Para jogar com amigos: cooperativos já lançados, pelos mais jogados agora. */
+export async function getCooperativos(limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+  const raw = await rankedGames(`game_modes = (3) & first_release_date < ${releasedBy(now)}`, GAME_SUMMARY_FIELDS, limit, 2);
+  return raw.map(mapGameSummary);
+}
+
 export async function getSemprePopulares(limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
   const raw = await rankedGames(`first_release_date < ${recentCutoff(now)}`, GAME_SUMMARY_FIELDS, limit, 1);
   return raw.map(mapGameSummary);
@@ -261,11 +268,37 @@ async function getTempoParaZerar(gameId: number): Promise<TimeToBeat | null> {
 const EXPLORE_PAGE = 30;
 
 /** Busca com filtros combinados. Com texto, o IGDB ordena por relevância (search não aceita sort). */
+const MICROSOFT_SOURCE = 11;
+
+/** Ids do IGDB dos jogos do Game Pass (pelo id da Microsoft Store). */
+async function getGamePassGameIds(): Promise<number[]> {
+  const bigIds = await getGamePassIds();
+  const pages = await Promise.all(
+    chunks(bigIds, MAX_LIMIT).map((list) =>
+      igdbQuery<{ game?: unknown }>(
+        "external_games",
+        `fields game; where external_game_source = ${MICROSOFT_SOURCE} & uid = (${list.map((id) => `"${id}"`).join(",")}); limit ${MAX_LIMIT};`,
+        { revalidate: REVALIDATE.ranking },
+      ),
+    ),
+  );
+  return [...new Set(pages.flat().flatMap((e) => (typeof e.game === "number" && Number.isInteger(e.game) ? [e.game] : [])))];
+}
+
+/** Condição do filtro Game Pass: "" sem o filtro; `null` quando não há jogos (lista fora do ar). */
+async function gamePassWhere(f: SearchFilters): Promise<string | null> {
+  if (!f.gamePass) return "";
+  const ids = await getGamePassGameIds();
+  return ids.length > 0 ? `id = (${ids.join(",")})` : null;
+}
+
 export async function explorarJogos(
   f: SearchFilters,
   now: Date = new Date(),
 ): Promise<{ games: GameSummary[]; hasMore: boolean }> {
-  const where = [filtersWhere(f, now)];
+  const gp = await gamePassWhere(f);
+  if (gp === null) return { games: [], hasMore: false };
+  const where = [filtersWhere(f, now), gp];
   let sort = "";
   if (!f.q) {
     if (f.sort === "nota") {
@@ -290,10 +323,6 @@ export async function explorarJogos(
   return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
 }
 
-/**
- * "Me surpreenda": sorteia um entre os até 500 jogos mais populares que batem com os filtros.
- * Sem filtro nenhum, sorteia entre os bem avaliados (nota 75+ com pelo menos 20 avaliações).
- */
 /** Gosto da pessoa: estilos (genres do IGDB) mais comuns nos jogos dela e os jogos a não sortear. */
 export type Taste = { genreIds: number[]; exclude: string[] };
 
@@ -320,13 +349,20 @@ export async function gostoDosJogos(slugs: string[]): Promise<Taste> {
   return { genreIds: (specific.length > 0 ? specific : ranked).slice(0, 3), exclude: list };
 }
 
+/**
+ * "Me surpreenda": sorteia um entre os até 500 jogos mais populares que batem com os filtros.
+ * Sem filtro nenhum, sorteia entre os bem avaliados (nota 75+ com pelo menos 20 avaliações).
+ * Com o gosto da pessoa, sorteia entre os estilos dela (ver `gostoDosJogos`).
+ */
 export async function sortearJogo(
   f: SearchFilters,
   now: Date = new Date(),
   random: () => number = Math.random,
   taste?: Taste,
 ): Promise<string | null> {
-  const where = [filtersWhere(f, now)].filter(Boolean);
+  const gp = await gamePassWhere(f);
+  if (gp === null) return null;
+  const where = [filtersWhere(f, now), gp].filter(Boolean);
   if (taste && taste.genreIds.length > 0) {
     where.push("total_rating >= 70 & total_rating_count >= 10");
     if (taste.exclude.length > 0) where.push(`slug != (${taste.exclude.map((s) => `"${s}"`).join(",")})`);

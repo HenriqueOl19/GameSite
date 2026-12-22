@@ -9,7 +9,7 @@ export const PRICE_REVALIDATE = 21600; // 6 horas
 
 const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; GameSite/1.0)", "Accept-Language": "pt-BR,pt;q=0.9" };
 
-async function get(url: string, as: "json" | "text"): Promise<unknown> {
+export async function get(url: string, as: "json" | "text"): Promise<unknown> {
   // Sem cache no fetch: só o preço já lido e válido vai para o cache (ver `cachedPrice`).
   // Uma segunda tentativa cobre conexões paradas no servidor (o 1º pedido às vezes trava).
   for (let attempt = 0; ; attempt++) {

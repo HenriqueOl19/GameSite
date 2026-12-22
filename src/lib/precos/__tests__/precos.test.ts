@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ unstable_cache: (fn: (...a: unknown[]) => unknown) => fn }));
 import { cheapest, formatBRL, getPrecos, nintendoBrUrl } from "../precos";
+import { parseBRL } from "../formato";
 import type { StorePrice } from "../types";
 
 const price = (store: StorePrice["store"], final: number, free = false): StorePrice => ({ store, label: store, url: "https://x", final, initial: final, discountPercent: 0, free });
@@ -15,6 +16,19 @@ describe("cheapest", () => {
     expect([...cheapest([price("steam", 100), price("gog", 100), price("xbox", 200)])]).toEqual(["steam", "gog"]);
     expect([...cheapest([price("steam", 100), price("app-store", 0, true)])]).toEqual(["app-store"]);
     expect(cheapest([]).size).toBe(0);
+  });
+});
+
+describe("parseBRL", () => {
+  it("lê valores em reais como a pessoa digita", () => {
+    expect(parseBRL("50")).toBe(5000);
+    expect(parseBRL("49,90")).toBe(4990);
+    expect(parseBRL(" R$ 1.299,90 ")).toBe(129990);
+    expect(parseBRL("49.9")).toBe(4990);
+    expect(parseBRL("")).toBeNull();
+    expect(parseBRL("abc")).toBeUndefined();
+    expect(parseBRL("0")).toBeUndefined();
+    expect(parseBRL("100000")).toBeUndefined();
   });
 });
 

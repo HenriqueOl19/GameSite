@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHours, mapClassInd, mapGameModes, mapPortuguese, mapTimeToBeat } from "../ficha";
+import { formatHours, friendsLines, mapClassInd, mapFriends, mapGameModes, mapPortuguese, mapTimeToBeat } from "../ficha";
 
 const lang = (locale: string, type: number) => ({ language: { locale }, language_support_type: type });
 
@@ -91,5 +91,37 @@ describe("formatHours", () => {
 
   it("abaixo de 1 hora", () => {
     expect(formatHours(1800)).toBe("menos de 1 h");
+  });
+});
+
+describe("jogar com amigos", () => {
+  it("junta os modos de todas as plataformas (o maior número de jogadores)", () => {
+    const stardew = {
+      multiplayer_modes: [
+        { onlinecoop: true, onlinecoopmax: 4, lancoop: true, offlinecoop: false, splitscreen: false },
+        { onlinecoop: true, onlinecoopmax: 2, offlinecoop: false, splitscreen: false },
+      ],
+    };
+    expect(friendsLines(mapFriends(stardew)!)).toEqual(["Cooperativo online até 4 jogadores"]);
+  });
+
+  it("sofá, tela dividida, campanha e entrar a qualquer hora", () => {
+    const ittt = { multiplayer_modes: [{ campaigncoop: true, dropin: true, offlinecoop: true, offlinecoopmax: 2, onlinecoop: true, onlinecoopmax: 2, splitscreen: true }] };
+    expect(friendsLines(mapFriends(ittt)!)).toEqual([
+      "Cooperativo online até 2 jogadores",
+      "No mesmo sofá (tela dividida) até 2 jogadores",
+      "Campanha em cooperativo",
+      "Dá para entrar e sair a qualquer hora",
+    ]);
+  });
+
+  it("só competitivo online", () => {
+    expect(friendsLines(mapFriends({ multiplayer_modes: [{ onlinemax: 64 }] })!)).toEqual(["Multijogador online até 64 jogadores"]);
+  });
+
+  it("sem nada para jogar junto, null", () => {
+    expect(mapFriends({})).toBeNull();
+    expect(mapFriends({ multiplayer_modes: [{ onlinecoop: false, offlinecoopmax: 1, onlinemax: 1 }] })).toBeNull();
+    expect(mapFriends({ multiplayer_modes: "x" })).toBeNull();
   });
 });

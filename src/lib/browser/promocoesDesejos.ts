@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { StorePrice } from "@/lib/precos/types";
-import { useList } from "./lista";
+import { useList, type ListItem } from "./lista";
 
 /** Quantos jogos da lista de desejos são conferidos (os mais recentes). */
 export const MAX_WISHLIST_CHECK = 30;
@@ -37,18 +37,47 @@ function pricesOf(slug: string): Promise<StorePrice[]> {
   return p;
 }
 
-export type WishlistDeals = Record<string, StorePrice>;
+/** Aviso de um jogo da lista de desejos: em promoção, ou no preço-alvo da pessoa. */
+export type WishlistAlert = { price: StorePrice; reason: "promo" | "alvo" };
+export type WishlistDeals = Record<string, WishlistAlert>;
+export type WishlistPrices = Record<string, StorePrice[]>;
 
-/** Jogos da lista de desejos em promoção (slug → melhor oferta). `null` enquanto confere. */
-export function useWishlistDeals(): WishlistDeals | null {
-  const list = useList();
-  const slugs = Object.values(list ?? {})
+/**
+ * Com preço-alvo: avisa quando o menor preço de hoje chega nele (mesmo sem promoção).
+ * Sem preço-alvo: avisa em qualquer desconto.
+ */
+export function wishlistAlerts(items: ListItem[], prices: WishlistPrices): WishlistDeals {
+  const out: WishlistDeals = {};
+  for (const item of items) {
+    const list = prices[item.slug] ?? [];
+    if (item.target) {
+      const low = lowestPrice(list);
+      if (low && low.final <= item.target) out[item.slug] = { price: low, reason: "alvo" };
+    } else {
+      const deal = bestDeal(list);
+      if (deal) out[item.slug] = { price: deal, reason: "promo" };
+    }
+  }
+  return out;
+}
+
+/** O menor preço de hoje entre as lojas. */
+export function lowestPrice(prices: StorePrice[]): StorePrice | null {
+  return prices.reduce<StorePrice | null>((a, p) => (!a || p.final < a.final ? p : a), null);
+}
+
+const wishlistItems = (list: Record<string, ListItem> | null) =>
+  Object.values(list ?? {})
     .filter((i) => i.status === "desejo")
     .sort((a, b) => b.addedAt - a.addedAt)
-    .slice(0, MAX_WISHLIST_CHECK)
-    .map((i) => i.slug);
+    .slice(0, MAX_WISHLIST_CHECK);
+
+/** Preços de hoje dos jogos da lista de desejos (slug → preços). `null` enquanto confere. */
+export function useWishlistPrices(): WishlistPrices | null {
+  const list = useList();
+  const slugs = wishlistItems(list).map((i) => i.slug);
   const key = list === null ? null : slugs.join(",");
-  const [state, setState] = useState<{ key: string; deals: WishlistDeals } | null>(null);
+  const [state, setState] = useState<{ key: string; prices: WishlistPrices } | null>(null);
 
   useEffect(() => {
     if (!key) return;
@@ -56,12 +85,7 @@ export function useWishlistDeals(): WishlistDeals | null {
     const list = key.split(",");
     Promise.all(list.map(pricesOf)).then((all) => {
       if (cancelled) return;
-      const deals: WishlistDeals = {};
-      all.forEach((prices, i) => {
-        const deal = bestDeal(prices);
-        if (deal) deals[list[i]] = deal;
-      });
-      setState({ key, deals });
+      setState({ key, prices: Object.fromEntries(list.map((slug, i) => [slug, all[i]])) });
     });
     return () => {
       cancelled = true;
@@ -70,5 +94,13 @@ export function useWishlistDeals(): WishlistDeals | null {
 
   if (key === null) return null;
   if (key === "") return {};
-  return state?.key === key ? state.deals : null;
+  return state?.key === key ? state.prices : null;
+}
+
+/** Jogos da lista de desejos com aviso (slug → aviso). `null` enquanto confere. */
+export function useWishlistDeals(): WishlistDeals | null {
+  const list = useList();
+  const prices = useWishlistPrices();
+  if (prices === null) return null;
+  return wishlistAlerts(wishlistItems(list), prices);
 }

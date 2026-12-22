@@ -12,7 +12,7 @@ import {
   mapStores,
   mapVideos,
 } from "./detalhes";
-import { mapClassInd, mapGameModes, mapPortuguese } from "./ficha";
+import { mapClassInd, mapGameModes, mapPortuguese, mapFriends } from "./ficha";
 import { igdbImageUrl } from "./images";
 import { mapPlatforms, platformFamiliesOf } from "./platforms";
 import { findStyle as findStyleInTable } from "./styles";
@@ -27,6 +27,8 @@ export const GAME_DETAIL_FIELDS = [
   "platforms.name,platforms.abbreviation,involved_companies.developer,involved_companies.company.name",
   "language_supports.language.locale,language_supports.language_support_type",
   "age_ratings.organization,age_ratings.rating_category.rating,game_modes",
+  "multiplayer_modes.onlinecoop,multiplayer_modes.onlinecoopmax,multiplayer_modes.offlinecoop,multiplayer_modes.offlinecoopmax",
+  "multiplayer_modes.splitscreen,multiplayer_modes.onlinemax,multiplayer_modes.campaigncoop,multiplayer_modes.dropin",
   "similar_games.name,similar_games.slug,similar_games.cover.image_id,similar_games.first_release_date",
   "similar_games.total_rating,similar_games.genres.id,similar_games.genres.name,similar_games.themes",
   "similar_games.game_type,similar_games.version_parent,similar_games.platforms.id,similar_games.platforms.platform_family",
@@ -121,6 +123,7 @@ export function mapGameDetail(
     portuguese: mapPortuguese(raw),
     classInd: mapClassInd(raw),
     gameModes: mapGameModes(raw),
+    friends: mapFriends(raw),
     timeToBeat: null,
     release: mapRelease(raw),
     ratings: mapRatings(raw),

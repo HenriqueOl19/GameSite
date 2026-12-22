@@ -82,3 +82,51 @@ export function formatHours(seconds: number): string {
   if (seconds < 3600) return "menos de 1 h";
   return `${Math.round(seconds / 3600)} h`;
 }
+
+/** Como jogar junto, somando os modos de todas as plataformas (o maior número de jogadores). */
+export type FriendsPlay = {
+  onlineCoop: boolean;
+  onlineCoopMax: number | null;
+  /** No mesmo lugar: cooperativo local ou tela dividida. */
+  couch: boolean;
+  couchMax: number | null;
+  splitscreen: boolean;
+  /** Multijogador online (também competitivo). */
+  onlineMax: number | null;
+  campaignCoop: boolean;
+  dropIn: boolean;
+};
+
+const maxOf = (a: number | null, v: unknown) => {
+  const n = typeof v === "number" && Number.isInteger(v) && v > 1 ? v : null;
+  return n === null ? a : Math.max(a ?? 0, n);
+};
+
+export function mapFriends(raw: unknown): FriendsPlay | null {
+  const modes = list(raw, "multiplayer_modes").filter((m): m is Raw => typeof m === "object" && m !== null);
+  const fp: FriendsPlay = { onlineCoop: false, onlineCoopMax: null, couch: false, couchMax: null, splitscreen: false, onlineMax: null, campaignCoop: false, dropIn: false };
+  for (const m of modes) {
+    if (m.onlinecoop === true) fp.onlineCoop = true;
+    if (m.offlinecoop === true || m.splitscreen === true) fp.couch = true;
+    if (m.splitscreen === true) fp.splitscreen = true;
+    if (m.campaigncoop === true) fp.campaignCoop = true;
+    if (m.dropin === true) fp.dropIn = true;
+    fp.onlineCoopMax = maxOf(fp.onlineCoopMax, m.onlinecoopmax);
+    fp.couchMax = maxOf(fp.couchMax, m.offlinecoopmax);
+    fp.onlineMax = maxOf(fp.onlineMax, m.onlinemax);
+  }
+  return fp.onlineCoop || fp.couch || fp.onlineMax !== null ? fp : null;
+}
+
+const upTo = (n: number | null) => (n ? ` até ${n} jogadores` : "");
+
+/** Frases do cartão "Jogar com amigos". */
+export function friendsLines(fp: FriendsPlay): string[] {
+  const lines: string[] = [];
+  if (fp.onlineCoop) lines.push(`Cooperativo online${upTo(fp.onlineCoopMax)}`);
+  if (fp.couch) lines.push(`No mesmo sofá${fp.splitscreen ? " (tela dividida)" : ""}${upTo(fp.couchMax)}`);
+  if (!fp.onlineCoop && fp.onlineMax !== null) lines.push(`Multijogador online${upTo(fp.onlineMax)}`);
+  if (fp.campaignCoop) lines.push("Campanha em cooperativo");
+  if (fp.dropIn) lines.push("Dá para entrar e sair a qualquer hora");
+  return lines;
+}

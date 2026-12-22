@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
-import { LIST_STATUS_LABEL, removeFromList, saveToList, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
-import { useWishlistDeals, type WishlistDeals } from "@/lib/browser/promocoesDesejos";
-import { formatBRL } from "@/lib/precos/formato";
+import { useId, useState, type ReactNode } from "react";
+import { LIST_STATUS_LABEL, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import {
+  lowestPrice,
+  useWishlistDeals,
+  useWishlistPrices,
+  type WishlistAlert,
+  type WishlistDeals,
+  type WishlistPrices,
+} from "@/lib/browser/promocoesDesejos";
+import { formatBRL, parseBRL } from "@/lib/precos/formato";
 import type { StorePrice } from "@/lib/precos/types";
 import { GameCard } from "./GameCard";
 import { ShareListButton } from "./ShareListButton";
@@ -28,27 +35,95 @@ function ListSkeleton() {
   );
 }
 
-function DealLine({ deal }: { deal: StorePrice }) {
+type Wish = { prices: WishlistPrices | null; deals: WishlistDeals | null };
+
+/** Preço de hoje de um jogo da lista de desejos; destacado quando há aviso. */
+function WishPrice({ prices, alert }: { prices: StorePrice[] | undefined; alert: WishlistAlert | undefined }) {
+  if (prices === undefined) {
+    return <span aria-hidden="true" className="mt-2 block h-8 animate-pulse rounded-lg bg-zinc-800/70 motion-reduce:animate-none" />;
+  }
+  const shown = alert?.price ?? lowestPrice(prices);
+  if (!shown) return <p className="mt-2 text-xs text-zinc-500">Sem informação de preço</p>;
   return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg bg-rose-500/10 px-2 py-1.5 text-xs text-rose-50 ring-1 ring-rose-400/25">
-      <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{deal.discountPercent}%</span>
-      <span className="font-bold text-white">
-        {formatBRL(deal.final)} na {deal.label}
-      </span>
-      <s className="text-zinc-400">
-        <span className="sr-only">antes </span>
-        {formatBRL(deal.initial)}
-      </s>
-    </p>
+    <div className={`mt-2 rounded-lg px-2 py-1.5 text-xs ${alert ? "bg-rose-500/10 text-rose-50 ring-1 ring-rose-400/30" : "bg-white/[0.04] text-zinc-300"}`}>
+      {alert?.reason === "alvo" && <p className="mb-1 font-bold text-rose-200">No seu preço!</p>}
+      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+        {shown.discountPercent > 0 && (
+          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{shown.discountPercent}%</span>
+        )}
+        <span>
+          Hoje: <span className="font-bold text-white">{shown.free ? "Grátis" : formatBRL(shown.final)}</span> na {shown.label}
+        </span>
+        {shown.discountPercent > 0 && (
+          <s className="text-zinc-500">
+            <span className="sr-only">antes </span>
+            {formatBRL(shown.initial)}
+          </s>
+        )}
+      </p>
+    </div>
   );
 }
 
-function ListEntry({ item, deal }: { item: ListItem; deal?: StorePrice }) {
+/** "Avisar abaixo de (R$)": salva ao sair do campo ou com Enter; vazio apaga. */
+function TargetField({ item }: { item: ListItem }) {
+  const id = useId();
+  const [error, setError] = useState(false);
+  const [value, setValue] = useState(item.target ? (item.target / 100).toFixed(2).replace(".", ",") : "");
+  const save = (value: string) => {
+    const cents = parseBRL(value);
+    if (cents === undefined) {
+      setError(true);
+      return;
+    }
+    setError(false);
+    if (cents !== (item.target ?? null)) setTarget(item.slug, cents);
+  };
+  return (
+    <div className="mt-2">
+      <label htmlFor={id} className="sr-only">
+        Avisar abaixo de (R$) para {item.name}
+      </label>
+      <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-2 focus-within:outline-2 focus-within:outline-cyan-300">
+        <span aria-hidden="true" className="shrink-0 text-[11px] text-zinc-400">
+          Avisar abaixo de R$
+        </span>
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          placeholder="—"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          aria-invalid={error || undefined}
+          aria-describedby={error ? `${id}-erro` : undefined}
+          onBlur={(e) => save(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") save(e.currentTarget.value);
+          }}
+          className="min-w-0 flex-1 bg-transparent py-1.5 text-xs font-semibold text-white outline-none"
+        />
+      </div>
+      {error && (
+        <p id={`${id}-erro`} className="mt-1 text-[11px] text-rose-300">
+          Digite um valor, como 49,90
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ListEntry({ item, wish }: { item: ListItem; wish?: Wish }) {
   const selectId = useId();
   return (
     <li>
       <GameCard game={item} hideSave />
-      {deal && <DealLine deal={deal} />}
+      {wish && (
+        <>
+          <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} />
+          <TargetField item={item} />
+        </>
+      )}
       <div className="mt-2 flex items-center gap-2">
         <label htmlFor={selectId} className="sr-only">
           Situação de {item.name}
@@ -147,7 +222,7 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
 const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
-function ListSection({ status, items, baseId, deals }: { status: ListStatus; items: ListItem[]; baseId: string; deals?: WishlistDeals | null }) {
+function ListSection({ status, items, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
   return (
@@ -170,7 +245,7 @@ function ListSection({ status, items, baseId, deals }: { status: ListStatus; ite
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
           {items.map((item) => (
-            <ListEntry key={item.slug} item={item} deal={deals?.[item.slug]} />
+            <ListEntry key={item.slug} item={item} wish={wish} />
           ))}
         </ul>
       )}
@@ -182,6 +257,7 @@ function ListSection({ status, items, baseId, deals }: { status: ListStatus; ite
 export function MyList() {
   const list = useList();
   const deals = useWishlistDeals();
+  const prices = useWishlistPrices();
   const baseId = useId().replace(/:/g, "");
 
   const note = (
@@ -238,7 +314,7 @@ export function MyList() {
       </nav>
       <div className="mt-10 space-y-12">
         {SECTION_ORDER.map((st) => (
-          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} deals={st === "desejo" ? deals : undefined} />
+          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals } : undefined} />
         ))}
       </div>
       {note}
