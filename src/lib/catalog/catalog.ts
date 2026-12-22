@@ -9,6 +9,8 @@ import { mapTimeToBeat } from "./ficha";
 import { mapRelease } from "./detalhes";
 import { filtersWhere, type SearchFilters } from "./filtros";
 import { platformWhere } from "./platforms";
+import { mapStoreIds } from "@/lib/precos/ids";
+import type { StoreIds } from "@/lib/precos/types";
 import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
 
 const withPlatform = (where: string, platform?: PlatformFamily | null) =>
@@ -352,6 +354,35 @@ async function drawSlug(f: SearchFilters, where: string[], random: () => number)
   const slugs = raw.map((g) => g.slug).filter((x): x is string => typeof x === "string" && x !== "");
   if (slugs.length === 0) return null;
   return slugs[Math.min(slugs.length - 1, Math.floor(random() * slugs.length))];
+}
+
+/** Campos das lojas (para os preços). */
+const STORE_FIELDS = "websites.type,websites.url,external_games.uid,external_games.external_game_source,external_games.url";
+const STEAM_SOURCE = 1;
+
+/**
+ * Jogos com os ids das lojas, para conferir preços: os ids do IGDB mais os jogos achados pelo id da Steam.
+ * Uma consulta para os ids da Steam e outra para os jogos (até 500).
+ */
+export async function getJogosComLojas(gameIds: number[], steamAppIds: number[]): Promise<{ game: GameSummary; storeIds: StoreIds }[]> {
+  const ids = new Set(gameIds.filter((n) => Number.isInteger(n) && n > 0));
+  const steam = steamAppIds.filter((n) => Number.isInteger(n) && n > 0).slice(0, 100);
+  if (steam.length > 0) {
+    const ext = await igdbQuery<{ game?: unknown }>(
+      "external_games",
+      `fields game; where external_game_source = ${STEAM_SOURCE} & uid = (${steam.map((n) => `"${n}"`).join(",")}); limit 100;`,
+      { revalidate: REVALIDATE.game },
+    );
+    for (const e of ext) if (typeof e.game === "number" && Number.isInteger(e.game)) ids.add(e.game);
+  }
+  const list = [...ids].slice(0, 500);
+  if (list.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS},${STORE_FIELDS}; where id = (${list.join(",")}) & ${baseFilters()}; limit 500;`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map((r) => ({ game: mapGameSummary(r), storeIds: mapStoreIds(r) }));
 }
 
 /** Jogos da lista compartilhada: uma consulta só, na ordem dos slugs (os que sumiram ficam de fora). */

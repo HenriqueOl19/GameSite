@@ -12,6 +12,7 @@ import {
   getJogosPorSlugs,
   sortearJogo,
   gostoDosJogos,
+  getJogosComLojas,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -541,6 +542,35 @@ describe("gostoDosJogos", () => {
 
   it("sem jogos não consulta", async () => {
     expect(await gostoDosJogos([])).toEqual({ genreIds: [], exclude: [] });
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("getJogosComLojas", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("junta os ids do IGDB e os da Steam e devolve cada jogo com as lojas", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => {
+      if (endpoint === "external_games") return [{ game: 77 }, { game: 1 }, { game: "x" }];
+      return [
+        { id: 1, slug: "hades--1", name: "Hades", websites: [{ type: 13, url: "https://store.steampowered.com/app/1145360" }] },
+        { id: 77, slug: "rdr2", name: "Red Dead Redemption 2", external_games: [{ external_game_source: 1, uid: "1174180" }] },
+      ];
+    });
+    const out = await getJogosComLojas([1, 2], [1174180, 1145360]);
+    expect(bodyFor("external_games")).toContain('uid = ("1174180","1145360")');
+    expect(bodyFor("external_games")).toContain("external_game_source = 1");
+    const body = bodyFor("games");
+    expect(body).toContain("where id = (1,2,77)");
+    expect(body).toContain("websites.type");
+    expect(body).toContain("themes != (42)");
+    expect(out.map((g) => [g.game.slug, g.storeIds.steam])).toEqual([["hades--1", 1145360], ["rdr2", 1174180]]);
+  });
+
+  it("sem ids não consulta", async () => {
+    expect(await getJogosComLojas([], [])).toEqual([]);
     expect(igdbQuery).not.toHaveBeenCalled();
   });
 });
