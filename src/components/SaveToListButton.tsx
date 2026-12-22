@@ -8,8 +8,11 @@ import { CheckIcon, HeartIcon } from "./icons";
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
-/** Botão da página do jogo: abre um menu com as situações e, se salvo, "Remover da lista". */
-export function SaveToListButton({ game }: { game: GameSummary }) {
+/**
+ * Abre um menu com as situações e, se salvo, "Remover da lista".
+ * `compact`: só o coração (cabeçalho da tabela de comparação), com o nome do jogo no rótulo.
+ */
+export function SaveToListButton({ game, compact = false }: { game: GameSummary; compact?: boolean }) {
   const item = useListItem(game.slug);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -65,11 +68,18 @@ export function SaveToListButton({ game }: { game: GameSummary }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
+        aria-label={compact ? (saved ? `${game.name}: ${LIST_STATUS_LABEL[saved]} (mudar na lista)` : `Salvar ${game.name} na lista`) : undefined}
         onClick={() => setOpen((o) => !o)}
-        className={`${PILL_ACTION} ${saved ? "border-rose-300/60 bg-rose-500/20 text-rose-50" : "border-white/15 bg-white/5 text-zinc-100 hover:border-rose-300/60 hover:bg-rose-500/10"}`}
+        className={`${compact ? "flex h-8 w-8 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300" : PILL_ACTION} ${saved ? "border-rose-300/60 bg-rose-500/20 text-rose-50" : "border-white/15 bg-white/5 text-zinc-100 hover:border-rose-300/60 hover:bg-rose-500/10"}`}
       >
-        {saved ? <CheckIcon className="h-4 w-4 text-rose-200" /> : <HeartIcon className="h-4 w-4 text-rose-300" />}
-        {saved ? LIST_STATUS_LABEL[saved] : "Salvar na lista"}
+        {compact ? (
+          <HeartIcon filled={!!saved} className="h-4 w-4 text-rose-300" />
+        ) : (
+          <>
+            {saved ? <CheckIcon className="h-4 w-4 text-rose-200" /> : <HeartIcon className="h-4 w-4 text-rose-300" />}
+            {saved ? LIST_STATUS_LABEL[saved] : "Salvar na lista"}
+          </>
+        )}
       </button>
       {open && (
         <div

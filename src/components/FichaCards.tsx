@@ -83,19 +83,26 @@ const CLASS_IND_STYLE: Record<ClassInd, { bg: string; text: string; border?: str
   "18": { bg: "#1d1815", text: "#ffffff", border: "rgb(255 255 255 / 0.4)" },
 };
 
-function ClassIndCard({ rating }: { rating: ClassInd }) {
+/** Selo colorido do ClassInd. */
+export function ClassIndBadge({ rating, size = "md" }: { rating: ClassInd; size?: "sm" | "md" }) {
   const style = CLASS_IND_STYLE[rating];
+  return (
+    <span
+      data-rating={rating}
+      style={{ backgroundColor: style.bg, color: style.text, borderColor: style.border ?? style.bg }}
+      className={`flex shrink-0 items-center justify-center rounded-md border-2 font-display font-bold ${size === "sm" ? "h-8 w-8 text-sm" : "h-10 w-10 text-lg"}`}
+    >
+      {rating}
+    </span>
+  );
+}
+
+function ClassIndCard({ rating }: { rating: ClassInd }) {
   const description = rating === "L" ? "Livre para todos os públicos" : `Não recomendado para menores de ${rating} anos`;
   return (
     <Card title="Classificação indicativa">
       <div className="flex items-center gap-3">
-        <span
-          data-rating={rating}
-          style={{ backgroundColor: style.bg, color: style.text, borderColor: style.border ?? style.bg }}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 font-display text-lg font-bold"
-        >
-          {rating}
-        </span>
+        <ClassIndBadge rating={rating} />
         <p className="text-sm text-zinc-300">{description}</p>
       </div>
     </Card>
