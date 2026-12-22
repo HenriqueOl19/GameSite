@@ -15,19 +15,26 @@ import type { GameDetail, GameSummary } from "@/lib/catalog/types";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-/** Busca os jogos em paralelo; inexistentes e falhas do IGDB são ignorados. */
-async function loadGames(searchParams: Props["searchParams"]): Promise<GameDetail[]> {
+/**
+ * Busca os jogos em paralelo. Inexistentes são ignorados; falhas do IGDB também,
+ * mas ficam marcadas em `failed` para não mexer na seleção salva.
+ */
+async function loadGames(searchParams: Props["searchParams"]): Promise<{ games: GameDetail[]; failed: boolean }> {
   const slugs = parseCompareSlugs((await searchParams).jogos);
   const results = await Promise.allSettled(slugs.map((s) => getJogo(s)));
   const games: GameDetail[] = [];
+  let failed = false;
   for (const r of results) {
-    if (r.status === "fulfilled" && r.value && !games.some((g) => g.id === r.value!.id)) games.push(r.value);
+    if (r.status === "rejected") failed = true;
+    else if (r.value && !games.some((g) => g.id === r.value!.id)) games.push(r.value);
   }
-  return games;
+  return { games, failed };
 }
 
+const syncItems = (games: GameDetail[]) => games.map(({ id, slug, name, coverUrl }) => ({ id, slug, name, coverUrl }));
+
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const games = await loadGames(searchParams);
+  const { games } = await loadGames(searchParams);
   return { title: games.length >= 2 ? `Comparar: ${games.map((g) => g.name).join(" × ")} — GameSite` : "Comparar jogos — GameSite" };
 }
 
@@ -118,12 +125,17 @@ const ROWS: Row[] = [
 ];
 
 export default async function CompararPage({ searchParams }: Props) {
-  const games = await loadGames(searchParams);
+  const { games, failed } = await loadGames(searchParams);
 
   if (games.length < 2) {
     return (
       <div className="pt-8">
+        {/* Ex.: "Tirar" numa comparação de 2 — a barra passa a mostrar o que sobrou. */}
+        {!failed && <CompareSync items={syncItems(games)} />}
         <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Comparar jogos</h1>
+        {failed ? (
+          <p className="mt-8 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
+        ) : (
         <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
           <p className="text-zinc-300">Escolha pelo menos 2 jogos para comparar. Use o botão ⚖ nos cards.</p>
           <Link
@@ -133,6 +145,7 @@ export default async function CompararPage({ searchParams }: Props) {
             Ver jogos em alta
           </Link>
         </div>
+        )}
       </div>
     );
   }
@@ -145,7 +158,7 @@ export default async function CompararPage({ searchParams }: Props) {
 
   return (
     <div className="pt-8">
-      <CompareSync items={games.map(({ id, slug, name, coverUrl }) => ({ id, slug, name, coverUrl }))} />
+      {!failed && <CompareSync items={syncItems(games)} />}
       <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Comparar jogos</h1>
       <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
         <table className="w-full min-w-[40rem] border-collapse text-sm">

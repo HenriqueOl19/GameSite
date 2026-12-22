@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FULL } from "@/app/jogo/__tests__/fixture";
+import { compareStore, setCompare } from "@/lib/browser/comparar";
 import type { GameDetail } from "@/lib/catalog/types";
 
 const getJogo = vi.fn();
@@ -82,5 +83,39 @@ describe("página de comparação", () => {
   it("título da aba com os nomes", async () => {
     const meta = await generateMetadata({ searchParams: Promise.resolve({ jogos: "elden-ring,hades" }) });
     expect(meta.title).toBe("Comparar: Elden Ring × Hades — GameSite");
+  });
+
+  describe("sincronia com a seleção salva", () => {
+    const saved = [
+      { id: 1, slug: "elden-ring", name: "Elden Ring", coverUrl: null },
+      { id: 2, slug: "hades", name: "Hades", coverUrl: null },
+      { id: 3, slug: "celeste", name: "Celeste", coverUrl: null },
+    ];
+    beforeEach(() => {
+      setCompare(saved);
+    });
+
+    it("tirar um jogo de uma comparação de 2 atualiza a seleção", async () => {
+      await renderPage("elden-ring");
+      expect(compareStore.get()?.map((i) => i.slug)).toEqual(["elden-ring"]);
+    });
+
+    it("falha do IGDB não apaga jogos da seleção", async () => {
+      getJogo.mockImplementation(async (slug: string) => {
+        if (slug === "celeste") throw new Error("fora");
+        return GAMES[slug] ?? null;
+      });
+      await renderPage("elden-ring,hades,celeste");
+      expect(screen.getByRole("table")).toBeInTheDocument();
+      expect(compareStore.get()?.map((i) => i.slug)).toEqual(["elden-ring", "hades", "celeste"]);
+    });
+
+    it("IGDB fora do ar mostra o aviso de falha, não 'escolha 2 jogos'", async () => {
+      getJogo.mockRejectedValue(new Error("fora"));
+      await renderPage("elden-ring,hades");
+      expect(screen.getByText("Não foi possível carregar os jogos agora.")).toBeInTheDocument();
+      expect(screen.queryByText(/Escolha pelo menos 2 jogos/)).not.toBeInTheDocument();
+      expect(compareStore.get()).toHaveLength(3);
+    });
   });
 });
