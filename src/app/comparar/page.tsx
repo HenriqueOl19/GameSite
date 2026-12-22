@@ -39,7 +39,10 @@ const syncItems = (games: GameDetail[]) => games.map(({ id, slug, name, coverUrl
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { games } = await loadGames(searchParams);
-  return { title: games.length >= 2 ? `Comparar: ${games.map((g) => g.name).join(" × ")} — GameSite` : "Comparar jogos — GameSite" };
+  if (games.length < 2) return { title: "Comparar jogos — GameSite" };
+  const title = `Comparar: ${games.map((g) => g.name).join(" × ")} — GameSite`;
+  const image = `/api/og/comparar?jogos=${games.map((g) => g.slug).join(",")}`;
+  return { title, openGraph: { title, images: [image] }, twitter: { card: "summary_large_image", title, images: [image] } };
 }
 
 type HighlightKey = HighlightRow | "price";

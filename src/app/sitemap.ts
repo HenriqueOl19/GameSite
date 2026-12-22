@@ -1,0 +1,28 @@
+import type { MetadataRoute } from "next";
+import { getAcabaramDeSair, getEmAlta, getEmBreve } from "@/lib/catalog/catalog";
+import { STYLES } from "@/lib/catalog/styles";
+import { SITE_URL } from "@/lib/site";
+
+export const revalidate = 21600;
+
+const FIXED: { path: string; changeFrequency: "daily" | "weekly"; priority: number }[] = [
+  { path: "", changeFrequency: "daily", priority: 1 },
+  { path: "/em-alta", changeFrequency: "daily", priority: 0.9 },
+  { path: "/lancamentos", changeFrequency: "daily", priority: 0.9 },
+  { path: "/estilos", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/busca", changeFrequency: "weekly", priority: 0.5 },
+];
+
+/** Páginas fixas, estilos e os jogos das listas principais. Se o IGDB falhar, sai sem os jogos. */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const lists = await Promise.allSettled([getEmAlta(100, now), getAcabaramDeSair(60, now), getEmBreve(60, now)]);
+  const slugs = new Set<string>();
+  for (const r of lists) if (r.status === "fulfilled") for (const g of r.value) if (g.slug) slugs.add(g.slug);
+
+  return [
+    ...FIXED.map(({ path, changeFrequency, priority }) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority })),
+    ...STYLES.map((s) => ({ url: `${SITE_URL}/estilo/${s.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...[...slugs].map((slug) => ({ url: `${SITE_URL}/jogo/${slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+  ];
+}

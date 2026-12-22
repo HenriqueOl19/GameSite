@@ -181,4 +181,11 @@ describe("página do jogo", () => {
     expect(screen.queryByRole("heading", { name: "Da mesma franquia" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Mais da FromSoftware" })).toBeNull();
   });
+
+  it("traz os dados estruturados do jogo para buscadores", async () => {
+    getJogo.mockResolvedValue(FULL);
+    const { container } = await renderPage("elden-ring");
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(JSON.parse(script?.innerHTML ?? "{}")).toMatchObject({ "@type": "VideoGame", name: "Elden Ring" });
+  });
 });
