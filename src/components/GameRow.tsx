@@ -12,7 +12,7 @@ export function GameRow({ title, games, ranked = false }: { title: string; games
       </h2>
       <RowScroller>
         {games.map((game, i) => (
-          <li key={game.id} className={`shrink-0 snap-start ${ranked ? "w-44 sm:w-52" : "w-36 sm:w-40"}`}>
+          <li key={game.id} className={`shrink-0 snap-start ${ranked ? "w-52 sm:w-60" : "w-36 sm:w-40"}`}>
             <GameCard game={game} rank={ranked ? i + 1 : undefined} />
           </li>
         ))}

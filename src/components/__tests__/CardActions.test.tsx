@@ -1,0 +1,55 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { beforeEach, describe, expect, it } from "vitest";
+import { clearCompare, compareStore, setCompare } from "@/lib/browser/comparar";
+import { listStore, saveToList } from "@/lib/browser/lista";
+import type { GameSummary } from "@/lib/catalog/types";
+import { CardActions } from "../CardActions";
+import { GameCard } from "../GameCard";
+
+const ELDEN: GameSummary = {
+  id: 1, slug: "elden-ring", name: "Elden Ring", coverUrl: null, year: 2022, rating: 95, genres: ["RPG"], platformFamilies: ["pc"],
+};
+
+beforeEach(() => {
+  listStore.set({});
+  clearCompare();
+});
+
+describe("CardActions", () => {
+  it("salvar grava 'quero' e troca o nome do botão", () => {
+    render(<CardActions game={ELDEN} />);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Elden Ring na lista" }));
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("quero");
+    fireEvent.click(screen.getByRole("button", { name: "Remover Elden Ring da lista" }));
+    expect(listStore.get()).toEqual({});
+  });
+
+  it("comparar adiciona e troca o nome do botão", () => {
+    render(<CardActions game={ELDEN} />);
+    fireEvent.click(screen.getByRole("button", { name: "Comparar Elden Ring" }));
+    expect(compareStore.get()?.map((i) => i.slug)).toEqual(["elden-ring"]);
+    expect(screen.getByRole("button", { name: "Tirar Elden Ring da comparação" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("com 3 jogos escolhidos, o clique não adiciona", () => {
+    setCompare([1, 2, 3].map((n) => ({ id: n, slug: `j${n}`, name: `J${n}`, coverUrl: null })));
+    render(<CardActions game={ELDEN} />);
+    fireEvent.click(screen.getByRole("button", { name: "Comparar Elden Ring" }));
+    expect(compareStore.get()).toHaveLength(3);
+  });
+
+  it("os botões ficam fora do link do card", () => {
+    render(<GameCard game={ELDEN} />);
+    const link = screen.getByRole("link");
+    const button = screen.getByRole("button", { name: "Salvar Elden Ring na lista" });
+    expect(link.contains(button)).toBe(false);
+  });
+
+  it("no servidor sai sem estado salvo", () => {
+    saveToList(ELDEN, "zerei");
+    const html = renderToString(<CardActions game={ELDEN} />);
+    expect(html).toContain("Salvar Elden Ring na lista");
+    expect(html).toContain("Comparar Elden Ring");
+  });
+});

@@ -152,6 +152,8 @@ describe("página do jogo", () => {
     await renderPage("elden-ring");
     expect(screen.getByRole("heading", { level: 2, name: "Onde comprar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Compartilhar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salvar na lista" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Comparar" })).toBeInTheDocument();
   });
 
   it("trailers, extras e as fileiras de franquia e estúdio, na ordem certa", async () => {

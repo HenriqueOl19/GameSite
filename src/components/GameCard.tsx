@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
+import { CardActions } from "./CardActions";
 import { PlatformIcon } from "./PlatformIcon";
 
 const TONE_CLASS: Record<RatingTone, string> = {
@@ -11,7 +12,13 @@ const TONE_CLASS: Record<RatingTone, string> = {
   low: "bg-rose-600 text-white",
 };
 
-export function RatingBadge({ rating, className = "" }: { rating: number | null; className?: string }) {
+export function RatingBadge({
+  rating,
+  className = "",
+}: {
+  rating: number | null;
+  className?: string;
+}) {
   const tone = ratingTone(rating);
   if (rating === null || tone === null) return null;
   return (
@@ -29,32 +36,42 @@ export function GameCard({
   rank,
   subtitle,
   badge,
+  hideSave = false,
 }: {
   game: GameSummary;
   rank?: number;
   subtitle?: string;
   badge?: string;
+  /** Na Minha lista o coração sai do card (a página tem seu próprio "Remover"). */
+  hideSave?: boolean;
 }) {
   const genre = game.genres[0];
-  const platforms = game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ");
+  const platforms = game.platformFamilies
+    .map((f) => PLATFORM_LABEL[f])
+    .join(", ");
   // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
-  const rankLabel = rank ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}` : undefined;
+  const rankLabel = rank
+    ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}`
+    : undefined;
 
   return (
+    <div className="group/card relative w-full">
     <Link
       href={`/jogo/${game.slug}`}
       aria-label={rankLabel}
-      className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
+      className={`group relative w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[4.25rem_minmax(0,1fr)]"}`}
     >
+      {/* Ranking: o número avança um pouco sobre a borda da capa (na frente dela),
+          com uma sombra suave. A coluna tem largura fixa, então todas as capas ficam do mesmo tamanho. */}
       {rank !== undefined && (
         <span
           aria-hidden="true"
-          className="text-brand-gradient pointer-events-none absolute -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none tracking-[-0.08em] opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
+          className="text-brand-gradient pointer-events-none relative z-10 col-start-1 row-start-1 -mr-6 self-end justify-self-end select-none pb-0.5 sm:-mr-7 font-display text-[4.5rem] font-bold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] sm:text-[5.5rem]"
         >
           {rank}
         </span>
       )}
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+      <div className="relative col-start-2 row-start-1 aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         {game.coverUrl ? (
           <Image
             src={game.coverUrl}
@@ -79,24 +96,35 @@ export function GameCard({
           </span>
         )}
       </div>
-      <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">{game.name}</p>
-      {subtitle ? (
-        <p className="truncate text-xs font-medium text-cyan-300/90">{subtitle}</p>
-      ) : (genre || game.year !== null) && (
-        <p className="flex gap-1 truncate text-xs text-zinc-500">
-          {genre && <span className="truncate">{genre}</span>}
-          {genre && game.year !== null && <span aria-hidden="true">·</span>}
-          {game.year !== null && <span>{game.year}</span>}
+      <div className="col-start-2 min-w-0">
+        <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
+          {game.name}
         </p>
-      )}
-      {game.platformFamilies.length > 0 && (
-        <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
-          <span className="sr-only">Disponível em: {platforms}</span>
-          {game.platformFamilies.map((f) => (
-            <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
-          ))}
-        </p>
-      )}
+        {subtitle ? (
+          <p className="truncate text-xs font-medium text-cyan-300/90">
+            {subtitle}
+          </p>
+        ) : (
+          (genre || game.year !== null) && (
+            <p className="flex gap-1 truncate text-xs text-zinc-500">
+              {genre && <span className="truncate">{genre}</span>}
+              {genre && game.year !== null && <span aria-hidden="true">·</span>}
+              {game.year !== null && <span>{game.year}</span>}
+            </p>
+          )
+        )}
+        {game.platformFamilies.length > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
+            <span className="sr-only">Disponível em: {platforms}</span>
+            {game.platformFamilies.map((f) => (
+              <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
+            ))}
+          </p>
+        )}
+      </div>
     </Link>
+      {/* Ao lado do link (nunca dentro): botões dentro de <a> não são válidos. Com ranking, alinham à capa. */}
+      <CardActions game={game} showSave={!hideSave} className={rank === undefined ? "left-2 top-2" : "left-[4.25rem] top-2 sm:left-[5rem]"} />
+    </div>
   );
 }

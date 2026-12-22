@@ -5,6 +5,7 @@ export const NAV_LINKS = [
   { href: "/", label: "Início" },
   { href: "/em-alta", label: "Em alta" },
   { href: "/lancamentos", label: "Lançamentos" },
+  { href: "/minha-lista", label: "Minha lista" },
 ] as const;
 
 export const POPULAR_STYLES: Style[] = HOME_STYLE_SLUGS.flatMap((slug) => {

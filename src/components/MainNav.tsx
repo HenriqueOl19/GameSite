@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
+import { ListCountBadge } from "./ListCountBadge";
 import { isStylesPath, NAV_LINKS, POPULAR_STYLES } from "./navLinks";
 
 const COLUMNS: { source: StyleSource; title: string }[] = [
@@ -32,7 +33,7 @@ function ActiveBar({ show }: { show: boolean }) {
   ) : null;
 }
 
-/** Menu do computador: Início, Em alta, Lançamentos e o painel "Estilos". */
+/** Menu do computador: Início, Em alta, Lançamentos, Minha lista e o painel "Estilos". */
 export function MainNav() {
   const pathname = usePathname();
   // O painel fica aberto só na página em que foi aberto: trocar de página (link, voltar) o fecha.
@@ -84,6 +85,7 @@ export function MainNav() {
               className={itemClass(active)}
             >
               {label}
+              {href === "/minha-lista" && <ListCountBadge />}
               <ActiveBar show={active} />
             </Link>
           );

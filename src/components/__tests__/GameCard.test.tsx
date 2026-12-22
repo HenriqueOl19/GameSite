@@ -61,12 +61,12 @@ describe("GameCard premium", () => {
     expect(screen.getByRole("link").getAttribute("aria-label")).toMatch(/^3º lugar:/);
   });
 
-  it("posição com 2 dígitos ganha mais espaço ao lado da capa", () => {
+  it("o número fica numa coluna própria ao lado da capa (grade), para 1 ou 2 dígitos", () => {
     const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     const { rerender } = render(<GameCard game={g} rank={3} />);
-    expect(screen.getByRole("link")).toHaveClass("pl-10");
+    expect(screen.getByRole("link")).toHaveClass("grid");
     rerender(<GameCard game={g} rank={10} />);
-    expect(screen.getByRole("link")).toHaveClass("pl-16");
+    expect(screen.getByText("10")).toHaveClass("col-start-1");
   });
 
   it("mostra os ícones das plataformas disponíveis e anuncia quais são", () => {
@@ -86,5 +86,15 @@ describe("GameCard premium", () => {
     const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     render(<GameCard game={{ ...g, platformFamilies: ["pc", "playstation"] }} rank={3} />);
     expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
+  });
+
+  it("o número do ranking avança um pouco sobre a capa, na frente dela e sem contorno", () => {
+    const { container } = render(<GameCard game={ELDEN} rank={3} />);
+    const number = screen.getByText("3");
+    const cover = container.querySelector("img")!.parentElement!;
+    expect(cover.contains(number)).toBe(false);
+    expect(number).toHaveClass("relative", "z-10", "-mr-6");
+    expect(number.className).not.toMatch(/text-stroke/);
+    expect(cover).toHaveClass("col-start-2");
   });
 });

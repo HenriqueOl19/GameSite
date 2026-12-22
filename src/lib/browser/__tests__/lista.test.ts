@@ -1,0 +1,101 @@
+import { act, render, renderHook, screen } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { GameSummary } from "@/lib/catalog/types";
+
+type Lista = typeof import("../lista");
+let lista: Lista;
+
+const ELDEN: GameSummary = {
+  id: 1, slug: "elden-ring", name: "Elden Ring", coverUrl: "https://x/c.jpg", year: 2022, rating: 95,
+  genres: ["RPG"], platformFamilies: ["pc", "playstation"],
+};
+
+const stored = () => JSON.parse(localStorage.getItem("gamesite:lista") ?? "null");
+
+beforeEach(async () => {
+  localStorage.clear();
+  vi.resetModules();
+  lista = await import("../lista");
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("lista no navegador", () => {
+  it("salvar grava o jogo com status e data", () => {
+    vi.spyOn(Date, "now").mockReturnValue(1000);
+    lista.saveToList(ELDEN, "quero");
+    expect(stored()).toEqual({ v: 1, jogos: { "elden-ring": { ...ELDEN, status: "quero", addedAt: 1000 } } });
+  });
+
+  it("salvar de novo troca o status e mantém a data", () => {
+    vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValue(5000);
+    lista.saveToList(ELDEN, "quero");
+    lista.saveToList(ELDEN, "zerei");
+    expect(stored().jogos["elden-ring"]).toMatchObject({ status: "zerei", addedAt: 1000 });
+  });
+
+  it("remover tira o jogo", () => {
+    lista.saveToList(ELDEN, "jogando");
+    lista.removeFromList("elden-ring");
+    expect(stored()).toEqual({ v: 1, jogos: {} });
+    expect(lista.listStore.get()).toEqual({});
+  });
+
+  it.each([["{quebrado"], [JSON.stringify({ v: 2, jogos: {} })], [JSON.stringify([1, 2])]])("dado inválido (%s) conta como vazio", async (raw) => {
+    localStorage.setItem("gamesite:lista", raw);
+    vi.resetModules();
+    lista = await import("../lista");
+    expect(lista.listStore.get()).toEqual({});
+  });
+
+  it("descarta item sem slug ou com status desconhecido", async () => {
+    localStorage.setItem("gamesite:lista", JSON.stringify({
+      v: 1,
+      jogos: {
+        a: { ...ELDEN, slug: undefined, status: "quero", addedAt: 1 },
+        b: { ...ELDEN, slug: "b", status: "talvez", addedAt: 1 },
+        "elden-ring": { ...ELDEN, status: "zerei", addedAt: 1 },
+      },
+    }));
+    vi.resetModules();
+    lista = await import("../lista");
+    expect(Object.keys(lista.listStore.get() ?? {})).toEqual(["elden-ring"]);
+  });
+
+  it("localStorage que lança erro não quebra e guarda em memória", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("privado"); });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("privado"); });
+    expect(lista.listStore.get()).toEqual({});
+    expect(() => lista.saveToList(ELDEN, "quero")).not.toThrow();
+    expect(lista.listStore.get()?.["elden-ring"]?.status).toBe("quero");
+  });
+
+  it("evento storage de outra aba atualiza o valor", () => {
+    const { result } = renderHook(() => lista.useList());
+    expect(result.current).toEqual({});
+    const raw = JSON.stringify({ v: 1, jogos: { "elden-ring": { ...ELDEN, status: "jogando", addedAt: 3 } } });
+    act(() => {
+      localStorage.setItem("gamesite:lista", raw);
+      window.dispatchEvent(new StorageEvent("storage", { key: "gamesite:lista", newValue: raw }));
+    });
+    expect(result.current?.["elden-ring"]?.status).toBe("jogando");
+  });
+
+  it("no servidor o hook devolve 'não lido'; no navegador devolve o valor", () => {
+    lista.saveToList(ELDEN, "quero");
+    function Probe() {
+      const item = lista.useListItem("elden-ring");
+      return createElement("span", null, item === undefined ? "nao-lido" : item ? item.status : "fora");
+    }
+    expect(renderToString(createElement(Probe))).toContain("nao-lido");
+    render(createElement(Probe));
+    expect(screen.getByText("quero")).toBeInTheDocument();
+  });
+
+  it("rótulos dos status", () => {
+    expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", zerei: "Zerei" });
+  });
+});

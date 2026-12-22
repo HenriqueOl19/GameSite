@@ -9,6 +9,9 @@ import { GameExtras } from "@/components/GameExtras";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
+import { CompareButton } from "@/components/CompareButton";
+import type { GameSummary } from "@/lib/catalog/types";
+import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
 import { VideoTabs } from "@/components/VideoTabs";
@@ -53,6 +56,17 @@ export default async function GamePage({ params }: Props) {
   const game = await getJogo((await params).slug);
   if (!game) notFound();
 
+  // Só os campos de GameSummary vão para os botões (Client Components), não o jogo inteiro.
+  const summary: GameSummary = {
+    id: game.id,
+    slug: game.slug,
+    name: game.name,
+    coverUrl: game.coverUrl,
+    year: game.year,
+    rating: game.rating,
+    genres: game.genres,
+    platformFamilies: game.platformFamilies,
+  };
   const hasMedia = game.videos.length > 0 || game.screenshots.length > 0;
   const release = releasePhrase(game.release, new Date());
   const facts = [release.text, game.developer].filter(Boolean).join(" · ");
@@ -129,7 +143,11 @@ export default async function GamePage({ params }: Props) {
               <GameSummaryText text={game.summary} />
             </Suspense>
           )}
-          <ShareButton title={game.name} />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <SaveToListButton game={summary} />
+            <CompareButton game={summary} variant="pill" />
+            <ShareButton title={game.name} />
+          </div>
         </div>
       </div>
 

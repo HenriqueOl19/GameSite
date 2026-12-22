@@ -1,54 +1,72 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const buscarJogos = vi.fn();
-vi.mock("@/lib/catalog/catalog", () => ({ buscarJogos: (q: string, limit: number) => buscarJogos(q, limit) }));
+const explorarJogos = vi.fn();
+vi.mock("@/lib/catalog/catalog", () => ({ explorarJogos: (f: unknown) => explorarJogos(f) }));
 
 import Page from "../page";
 
 const renderPage = async (searchParams: Record<string, string>) =>
   render(await Page({ searchParams: Promise.resolve(searchParams) }));
 
+const game = (id: number, name: string) => ({ id, slug: `j${id}`, name, coverUrl: null, year: 2020, rating: 90, genres: [], platformFamilies: [] });
+
 beforeEach(() => {
-  buscarJogos.mockReset().mockResolvedValue([]);
+  explorarJogos.mockReset().mockResolvedValue({ games: [game(1, "Hades")], hasMore: false });
 });
 
-describe("página de resultados da busca", () => {
-  it("sem termo ou com 1 letra pede mais letras e não busca", async () => {
+describe("página de busca com filtros", () => {
+  it("sem parâmetros: título, formulário e resultados", async () => {
     await renderPage({});
-    expect(screen.getByText("Digite pelo menos 2 letras para buscar.")).toBeInTheDocument();
-    await renderPage({ q: "a" });
-    expect(buscarJogos).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { level: 1, name: "Buscar jogos" })).toBeInTheDocument();
+    expect(screen.getByRole("search", { name: "Filtros da busca" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Hades/ })).toHaveAttribute("href", "/jogo/j1");
+    expect(explorarJogos).toHaveBeenCalledWith(expect.objectContaining({ q: "", sort: "populares", page: 1 }));
   });
 
-  it("mostra estilos e jogos encontrados", async () => {
-    buscarJogos.mockResolvedValue([
-      { id: 1, slug: "dark-souls", name: "Dark Souls", coverUrl: null, year: 2011, rating: 89, genres: [], platformFamilies: [] },
-    ]);
+  it("com texto: título com o termo, estilos encontrados e ordem por relevância", async () => {
     await renderPage({ q: "souls" });
-    expect(buscarJogos).toHaveBeenCalledWith("souls", 30);
-    expect(screen.getByRole("heading", { name: "Estilos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Resultados para “souls”" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Soulslike" })).toHaveAttribute("href", "/estilo/soulslike");
-    expect(screen.getByRole("heading", { name: "Jogos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Dark Souls/ })).toHaveAttribute("href", "/jogo/dark-souls");
+    expect(screen.getByRole("combobox", { name: "Ordenar" })).toBeDisabled();
+    expect(screen.getByText("Com texto, a ordem é por relevância")).toBeInTheDocument();
   });
 
-  it("seção sem resultados não aparece", async () => {
-    await renderPage({ q: "souls" });
-    expect(screen.queryByRole("heading", { name: "Jogos" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Estilos" })).toBeInTheDocument();
+  it("o formulário vem preenchido com os filtros da URL", async () => {
+    await renderPage({ q: "zelda", plataforma: "nintendo", estilo: "rpg", de: "2020", ate: "2024", nota: "80", pt: "1", classificacao: "12" });
+    expect(screen.getByRole("searchbox", { name: "Nome do jogo" })).toHaveValue("zelda");
+    expect(screen.getByRole("combobox", { name: "Plataforma" })).toHaveValue("nintendo");
+    expect(screen.getByRole("combobox", { name: "Estilo" })).toHaveValue("rpg");
+    expect(screen.getByRole("spinbutton", { name: "Ano de" })).toHaveValue(2020);
+    expect(screen.getByRole("spinbutton", { name: "Ano até" })).toHaveValue(2024);
+    expect(screen.getByRole("combobox", { name: "Nota mínima" })).toHaveValue("80");
+    expect(screen.getByRole("checkbox", { name: "Com português (interface, legenda ou áudio)" })).toBeChecked();
+    expect(screen.getByRole("combobox", { name: "Classificação até" })).toHaveValue("12");
   });
 
-  it("sem nenhum resultado mostra a mensagem com o termo", async () => {
-    await renderPage({ q: "zzzzqq" });
-    expect(screen.getByText('Nada encontrado para "zzzzqq".')).toBeInTheDocument();
+  it("filtros ativos viram etiquetas removíveis e há 'Limpar filtros'", async () => {
+    await renderPage({ plataforma: "nintendo", nota: "80", pt: "1" });
+    expect(screen.getByRole("link", { name: "Remover filtro: Nintendo" })).toHaveAttribute("href", "/busca?nota=80&pt=1");
+    expect(screen.getByRole("link", { name: "Remover filtro: Nota 80+" })).toHaveAttribute("href", "/busca?plataforma=nintendo&pt=1");
+    expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute("href", "/busca");
   });
 
-  it("se o IGDB falhar, ainda mostra os estilos", async () => {
-    buscarJogos.mockRejectedValue(new Error("fora do ar"));
-    await renderPage({ q: "souls" });
-    expect(screen.getByRole("link", { name: "Soulslike" })).toBeInTheDocument();
+  it("Carregar mais leva à próxima página com os mesmos filtros", async () => {
+    explorarJogos.mockResolvedValue({ games: [game(1, "Hades")], hasMore: true });
+    await renderPage({ plataforma: "pc" });
+    expect(screen.getByRole("link", { name: "Carregar mais" })).toHaveAttribute("href", "/busca?plataforma=pc&pagina=2");
+  });
+
+  it("falha do IGDB mostra aviso e mantém o formulário", async () => {
+    explorarJogos.mockRejectedValue(new Error("fora do ar"));
+    await renderPage({ plataforma: "pc" });
     expect(screen.getByText("Não foi possível carregar os jogos agora.")).toBeInTheDocument();
-    expect(screen.queryByText(/Nada encontrado/)).toBeNull();
+    expect(screen.getByRole("search", { name: "Filtros da busca" })).toBeInTheDocument();
+  });
+
+  it("sem resultados avisa", async () => {
+    explorarJogos.mockResolvedValue({ games: [], hasMore: false });
+    await renderPage({ nota: "90" });
+    expect(screen.getByText("Nenhum jogo encontrado com esses filtros.")).toBeInTheDocument();
   });
 });
