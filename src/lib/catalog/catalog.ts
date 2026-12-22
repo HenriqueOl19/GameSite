@@ -292,9 +292,55 @@ export async function explorarJogos(
  * "Me surpreenda": sorteia um entre os até 500 jogos mais populares que batem com os filtros.
  * Sem filtro nenhum, sorteia entre os bem avaliados (nota 75+ com pelo menos 20 avaliações).
  */
-export async function sortearJogo(f: SearchFilters, now: Date = new Date(), random: () => number = Math.random): Promise<string | null> {
+/** Gosto da pessoa: estilos (genres do IGDB) mais comuns nos jogos dela e os jogos a não sortear. */
+export type Taste = { genreIds: number[]; exclude: string[] };
+
+/** Aventura (31) e Indie (32) estão em quase todo jogo: só contam quando não há outro estilo. */
+const GENERIC_GENRES = new Set([31, 32]);
+
+/** Os 3 estilos que mais se repetem nos jogos salvos ou vistos (empate: o que apareceu antes). */
+export async function gostoDosJogos(slugs: string[]): Promise<Taste> {
+  const list = slugs.map(escapeApicalypse).filter(Boolean).slice(0, 30);
+  if (list.length === 0) return { genreIds: [], exclude: [] };
+  const raw = await igdbQuery<{ genres?: unknown }>(
+    "games",
+    `fields slug,genres; where slug = (${list.map((s) => `"${s}"`).join(",")}); limit 30;`,
+    { revalidate: REVALIDATE.game },
+  );
+  const count = new Map<number, number>();
+  for (const g of raw) {
+    for (const id of Array.isArray(g.genres) ? g.genres : []) {
+      if (typeof id === "number" && Number.isInteger(id)) count.set(id, (count.get(id) ?? 0) + 1);
+    }
+  }
+  const ranked = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  const specific = ranked.filter((id) => !GENERIC_GENRES.has(id));
+  return { genreIds: (specific.length > 0 ? specific : ranked).slice(0, 3), exclude: list };
+}
+
+export async function sortearJogo(
+  f: SearchFilters,
+  now: Date = new Date(),
+  random: () => number = Math.random,
+  taste?: Taste,
+): Promise<string | null> {
   const where = [filtersWhere(f, now)].filter(Boolean);
+  if (taste && taste.genreIds.length > 0) {
+    where.push("total_rating >= 70 & total_rating_count >= 10");
+    if (taste.exclude.length > 0) where.push(`slug != (${taste.exclude.map((s) => `"${s}"`).join(",")})`);
+    // Primeiro jogos com os dois estilos principais juntos; sem nenhum, qualquer um dos três.
+    const ids = taste.genreIds;
+    if (ids.length >= 2) {
+      const both = await drawSlug(f, [...where, `genres = [${ids.slice(0, 2).join(",")}]`], random);
+      if (both) return both;
+    }
+    return drawSlug(f, [...where, `genres = (${ids.join(",")})`], random);
+  }
   if (where.length === 0 && !f.q) where.push("total_rating >= 75 & total_rating_count >= 20");
+  return drawSlug(f, where, random);
+}
+
+async function drawSlug(f: SearchFilters, where: string[], random: () => number): Promise<string | null> {
   const term = escapeApicalypse(f.q);
   const search = term ? `search "${term}"; ` : "";
   const sort = term ? "" : "sort total_rating_count desc; ";

@@ -11,6 +11,7 @@ import {
   explorarJogos,
   getJogosPorSlugs,
   sortearJogo,
+  gostoDosJogos,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -479,6 +480,25 @@ describe("sortearJogo", () => {
     expect(body).not.toContain("total_rating >= 75");
   });
 
+  it("pelo gosto: estilos dos jogos, sem os que a pessoa já tem, e com nota mínima", async () => {
+    igdbQuery.mockResolvedValue([{ slug: "dead-cells" }]);
+    const taste = { genreIds: [8, 12, 25], exclude: ["hades", "celeste"] };
+    expect(await sortearJogo(parseFilters({ plataforma: "pc" }, NOW3), NOW3, () => 0, taste)).toBe("dead-cells");
+    expect(igdbQuery).toHaveBeenCalledTimes(1);
+    const body = bodyFor("games");
+    expect(body).toContain("genres = [8,12]");
+    expect(body).toContain('slug != ("hades","celeste")');
+    expect(body).toContain("total_rating >= 70");
+    expect(body).toContain("platforms = (6,14,3)");
+  });
+
+  it("pelo gosto: sem jogo com os dois estilos principais, aceita qualquer um dos três", async () => {
+    igdbQuery.mockResolvedValueOnce([]).mockResolvedValueOnce([{ slug: "celeste" }]);
+    const taste = { genreIds: [8, 12, 25], exclude: [] };
+    expect(await sortearJogo(parseFilters({}, NOW3), NOW3, () => 0, taste)).toBe("celeste");
+    expect(igdbQuery.mock.calls[1][1]).toContain("genres = (8,12,25)");
+  });
+
   it("com texto usa search e não usa sort", async () => {
     igdbQuery.mockResolvedValue([{ slug: "zelda" }]);
     await sortearJogo(parseFilters({ q: "zelda" }, NOW3), NOW3, () => 0);
@@ -490,5 +510,37 @@ describe("sortearJogo", () => {
   it("sem resultados dá null", async () => {
     igdbQuery.mockResolvedValue([]);
     expect(await sortearJogo(parseFilters({}, NOW3), NOW3, () => 0.5)).toBeNull();
+  });
+});
+
+describe("gostoDosJogos", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("os 3 estilos que mais se repetem (Aventura e Indie, genéricos, ficam de fora), e os jogos para excluir", async () => {
+    igdbQuery.mockResolvedValue([
+      { slug: "hades", genres: [12, 31, 32, 25] },
+      { slug: "celeste", genres: [31, 32, 8] },
+      { slug: "dead-cells", genres: [31, 32, 8, 12] },
+      { slug: "zelda", genres: "x" },
+    ]);
+    expect(await gostoDosJogos(["hades", "celeste", "dead-cells", "zelda"])).toEqual({
+      genreIds: [12, 8, 25],
+      exclude: ["hades", "celeste", "dead-cells", "zelda"],
+    });
+    const body = bodyFor("games");
+    expect(body).toContain('where slug = ("hades","celeste","dead-cells","zelda")');
+    expect(body).toContain("fields slug,genres");
+  });
+
+  it("só com estilos genéricos, usa eles", async () => {
+    igdbQuery.mockResolvedValue([{ slug: "a", genres: [31, 32] }, { slug: "b", genres: [31] }]);
+    expect((await gostoDosJogos(["a", "b"])).genreIds).toEqual([31, 32]);
+  });
+
+  it("sem jogos não consulta", async () => {
+    expect(await gostoDosJogos([])).toEqual({ genreIds: [], exclude: [] });
+    expect(igdbQuery).not.toHaveBeenCalled();
   });
 });
