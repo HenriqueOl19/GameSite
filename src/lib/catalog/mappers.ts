@@ -1,4 +1,5 @@
 import { EROTIC_THEME_ID, MAIN_GAME_TYPES } from "@/lib/igdb/constants";
+import { mapStoreIds } from "@/lib/precos/ids";
 import {
   mapDeveloperId,
   mapEngines,
@@ -31,6 +32,7 @@ export const GAME_DETAIL_FIELDS = [
   "similar_games.game_type,similar_games.version_parent,similar_games.platforms.id,similar_games.platforms.platform_family",
   "release_dates.date,release_dates.date_format,release_dates.y,release_dates.m",
   "aggregated_rating,aggregated_rating_count,rating,rating_count,websites.type,websites.url",
+  "external_games.uid,external_games.external_game_source,external_games.url",
   "franchises.id,collections.id,player_perspectives.id,game_engines.name,videos.name,involved_companies.company.id",
   ...["dlcs", "expansions", "standalone_expansions", "remakes", "remasters"].map(
     (k) => `${k}.name,${k}.slug,${k}.cover.image_id,${k}.first_release_date,${k}.themes,${k}.platforms.id,${k}.platforms.platform_family`,
@@ -124,6 +126,7 @@ export function mapGameDetail(
     ratings: mapRatings(raw),
     stores: mapStores(raw),
     officialLinks: mapOfficialLinks(raw),
+    storeIds: mapStoreIds(raw),
     perspectives: mapPerspectives(raw),
     engines: mapEngines(raw),
     videos: mapVideos(raw),
