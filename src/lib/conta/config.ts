@@ -19,7 +19,9 @@ export function authConfigured(env: Env = process.env): boolean {
 
 /** Endereço do site para os retornos do Google/Discord. */
 export function authBaseURL(env: Env, siteUrl: string): string {
-  if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
+  const own = env.BETTER_AUTH_URL?.trim().replace(/\/+$/, "");
+  // Na Vercel, um endereço localhost (copiado do .env.local) quebraria o retorno do Google: vale o do site.
+  if (own && !(env.VERCEL && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(own))) return own;
   return env.VERCEL ? siteUrl : "http://localhost:3000";
 }
 
