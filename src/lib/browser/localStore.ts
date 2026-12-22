@@ -72,5 +72,4 @@ export function createLocalStore<T>(
   return store;
 }
 
-export const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+export { isRecord } from "@/lib/isRecord";

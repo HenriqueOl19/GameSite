@@ -1,5 +1,5 @@
 import type { GameSummary, PlatformFamily } from "@/lib/catalog/types";
-import { isRecord } from "./localStore";
+import { isRecord } from "@/lib/isRecord";
 
 const FAMILIES: PlatformFamily[] = ["pc", "playstation", "xbox", "nintendo", "mobile"];
 const numOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
