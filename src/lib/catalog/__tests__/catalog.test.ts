@@ -9,6 +9,7 @@ vi.mock("@/lib/igdb/client", () => ({
 import {
   buscarJogos,
   explorarJogos,
+  getJogosPorSlugs,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -430,5 +431,25 @@ describe("explorarJogos", () => {
     expect(body).toContain('search "zelda";');
     expect(body).not.toContain("sort ");
     expect(r.hasMore).toBe(false);
+  });
+});
+
+describe("getJogosPorSlugs", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("busca todos de uma vez e devolve na ordem pedida", async () => {
+    igdbQuery.mockResolvedValue([{ id: 2, slug: "hades", name: "Hades" }, { id: 1, slug: "elden-ring", name: "Elden Ring" }]);
+    const games = await getJogosPorSlugs(["elden-ring", "hades", "sumiu"]);
+    const body = bodyFor("games");
+    expect(body).toContain('where slug = ("elden-ring","hades","sumiu")');
+    expect(body).toContain("limit 100");
+    expect(games.map((g) => g.slug)).toEqual(["elden-ring", "hades"]);
+  });
+
+  it("lista vazia não consulta", async () => {
+    expect(await getJogosPorSlugs([])).toEqual([]);
+    expect(igdbQuery).not.toHaveBeenCalled();
   });
 });

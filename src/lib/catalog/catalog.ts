@@ -288,6 +288,19 @@ export async function explorarJogos(
   return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
 }
 
+/** Jogos da lista compartilhada: uma consulta só, na ordem dos slugs (os que sumiram ficam de fora). */
+export async function getJogosPorSlugs(slugs: string[]): Promise<GameSummary[]> {
+  const list = slugs.map(escapeApicalypse).filter(Boolean).slice(0, 100);
+  if (list.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where slug = (${list.map((s) => `"${s}"`).join(",")}) & themes != (42); limit 100;`,
+    { revalidate: REVALIDATE.game },
+  );
+  const bySlug = new Map(raw.map(mapGameSummary).map((g) => [g.slug, g]));
+  return list.flatMap((s) => bySlug.get(s) ?? []);
+}
+
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {
   const term = escapeApicalypse(q);
   if (term.length < 2) return [];

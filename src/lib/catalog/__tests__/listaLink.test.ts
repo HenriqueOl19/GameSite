@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { decodeListLink, encodeListLink, MAX_SHARED } from "../listaLink";
+
+describe("link da lista", () => {
+  it("ida e volta", () => {
+    const items = [{ slug: "elden-ring", status: "quero" as const }, { slug: "hades", status: "zerei" as const }, { slug: "celeste", status: "jogando" as const }];
+    const l = encodeListLink(items);
+    expect(l).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(decodeListLink(l)).toEqual(items);
+  });
+
+  it("base64 inválido ou vazio dá null", () => {
+    expect(decodeListLink("%%%")).toBeNull();
+    expect(decodeListLink("")).toBeNull();
+    expect(decodeListLink(encodeListLink([]))).toBeNull();
+  });
+
+  it("descarta situação desconhecida, slug estranho e repetidos", () => {
+    const raw = Buffer.from("a:q,b:x,../c:z,a:z,d-1:j").toString("base64url");
+    expect(decodeListLink(raw)).toEqual([{ slug: "a", status: "quero" }, { slug: "d-1", status: "jogando" }]);
+  });
+
+  it("corta em 100", () => {
+    const items = Array.from({ length: 150 }, (_, i) => ({ slug: `j${i}`, status: "quero" as const }));
+    expect(decodeListLink(encodeListLink(items))).toHaveLength(MAX_SHARED);
+    expect(MAX_SHARED).toBe(100);
+  });
+});
