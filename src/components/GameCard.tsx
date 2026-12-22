@@ -56,12 +56,12 @@ export function GameCard({
       aria-label={rankLabel}
       className={`group relative w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[4.25rem_minmax(0,1fr)]"}`}
     >
-      {/* Ranking: o número avança um pouco sobre a borda da capa (na frente dela), com contorno escuro
-          para se destacar da arte. A coluna tem largura fixa, então todas as capas ficam do mesmo tamanho. */}
+      {/* Ranking: o número avança um pouco sobre a borda da capa (na frente dela),
+          com uma sombra suave. A coluna tem largura fixa, então todas as capas ficam do mesmo tamanho. */}
       {rank !== undefined && (
         <span
           aria-hidden="true"
-          className="text-brand-gradient pointer-events-none relative z-10 col-start-1 row-start-1 -mr-6 self-end justify-self-end select-none pb-0.5 sm:-mr-7 font-display text-[4.5rem] font-bold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] [-webkit-text-stroke:5px_rgb(9_9_11)] [paint-order:stroke_fill] sm:text-[5.5rem]"
+          className="text-brand-gradient pointer-events-none relative z-10 col-start-1 row-start-1 -mr-6 self-end justify-self-end select-none pb-0.5 sm:-mr-7 font-display text-[4.5rem] font-bold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] sm:text-[5.5rem]"
         >
           {rank}
         </span>

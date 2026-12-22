@@ -88,13 +88,13 @@ describe("GameCard premium", () => {
     expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
   });
 
-  it("o número do ranking avança um pouco sobre a capa, na frente dela e com contorno escuro", () => {
+  it("o número do ranking avança um pouco sobre a capa, na frente dela e sem contorno", () => {
     const { container } = render(<GameCard game={ELDEN} rank={3} />);
     const number = screen.getByText("3");
     const cover = container.querySelector("img")!.parentElement!;
     expect(cover.contains(number)).toBe(false);
     expect(number).toHaveClass("relative", "z-10", "-mr-6");
-    expect(number.className).toMatch(/text-stroke/);
+    expect(number.className).not.toMatch(/text-stroke/);
     expect(cover).toHaveClass("col-start-2");
   });
 });
