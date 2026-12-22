@@ -58,4 +58,17 @@ describe("MobileMenu", () => {
     expect(document.body.style.overflow).toBe("");
     pathname = "/";
   });
+
+  it("o painel abre fora do cabeçalho, cobrindo a tela toda (não fica preso na barra)", () => {
+    render(
+      <header className="backdrop-blur-xl">
+        <MobileMenu />
+      </header>,
+    );
+    open();
+    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    expect(dialog.closest("header")).toBeNull();
+    expect(document.body.contains(dialog)).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+  });
 });

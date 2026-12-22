@@ -11,7 +11,13 @@ const TONE_CLASS: Record<RatingTone, string> = {
   low: "bg-rose-600 text-white",
 };
 
-export function RatingBadge({ rating, className = "" }: { rating: number | null; className?: string }) {
+export function RatingBadge({
+  rating,
+  className = "",
+}: {
+  rating: number | null;
+  className?: string;
+}) {
   const tone = ratingTone(rating);
   if (rating === null || tone === null) return null;
   return (
@@ -36,9 +42,13 @@ export function GameCard({
   badge?: string;
 }) {
   const genre = game.genres[0];
-  const platforms = game.platformFamilies.map((f) => PLATFORM_LABEL[f]).join(", ");
+  const platforms = game.platformFamilies
+    .map((f) => PLATFORM_LABEL[f])
+    .join(", ");
   // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
-  const rankLabel = rank ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}` : undefined;
+  const rankLabel = rank
+    ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}`
+    : undefined;
 
   return (
     <Link
@@ -46,14 +56,6 @@ export function GameCard({
       aria-label={rankLabel}
       className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
     >
-      {rank !== undefined && (
-        <span
-          aria-hidden="true"
-          className="text-brand-gradient pointer-events-none absolute -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none tracking-[-0.08em] opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
-        >
-          {rank}
-        </span>
-      )}
       <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         {game.coverUrl ? (
           <Image
@@ -79,15 +81,30 @@ export function GameCard({
           </span>
         )}
       </div>
-      <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">{game.name}</p>
+      {/* Depois da capa e com z-10: o número fica na frente dela. */}
+      {rank !== undefined && (
+        <span
+          aria-hidden="true"
+          className="text-brand-gradient pointer-events-none absolute z-10 -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none tracking-[-0.08em] opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
+        >
+          {rank}
+        </span>
+      )}
+      <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
+        {game.name}
+      </p>
       {subtitle ? (
-        <p className="truncate text-xs font-medium text-cyan-300/90">{subtitle}</p>
-      ) : (genre || game.year !== null) && (
-        <p className="flex gap-1 truncate text-xs text-zinc-500">
-          {genre && <span className="truncate">{genre}</span>}
-          {genre && game.year !== null && <span aria-hidden="true">·</span>}
-          {game.year !== null && <span>{game.year}</span>}
+        <p className="truncate text-xs font-medium text-cyan-300/90">
+          {subtitle}
         </p>
+      ) : (
+        (genre || game.year !== null) && (
+          <p className="flex gap-1 truncate text-xs text-zinc-500">
+            {genre && <span className="truncate">{genre}</span>}
+            {genre && game.year !== null && <span aria-hidden="true">·</span>}
+            {game.year !== null && <span>{game.year}</span>}
+          </p>
+        )
       )}
       {game.platformFamilies.length > 0 && (
         <p className="mt-1 flex items-center gap-1.5 text-zinc-400">

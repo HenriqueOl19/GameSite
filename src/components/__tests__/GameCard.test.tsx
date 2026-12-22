@@ -87,4 +87,13 @@ describe("GameCard premium", () => {
     render(<GameCard game={{ ...g, platformFamilies: ["pc", "playstation"] }} rank={3} />);
     expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
   });
+
+  it("o número do ranking fica na frente da capa", () => {
+    const { container } = render(<GameCard game={ELDEN} rank={3} />);
+    const number = container.querySelector('[aria-hidden="true"].text-brand-gradient')!;
+    const cover = container.querySelector("img")!.parentElement!;
+    // Vem depois da capa (é desenhado por cima) e tem camada própria acima dela.
+    expect(cover.compareDocumentPosition(number) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(number).toHaveClass("z-10");
+  });
 });
