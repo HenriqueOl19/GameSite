@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { decodeListLink } from "@/lib/catalog/listaLink";
 import { listStore, saveToList } from "@/lib/browser/lista";
 import type { GameSummary } from "@/lib/catalog/types";
 import { MyList } from "../MyList";
@@ -61,5 +62,17 @@ describe("MyList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remover Hades da lista" }));
     expect(listStore.get()?.hades).toBeUndefined();
     expect(screen.queryByRole("link", { name: /Hades/ })).not.toBeInTheDocument();
+  });
+
+  it("'Compartilhar lista' copia o link da lista", async () => {
+    fill();
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    render(<MyList />);
+    fireEvent.click(screen.getByRole("button", { name: "Compartilhar lista" }));
+    await screen.findByText("Link copiado!");
+    const url = new URL((writeText.mock.calls[0] as unknown as [string])[0]);
+    expect(url.pathname).toBe("/lista");
+    expect(decodeListLink(url.searchParams.get("l")!)?.map((i) => i.slug).sort()).toEqual(["celeste", "elden-ring", "hades"]);
   });
 });

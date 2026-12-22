@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GameGrid } from "@/components/GameGrid";
 import { SearchFiltersForm } from "@/components/SearchFiltersForm";
+import { SurpriseLink } from "@/components/SurpriseLink";
 import { explorarJogos } from "@/lib/catalog/catalog";
 import { filtersToParams, parseFilters, type SearchFilters } from "@/lib/catalog/filtros";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
@@ -35,7 +36,9 @@ function activeChips(f: SearchFilters): { label: string; href: string }[] {
 
 export default async function SearchPage({ searchParams }: Props) {
   const now = new Date();
-  const f = parseFilters(await searchParams, now);
+  const params = await searchParams;
+  const f = parseFilters(params, now);
+  const surpriseEmpty = params.surpresa === "vazio";
   const styles = f.q.length >= 2 ? searchStyles(f.q, 10) : [];
   let result: { games: GameSummary[]; hasMore: boolean } | null;
   try {
@@ -51,6 +54,15 @@ export default async function SearchPage({ searchParams }: Props) {
         {f.q ? `Resultados para “${f.q}”` : "Buscar jogos"}
       </h1>
       <SearchFiltersForm filters={f} now={now} />
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <SurpriseLink query={filtersToParams(f)} />
+        <span className="text-xs text-zinc-500">Sorteia um jogo com os filtros acima.</span>
+      </div>
+      {surpriseEmpty && (
+        <p role="status" className="mt-3 rounded-md bg-amber-500/10 p-3 text-sm text-amber-200">
+          Nenhum jogo para sortear com esses filtros.
+        </p>
+      )}
 
       {chips.length > 0 && (
         <ul aria-label="Filtros ativos" className="mt-4 flex flex-wrap gap-2">

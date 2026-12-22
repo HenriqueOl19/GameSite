@@ -9,6 +9,8 @@ vi.mock("@/lib/igdb/client", () => ({
 import {
   buscarJogos,
   explorarJogos,
+  getJogosPorSlugs,
+  sortearJogo,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -430,5 +432,63 @@ describe("explorarJogos", () => {
     expect(body).toContain('search "zelda";');
     expect(body).not.toContain("sort ");
     expect(r.hasMore).toBe(false);
+  });
+});
+
+describe("getJogosPorSlugs", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("busca todos de uma vez e devolve na ordem pedida", async () => {
+    igdbQuery.mockResolvedValue([{ id: 2, slug: "hades", name: "Hades" }, { id: 1, slug: "elden-ring", name: "Elden Ring" }]);
+    const games = await getJogosPorSlugs(["elden-ring", "hades", "sumiu"]);
+    const body = bodyFor("games");
+    expect(body).toContain('where slug = ("elden-ring","hades","sumiu")');
+    expect(body).toContain("limit 100");
+    expect(games.map((g) => g.slug)).toEqual(["elden-ring", "hades"]);
+  });
+
+  it("lista vazia não consulta", async () => {
+    expect(await getJogosPorSlugs([])).toEqual([]);
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("sortearJogo", () => {
+  const NOW3 = new Date("2026-12-22T12:00:00Z");
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("sem filtros sorteia entre os bem avaliados", async () => {
+    igdbQuery.mockResolvedValue([{ slug: "a" }, { slug: "b" }, { slug: "c" }, { slug: "d" }]);
+    expect(await sortearJogo(parseFilters({}, NOW3), NOW3, () => 0.6)).toBe("c");
+    const body = bodyFor("games");
+    expect(body).toContain("total_rating >= 75");
+    expect(body).toContain("total_rating_count >= 20");
+    expect(body).toContain("sort total_rating_count desc");
+    expect(body).toContain("limit 500");
+  });
+
+  it("com filtros usa os filtros, sem o padrão de nota", async () => {
+    igdbQuery.mockResolvedValue([{ slug: "x" }]);
+    expect(await sortearJogo(parseFilters({ plataforma: "nintendo", pt: "1" }, NOW3), NOW3, () => 0.99)).toBe("x");
+    const body = bodyFor("games");
+    expect(body).toContain("platforms.platform_family = 5");
+    expect(body).not.toContain("total_rating >= 75");
+  });
+
+  it("com texto usa search e não usa sort", async () => {
+    igdbQuery.mockResolvedValue([{ slug: "zelda" }]);
+    await sortearJogo(parseFilters({ q: "zelda" }, NOW3), NOW3, () => 0);
+    const body = bodyFor("games");
+    expect(body).toContain('search "zelda"');
+    expect(body).not.toContain("sort ");
+  });
+
+  it("sem resultados dá null", async () => {
+    igdbQuery.mockResolvedValue([]);
+    expect(await sortearJogo(parseFilters({}, NOW3), NOW3, () => 0.5)).toBeNull();
   });
 });

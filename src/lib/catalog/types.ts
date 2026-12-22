@@ -1,3 +1,5 @@
+import type { StoreIds } from "@/lib/precos/types";
+
 export type Tag = { name: string; styleSlug: string | null };
 
 export type PlatformFamily = "pc" | "playstation" | "xbox" | "nintendo" | "mobile";
@@ -60,6 +62,8 @@ export type GameDetail = GameSummary & {
   ratings: Ratings;
   stores: StoreLink[];
   officialLinks: OfficialLink[];
+  /** Ids do jogo em cada loja, para buscar preços. */
+  storeIds: StoreIds;
   perspectives: string[];
   engines: string[];
   videos: GameVideo[];

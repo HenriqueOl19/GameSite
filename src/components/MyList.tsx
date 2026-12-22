@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { LIST_STATUS_LABEL, removeFromList, saveToList, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { GameCard } from "./GameCard";
+import { ShareListButton } from "./ShareListButton";
 
 type Tab = "todos" | ListStatus;
 const TABS: Tab[] = ["todos", "quero", "jogando", "zerei"];
@@ -109,6 +110,9 @@ export function MyList() {
 
   return (
     <>
+      <div className="mt-6">
+        <ShareListButton items={items} />
+      </div>
       <div role="tablist" aria-label="Situação" className="mt-6 flex flex-wrap gap-2">
         {TABS.map((t, i) => {
           const selected = t === tab;

@@ -28,6 +28,7 @@ export const FULL: GameDetail = {
   ratings: { critics: { score: 97, count: 10 }, players: { score: 94, count: 2388 } },
   stores: [],
   officialLinks: [],
+  storeIds: { steam: 1245620, gog: null, gogUrl: null, xbox: "9P3J32CTXLRZ", playstation: "10000333", nintendoUrl: null, appStore: null },
   perspectives: ["Terceira pessoa"],
   engines: ["Dantelion"],
   videos: [{ videoId: "E3Huy2cdih0", label: "Gameplay" }],

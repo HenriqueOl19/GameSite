@@ -288,6 +288,39 @@ export async function explorarJogos(
   return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
 }
 
+/**
+ * "Me surpreenda": sorteia um entre os até 500 jogos mais populares que batem com os filtros.
+ * Sem filtro nenhum, sorteia entre os bem avaliados (nota 75+ com pelo menos 20 avaliações).
+ */
+export async function sortearJogo(f: SearchFilters, now: Date = new Date(), random: () => number = Math.random): Promise<string | null> {
+  const where = [filtersWhere(f, now)].filter(Boolean);
+  if (where.length === 0 && !f.q) where.push("total_rating >= 75 & total_rating_count >= 20");
+  const term = escapeApicalypse(f.q);
+  const search = term ? `search "${term}"; ` : "";
+  const sort = term ? "" : "sort total_rating_count desc; ";
+  const raw = await igdbQuery<{ slug?: unknown }>(
+    "games",
+    `${search}fields slug; where ${[...where, baseFilters()].join(" & ")}; ${sort}limit 500;`,
+    { revalidate: REVALIDATE.search },
+  );
+  const slugs = raw.map((g) => g.slug).filter((x): x is string => typeof x === "string" && x !== "");
+  if (slugs.length === 0) return null;
+  return slugs[Math.min(slugs.length - 1, Math.floor(random() * slugs.length))];
+}
+
+/** Jogos da lista compartilhada: uma consulta só, na ordem dos slugs (os que sumiram ficam de fora). */
+export async function getJogosPorSlugs(slugs: string[]): Promise<GameSummary[]> {
+  const list = slugs.map(escapeApicalypse).filter(Boolean).slice(0, 100);
+  if (list.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where slug = (${list.map((s) => `"${s}"`).join(",")}) & themes != (42); limit 100;`,
+    { revalidate: REVALIDATE.game },
+  );
+  const bySlug = new Map(raw.map(mapGameSummary).map((g) => [g.slug, g]));
+  return list.flatMap((s) => bySlug.get(s) ?? []);
+}
+
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {
   const term = escapeApicalypse(q);
   if (term.length < 2) return [];

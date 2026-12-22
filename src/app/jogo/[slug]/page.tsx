@@ -10,6 +10,7 @@ import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
 import { CompareButton } from "@/components/CompareButton";
+import { RecordView } from "@/components/RecordView";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
@@ -19,7 +20,9 @@ import { getJogo } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { previewDescription } from "@/lib/catalog/preview";
+import { gameJsonLd, jsonLdScript } from "@/lib/catalog/jsonld";
 import type { GameSummary } from "@/lib/catalog/types";
+import { SITE_URL } from "@/lib/site";
 import { traduzirResumo } from "@/lib/translate/deepl";
 
 export const revalidate = 86400;
@@ -74,6 +77,8 @@ export default async function GamePage({ params }: Props) {
 
   return (
     <article className="relative">
+      {/* Dados estruturados para buscadores (schema.org VideoGame). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(gameJsonLd(game, SITE_URL)) }} />
       {/* Fundo "luz ambiente": a arte do jogo bem desfocada, de ponta a ponta da tela,
           desbotando suave em todas as bordas até o preto (sem bordas visíveis). */}
       <div
@@ -143,6 +148,7 @@ export default async function GamePage({ params }: Props) {
               <GameSummaryText text={game.summary} />
             </Suspense>
           )}
+          <RecordView game={summary} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <SaveToListButton game={summary} />
             <CompareButton game={summary} variant="pill" />
@@ -151,7 +157,7 @@ export default async function GamePage({ params }: Props) {
         </div>
       </div>
 
-      <StoreLinks stores={game.stores} officialLinks={game.officialLinks} />
+      <StoreLinks stores={game.stores} officialLinks={game.officialLinks} slug={game.slug} />
 
       <FichaCards
         portuguese={game.portuguese}

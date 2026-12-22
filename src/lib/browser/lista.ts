@@ -1,6 +1,7 @@
 "use client";
 
-import type { GameSummary, PlatformFamily } from "@/lib/catalog/types";
+import type { GameSummary } from "@/lib/catalog/types";
+import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 
 export type ListStatus = "quero" | "jogando" | "zerei";
@@ -10,27 +11,11 @@ type ListMap = Record<string, ListItem>;
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = { quero: "Quero jogar", jogando: "Jogando", zerei: "Zerei" };
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
-const FAMILIES: PlatformFamily[] = ["pc", "playstation", "xbox", "nintendo", "mobile"];
-const numOrNull = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function parseItem(slug: string, v: unknown): ListItem | null {
-  if (!isRecord(v) || typeof v.slug !== "string" || v.slug !== slug || !v.slug) return null;
-  if (typeof v.id !== "number" || typeof v.name !== "string") return null;
-  if (!STATUSES.includes(v.status as ListStatus)) return null;
-  return {
-    id: v.id,
-    slug: v.slug,
-    name: v.name,
-    coverUrl: typeof v.coverUrl === "string" ? v.coverUrl : null,
-    year: numOrNull(v.year),
-    rating: numOrNull(v.rating),
-    genres: Array.isArray(v.genres) ? v.genres.filter((g): g is string => typeof g === "string") : [],
-    platformFamilies: Array.isArray(v.platformFamilies)
-      ? v.platformFamilies.filter((p): p is PlatformFamily => FAMILIES.includes(p as PlatformFamily))
-      : [],
-    status: v.status as ListStatus,
-    addedAt: numOrNull(v.addedAt) ?? 0,
-  };
+  const g = parseGameSummary(v);
+  if (!g || g.slug !== slug || !isRecord(v) || !STATUSES.includes(v.status as ListStatus)) return null;
+  return { ...g, status: v.status as ListStatus, addedAt: typeof v.addedAt === "number" && Number.isFinite(v.addedAt) ? v.addedAt : 0 };
 }
 
 function parseList(raw: unknown): ListMap | null {
@@ -49,14 +34,7 @@ export function saveToList(game: GameSummary, status: ListStatus): void {
   const list = listStore.get() ?? {};
   const prev = list[game.slug];
   const item: ListItem = {
-    id: game.id,
-    slug: game.slug,
-    name: game.name,
-    coverUrl: game.coverUrl,
-    year: game.year,
-    rating: game.rating,
-    genres: game.genres,
-    platformFamilies: game.platformFamilies,
+    ...pickSummary(game),
     status,
     addedAt: prev?.addedAt ?? Date.now(),
   };
