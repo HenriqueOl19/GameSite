@@ -22,3 +22,9 @@ export function authBaseURL(env: Env, siteUrl: string): string {
   if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
   return env.VERCEL ? siteUrl : "http://localhost:3000";
 }
+
+/** "o Google" ou "o Google ou o Discord", para os textos (sem provedor ligado, fala do Google). */
+export function providerNames(providers: Provider[]): string {
+  const list = providers.length ? providers : (["google"] as Provider[]);
+  return list.map((p) => `o ${PROVIDER_LABEL[p]}`).join(" ou ");
+}

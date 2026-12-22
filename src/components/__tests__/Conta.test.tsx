@@ -78,6 +78,7 @@ describe("página Minha conta", () => {
     contaStore.set({ status: "user", providers: ["google"], user: USER });
     render(<ContaPanel />);
     expect(screen.getByText("ana@x.com")).toBeInTheDocument();
+    expect(screen.getByText("Seu nome, e-mail e foto, vindos do Google")).toBeInTheDocument();
     const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
     fireEvent.click(screen.getByRole("button", { name: "Excluir minha conta" }));
     expect(deleteAuthUser).not.toHaveBeenCalled();

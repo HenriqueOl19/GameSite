@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { enabledProviders, providerNames } from "@/lib/conta/config";
 
 export const metadata: Metadata = { title: "Privacidade — GameSite" };
 
@@ -21,7 +22,7 @@ export default function PrivacidadePage() {
 
       <h2 className={H2}>Com conta</h2>
       <p className={P}>
-        Ao entrar com o Google ou o Discord, guardamos seu nome, e-mail e foto (vindos de lá) e os jogos da sua lista, com a situação,
+        Ao entrar com {providerNames(enabledProviders())}, guardamos seu nome, e-mail e foto (vindos de lá) e os jogos da sua lista, com a situação,
         o preço-alvo e os vistos recentemente. Isso serve só para sua lista aparecer em qualquer aparelho. Não recebemos sua senha.
       </p>
       <p className={P}>Um cookie de sessão mantém você conectado. Ao sair, a cópia da lista neste navegador é apagada.</p>

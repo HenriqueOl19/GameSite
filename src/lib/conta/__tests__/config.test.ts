@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authBaseURL, authConfigured, enabledProviders } from "../config";
+import { authBaseURL, authConfigured, enabledProviders, providerNames } from "../config";
 
 const FULL = {
   DATABASE_URL: "postgres://x",
@@ -28,5 +28,13 @@ describe("configuração da conta", () => {
     expect(authBaseURL({ BETTER_AUTH_URL: "http://localhost:3001" }, "https://site.app")).toBe("http://localhost:3001");
     expect(authBaseURL({ VERCEL: "1" }, "https://site.app")).toBe("https://site.app");
     expect(authBaseURL({}, "https://site.app")).toBe("http://localhost:3000");
+  });
+});
+
+describe("providerNames", () => {
+  it("nomeia só os provedores ligados", () => {
+    expect(providerNames(["google"])).toBe("o Google");
+    expect(providerNames(["google", "discord"])).toBe("o Google ou o Discord");
+    expect(providerNames([])).toBe("o Google");
   });
 });

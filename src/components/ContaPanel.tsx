@@ -97,7 +97,7 @@ export function ContaPanel() {
             A <Link href="/minha-lista" className="underline hover:text-white">Minha lista</Link>, com a lista de desejos e os preços-alvo
           </li>
           <li>Os jogos vistos recentemente</li>
-          <li>Seu nome, e-mail e foto, vindos do Google ou do Discord</li>
+          <li>Seu nome, e-mail e foto, vindos {conta.providers.map((p) => `do ${PROVIDER_LABEL[p]}`).join(" ou ")}</li>
         </ul>
         <p className="mt-3 text-xs text-zinc-500">
           Ao sair, a cópia deste navegador é apagada. <Link href="/privacidade" className="underline hover:text-zinc-300">Privacidade</Link>

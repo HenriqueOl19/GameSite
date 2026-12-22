@@ -10,7 +10,7 @@ import { ProviderIcon } from "./ProviderIcon";
 
 const ITEM = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-100 hover:bg-white/10 focus:bg-white/10 focus:outline-none";
 
-/** "Entrar" (Google/Discord) ou a foto da conta com o menu. Some enquanto carrega e com a conta desligada. */
+/** "Entrar" (provedores ligados) ou a foto da conta com o menu. Some enquanto carrega e com a conta desligada. */
 export function AccountButton() {
   const conta = useConta();
   const [open, setOpen] = useState(false);

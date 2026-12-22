@@ -1,4 +1,4 @@
-/** Foto da conta (do Google/Discord) ou a inicial do nome. */
+/** Foto da conta (do provedor de login) ou a inicial do nome. */
 export function Avatar({ name, image, size = "h-8 w-8" }: { name: string; image: string | null; size?: string }) {
   if (image) {
     // eslint-disable-next-line @next/next/no-img-element -- foto externa pequena, sem otimização
