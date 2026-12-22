@@ -10,6 +10,7 @@ import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
 import { CompareButton } from "@/components/CompareButton";
+import { RecordView } from "@/components/RecordView";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
@@ -143,6 +144,7 @@ export default async function GamePage({ params }: Props) {
               <GameSummaryText text={game.summary} />
             </Suspense>
           )}
+          <RecordView game={summary} />
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <SaveToListButton game={summary} />
             <CompareButton game={summary} variant="pill" />
