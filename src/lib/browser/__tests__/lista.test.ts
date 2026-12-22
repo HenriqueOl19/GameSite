@@ -37,6 +37,25 @@ describe("lista no navegador", () => {
     expect(stored().jogos["elden-ring"]).toMatchObject({ status: "zerei", addedAt: 1000 });
   });
 
+  it("preço-alvo: grava, mantém ao trocar a situação e apaga", () => {
+    lista.saveToList(ELDEN, "desejo");
+    lista.setTarget("elden-ring", 15000);
+    expect(stored().jogos["elden-ring"].target).toBe(15000);
+    lista.saveToList(ELDEN, "quero");
+    expect(stored().jogos["elden-ring"].target).toBe(15000);
+    lista.setTarget("elden-ring", null);
+    expect(stored().jogos["elden-ring"].target).toBeUndefined();
+    lista.setTarget("nao-salvo", 100);
+    expect(stored().jogos["nao-salvo"]).toBeUndefined();
+  });
+
+  it("preço-alvo inválido no armazenamento é ignorado", async () => {
+    localStorage.setItem("gamesite:lista", JSON.stringify({ v: 1, jogos: { "elden-ring": { ...ELDEN, status: "desejo", addedAt: 1, target: -5 } } }));
+    vi.resetModules();
+    const fresh = await import("../lista");
+    expect(fresh.listStore.get()?.["elden-ring"]?.target).toBeUndefined();
+  });
+
   it("remover tira o jogo", () => {
     lista.saveToList(ELDEN, "jogando");
     lista.removeFromList("elden-ring");

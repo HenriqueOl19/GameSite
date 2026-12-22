@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { listStore, saveToList, type ListStatus } from "@/lib/browser/lista";
-import { bestDeal } from "@/lib/browser/promocoesDesejos";
+import { listStore, saveToList, setTarget, type ListStatus } from "@/lib/browser/lista";
+import { bestDeal, wishlistAlerts } from "@/lib/browser/promocoesDesejos";
 import type { GameSummary } from "@/lib/catalog/types";
 import type { StorePrice } from "@/lib/precos/types";
 import { MyList } from "../MyList";
@@ -42,6 +42,21 @@ describe("bestDeal", () => {
   });
 });
 
+describe("wishlistAlerts", () => {
+  const item = (slug: string, target?: number) => ({ ...game(slug), status: "desejo" as const, addedAt: 1, target });
+  it("com preço-alvo, avisa quando o menor preço chega nele (mesmo sem promoção)", () => {
+    const a = wishlistAlerts([item("a", 20000)], { a: [price("steam", "Steam", 19990, 19990), price("xbox", "Xbox", 25000, 25000)] });
+    expect(a.a).toMatchObject({ reason: "alvo", price: { store: "steam" } });
+  });
+  it("com preço-alvo acima do preço de hoje, não avisa mesmo com promoção", () => {
+    expect(wishlistAlerts([item("a", 1000)], { a: [price("steam", "Steam", 5000, 10000)] })).toEqual({});
+  });
+  it("sem preço-alvo, avisa na promoção", () => {
+    expect(wishlistAlerts([item("a")], { a: [price("steam", "Steam", 5000, 10000)] }).a).toMatchObject({ reason: "promo" });
+    expect(wishlistAlerts([item("a")], {})).toEqual({});
+  });
+});
+
 describe("aviso de promoção da lista de desejos", () => {
   it("conta só os desejos em promoção e leva à seção", async () => {
     const f = stubPrices({ "d1-hades": [price("steam", "Steam", 2500, 10000)], "d1-celeste": [price("gog", "GOG", 3000, 3000)] });
@@ -78,6 +93,14 @@ describe("aviso de promoção da lista de desejos", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  it("preço-alvo atingido muda o texto do aviso", async () => {
+    stubPrices({ "d6-hades": [price("steam", "Steam", 4000, 4000)] });
+    save("d6-hades", "desejo");
+    setTarget("d6-hades", 5000);
+    render(<WishlistDealsBanner />);
+    expect(await screen.findByRole("status")).toHaveTextContent("1 jogo da sua lista de desejos chegou ao seu preço-alvo.");
+  });
+
   it("selo no menu", async () => {
     stubPrices({ "d4-hades": [price("steam", "Steam", 2500, 10000)] });
     save("d4-hades", "desejo");
@@ -92,5 +115,22 @@ describe("aviso de promoção da lista de desejos", () => {
     const desejos = screen.getByRole("region", { name: "Lista de desejos" });
     await waitFor(() => expect(within(desejos).getByText("-75%")).toBeInTheDocument());
     expect(desejos).toHaveTextContent(/R\$\s74,97 na Steam/);
+  });
+
+  it("na Minha lista: preço de hoje, campo do preço-alvo e aviso 'No seu preço!'", async () => {
+    stubPrices({ "d7-hades": [price("steam", "Steam", 29990, 29990)] });
+    save("d7-hades", "desejo");
+    render(<MyList />);
+    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    await waitFor(() => expect(desejos).toHaveTextContent(/Hoje: R\$\s299,90 na Steam/));
+    const field = within(desejos).getByRole("textbox", { name: "Avisar abaixo de (R$) para D7-HADES" });
+    fireEvent.change(field, { target: { value: "300" } });
+    fireEvent.blur(field);
+    expect(listStore.get()?.["d7-hades"]?.target).toBe(30000);
+    await waitFor(() => expect(within(desejos).getByText("No seu preço!")).toBeInTheDocument());
+    fireEvent.change(field, { target: { value: "abc" } });
+    fireEvent.blur(field);
+    expect(within(desejos).getByText("Digite um valor, como 49,90")).toBeInTheDocument();
+    expect(listStore.get()?.["d7-hades"]?.target).toBe(30000);
   });
 });

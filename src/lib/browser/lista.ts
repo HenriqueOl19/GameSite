@@ -5,7 +5,8 @@ import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 
 export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
-export type ListItem = GameSummary & { status: ListStatus; addedAt: number };
+/** `target`: preço-alvo em centavos (lista de desejos), quando a pessoa define. */
+export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number };
 type ListMap = Record<string, ListItem>;
 
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
@@ -20,7 +21,13 @@ const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 function parseItem(slug: string, v: unknown): ListItem | null {
   const g = parseGameSummary(v);
   if (!g || g.slug !== slug || !isRecord(v) || !STATUSES.includes(v.status as ListStatus)) return null;
-  return { ...g, status: v.status as ListStatus, addedAt: typeof v.addedAt === "number" && Number.isFinite(v.addedAt) ? v.addedAt : 0 };
+  const target = Number.isInteger(v.target) && (v.target as number) > 0 && (v.target as number) <= 9_999_999 ? (v.target as number) : undefined;
+  return {
+    ...g,
+    status: v.status as ListStatus,
+    addedAt: typeof v.addedAt === "number" && Number.isFinite(v.addedAt) ? v.addedAt : 0,
+    ...(target ? { target } : {}),
+  };
 }
 
 function parseList(raw: unknown): ListMap | null {
@@ -42,8 +49,20 @@ export function saveToList(game: GameSummary, status: ListStatus): void {
     ...pickSummary(game),
     status,
     addedAt: prev?.addedAt ?? Date.now(),
+    ...(prev?.target ? { target: prev.target } : {}),
   };
   listStore.set({ ...list, [game.slug]: item });
+}
+
+/** Define (centavos) ou apaga (`null`) o preço-alvo de um jogo já salvo. */
+export function setTarget(slug: string, cents: number | null): void {
+  const list = listStore.get() ?? {};
+  const item = list[slug];
+  if (!item) return;
+  const next: ListItem = { ...item };
+  if (cents === null) delete next.target;
+  else next.target = cents;
+  listStore.set({ ...list, [slug]: next });
 }
 
 export function removeFromList(slug: string): void {
