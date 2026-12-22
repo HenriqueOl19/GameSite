@@ -5,6 +5,7 @@ import { compareStore, setCompare } from "@/lib/browser/comparar";
 import type { GameDetail } from "@/lib/catalog/types";
 
 const getJogo = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (slug: string) => getJogo(slug) }));
 
 import Page, { generateMetadata } from "../page";
@@ -61,15 +62,36 @@ describe("página de comparação", () => {
       return GAMES[slug] ?? null;
     });
     const { unmount } = await renderPage("elden-ring,nao-existe,hades");
-    expect(screen.getAllByRole("columnheader")).toHaveLength(3); // canto + 2 jogos
+    expect(screen.getAllByRole("link", { name: /^Tirar / })).toHaveLength(2);
     unmount();
     await renderPage("elden-ring,quebrado,hades");
-    expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+    expect(screen.getAllByRole("link", { name: /^Tirar / })).toHaveLength(2);
   });
 
-  it("com menos de 2 jogos válidos pede mais", async () => {
+  it("com 1 jogo, mantém o jogo e oferece adicionar outro", async () => {
     await renderPage("elden-ring,nao-existe");
-    expect(screen.getByText("Escolha pelo menos 2 jogos para comparar. Use o botão ⚖ nos cards.")).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("link", { name: "Elden Ring" })).toBeInTheDocument();
+    expect(within(table).getByRole("searchbox", { name: "Adicionar jogo à comparação" })).toBeInTheDocument();
+    expect(screen.getByText("Adicione mais 1 jogo para comparar")).toBeInTheDocument();
+    expect(screen.queryByText(/Escolha pelo menos 2 jogos/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Maior nota")).not.toBeInTheDocument();
+  });
+
+  it("com 2 jogos há lugar para um 3º; com 3, não", async () => {
+    const { unmount } = await renderPage("elden-ring,hades");
+    expect(screen.getByRole("searchbox", { name: "Adicionar jogo à comparação" })).toBeInTheDocument();
+    unmount();
+    GAMES.celeste = { ...HADES, id: 3, slug: "celeste", name: "Celeste" };
+    await renderPage("elden-ring,hades,celeste");
+    expect(screen.queryByRole("searchbox", { name: "Adicionar jogo à comparação" })).not.toBeInTheDocument();
+    delete GAMES.celeste;
+  });
+
+  it("sem nenhum jogo válido pede jogos e oferece a busca", async () => {
+    await renderPage("nao-existe");
+    expect(screen.getByText(/Escolha pelo menos 2 jogos para comparar/)).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Adicionar jogo à comparação" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver jogos em alta" })).toHaveAttribute("href", "/em-alta");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
