@@ -15,7 +15,7 @@ beforeEach(() => {
 
 describe("página inicial", () => {
   it("se o ranking em alta falhar, lança erro para o cache manter a última versão boa", async () => {
-    getHomeData.mockResolvedValue({ heroes: [], top10: [], styleRows: [], evergreen: [game(1)], error: true });
+    getHomeData.mockResolvedValue({ heroes: [], top10: [], styleRows: [], evergreen: [game(1)], friends: [], error: true });
     await expect(Home()).rejects.toThrow();
   });
 
@@ -25,6 +25,7 @@ describe("página inicial", () => {
       top10: [game(1), game(2)],
       styleRows: [],
       evergreen: [game(3)],
+      friends: [game(4)],
       error: false,
     });
     render(await Home());
@@ -33,6 +34,7 @@ describe("página inicial", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Jogo 1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Top 10 em alta" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Sempre populares" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Para jogar com amigos" })).toBeInTheDocument();
   });
 });
 

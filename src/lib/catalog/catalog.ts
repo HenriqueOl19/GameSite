@@ -146,6 +146,12 @@ export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = ne
   return rankByPopularity(candidates, popularity, limit).map(mapGameSummary);
 }
 
+/** Para jogar com amigos: cooperativos já lançados, pelos mais jogados agora. */
+export async function getCooperativos(limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+  const raw = await rankedGames(`game_modes = (3) & first_release_date < ${releasedBy(now)}`, GAME_SUMMARY_FIELDS, limit, 2);
+  return raw.map(mapGameSummary);
+}
+
 export async function getSemprePopulares(limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
   const raw = await rankedGames(`first_release_date < ${recentCutoff(now)}`, GAME_SUMMARY_FIELDS, limit, 1);
   return raw.map(mapGameSummary);

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatHours, GAME_MODE_LABEL } from "@/lib/catalog/ficha";
+import { formatHours, GAME_MODE_LABEL, friendsLines, type FriendsPlay } from "@/lib/catalog/ficha";
 import type { ClassInd, PortugueseSupport, TimeToBeat } from "@/lib/catalog/types";
 
 type Props = {
@@ -7,6 +7,7 @@ type Props = {
   classInd: ClassInd | null;
   timeToBeat: TimeToBeat | null;
   gameModes: number[];
+  friends?: FriendsPlay | null;
 };
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -154,13 +155,29 @@ function GameModesCard({ modes }: { modes: number[] }) {
   );
 }
 
-export function FichaCards({ portuguese, classInd, timeToBeat, gameModes }: Props) {
+function FriendsCard({ friends }: { friends: FriendsPlay }) {
+  return (
+    <Card title="Jogar com amigos">
+      <ul className="space-y-1.5 text-sm text-zinc-200">
+        {friendsLines(friends).map((line) => (
+          <li key={line} className="flex items-start gap-2">
+            <Icon d={MODE_ICON[3]} className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />
+            {line}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+export function FichaCards({ portuguese, classInd, timeToBeat, gameModes, friends = null }: Props) {
   return (
     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <PortugueseCard portuguese={portuguese} />
       {classInd && <ClassIndCard rating={classInd} />}
       {timeToBeat && <TimeToBeatCard time={timeToBeat} />}
       {gameModes.length > 0 && <GameModesCard modes={gameModes} />}
+      {friends && <FriendsCard friends={friends} />}
     </div>
   );
 }

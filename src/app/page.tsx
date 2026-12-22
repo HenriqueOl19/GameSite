@@ -24,6 +24,7 @@ export default async function Home() {
       {data.styleRows.map(({ style, games }) => (
         <GameRow key={style.slug} title={`Em alta em ${style.name}`} games={games} />
       ))}
+      <GameRow title="Para jogar com amigos" games={data.friends} />
       <GameRow title="Sempre populares" games={data.evergreen} />
     </>
   );

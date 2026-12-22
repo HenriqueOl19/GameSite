@@ -16,6 +16,7 @@ import {
   sortearJogo,
   gostoDosJogos,
   getJogosComLojas,
+  getCooperativos,
   getAcabaramDeSair,
   getEmAlta,
   getEmBreve,
@@ -598,5 +599,17 @@ describe("busca: incluso no Game Pass", () => {
     getGamePassIds.mockResolvedValue([]);
     expect(await explorarJogos(parseFilters({ gp: "1" }, NOW4), NOW4)).toEqual({ games: [], hasMore: false });
     expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("getCooperativos", () => {
+  it("cooperativos já lançados, pela popularidade", async () => {
+    igdbQuery.mockReset();
+    mockRanking([1, 2, 3]);
+    const out = await getCooperativos(2, new Date("2026-12-21T00:00:00Z"));
+    const body = igdbQuery.mock.calls.find((c) => c[0] === "games" && String(c[1]).includes("game_modes"))?.[1] as string;
+    expect(body).toContain("game_modes = (3)");
+    expect(body).toContain("first_release_date <");
+    expect(out.map((g) => g.id)).toEqual([2, 3]);
   });
 });

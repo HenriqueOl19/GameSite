@@ -1,5 +1,5 @@
 import "server-only";
-import { getEmAlta, getEmAltaDoEstilo, getSemprePopulares, type TrendingGame } from "./catalog";
+import { getCooperativos, getEmAlta, getEmAltaDoEstilo, getSemprePopulares, type TrendingGame } from "./catalog";
 import { getStyle, HOME_STYLE_SLUGS } from "./styles";
 import type { GameSummary, Style } from "./types";
 
@@ -10,6 +10,8 @@ export type HomeData = {
   top10: GameSummary[];
   styleRows: { style: Style; games: GameSummary[] }[];
   evergreen: GameSummary[];
+  /** Cooperativos populares ("Para jogar com amigos"). */
+  friends: GameSummary[];
   error: boolean;
 };
 
@@ -18,9 +20,10 @@ const ok = <T>(r: PromiseSettledResult<T>, fallback: T): T => (r.status === "ful
 export async function getHomeData(): Promise<HomeData> {
   const styles = HOME_STYLE_SLUGS.map(getStyle).filter((s): s is Style => s !== undefined);
 
-  const [trendingRes, evergreenRes, ...styleRes] = await Promise.allSettled([
+  const [trendingRes, evergreenRes, friendsRes, ...styleRes] = await Promise.allSettled([
     getEmAlta(10),
     getSemprePopulares(20),
+    getCooperativos(20),
     ...styles.map((style) => getEmAltaDoEstilo(style, 20)),
   ]);
 
@@ -32,6 +35,7 @@ export async function getHomeData(): Promise<HomeData> {
       .map((style, i) => ({ style, games: ok(styleRes[i] as PromiseSettledResult<GameSummary[]>, []) }))
       .filter((row) => row.games.length > 0),
     evergreen: ok(evergreenRes as PromiseSettledResult<GameSummary[]>, []),
+    friends: ok(friendsRes as PromiseSettledResult<GameSummary[]>, []),
     error: trendingRes.status === "rejected",
   };
 }

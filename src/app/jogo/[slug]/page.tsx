@@ -164,6 +164,7 @@ export default async function GamePage({ params }: Props) {
         classInd={game.classInd}
         timeToBeat={game.timeToBeat}
         gameModes={game.gameModes}
+        friends={game.friends}
       />
 
       {hasMedia && (

@@ -23,6 +23,7 @@ export const FULL: GameDetail = {
   portuguese: { kind: "pt-BR", interface: true, subtitles: true, audio: false },
   classInd: "16",
   gameModes: [1, 2, 3],
+  friends: null,
   timeToBeat: null,
   release: { timestamp: 1645747200, year: 2022, month: 2, quarter: null, precision: "day" },
   ratings: { critics: { score: 97, count: 10 }, players: { score: 94, count: 2388 } },
