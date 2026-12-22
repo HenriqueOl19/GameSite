@@ -23,6 +23,8 @@ type Params = Record<string, string | string[] | undefined>;
 export const MIN_RATINGS: MinRating[] = [60, 70, 80, 90];
 export const CLASS_IND_ORDER: ClassInd[] = ["L", "10", "12", "14", "16", "18"];
 export const SEARCH_SORTS: SearchSort[] = ["populares", "nota", "recentes"];
+/** Limite da paginação (evita deslocamentos enormes no IGDB). */
+export const MAX_PAGE = 100;
 export const MIN_YEAR = 1980;
 export const maxYear = (now: Date) => now.getUTCFullYear() + 2;
 
@@ -48,7 +50,8 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
   const ordem = first(params.ordem);
   const pagina = Number(first(params.pagina));
   return {
-    q: first(params.q),
+    // Aspas e barras quebrariam o `search "…"` do IGDB; um texto só com elas conta como vazio.
+    q: first(params.q).replace(/["\\]/g, "").trim(),
     platform: parsePlatform(params.plataforma),
     style: getStyle(first(params.estilo)) ?? null,
     from,
@@ -57,7 +60,7 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
     portuguese: first(params.pt) === "1",
     maxAge: (CLASS_IND_ORDER as string[]).includes(classificacao) ? (classificacao as ClassInd) : null,
     sort: (SEARCH_SORTS as string[]).includes(ordem) ? (ordem as SearchSort) : "populares",
-    page: Number.isInteger(pagina) && pagina >= 1 ? pagina : 1,
+    page: Number.isInteger(pagina) && pagina >= 1 ? Math.min(pagina, MAX_PAGE) : 1,
   };
 }
 

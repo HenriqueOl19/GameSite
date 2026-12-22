@@ -47,7 +47,7 @@ export function compareHighlights(games: GameDetail[]): Record<HighlightRow, Set
     critics: best(games, (g) => g.ratings.critics?.score ?? null, "max"),
     players: best(games, (g) => g.ratings.players?.score ?? null, "max"),
     // "Tempo para zerar" mostra a história principal (hastily), como o cartão da página do jogo.
-    time: best(games, (g) => g.timeToBeat?.hastily ?? null, "min"),
+    time: best(games, (g) => g.timeToBeat?.hastily || null, "min"),
     platforms: best(games, (g) => g.platforms.filter((p) => p.available).length || null, "max"),
     portuguese: best(games, (g) => portugueseRank(g.portuguese) || null, "max"),
   };

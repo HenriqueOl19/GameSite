@@ -45,3 +45,8 @@ body {
     display: none;
   }
 }
+
+/* Espaço para a barra de comparação não cobrir o fim da página (altura medida pela barra). */
+body[data-compare-bar="on"] {
+  padding-bottom: calc(var(--compare-bar-h, 7.5rem) + 1rem);
+}

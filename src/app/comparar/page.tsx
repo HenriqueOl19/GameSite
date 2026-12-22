@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CompareAddGame } from "@/components/CompareAddGame";
 import { CompareSync } from "@/components/CompareSync";
 import { ClassIndBadge } from "@/components/FichaCards";
+import { ScaleIcon } from "@/components/icons";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { getJogo } from "@/lib/catalog/catalog";
-import { compareHighlights, parseCompareSlugs, portugueseText, type HighlightRow } from "@/lib/catalog/comparar";
+import { compareHighlights, MAX_COMPARE_SLUGS, parseCompareSlugs, portugueseText, type HighlightRow } from "@/lib/catalog/comparar";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { formatHours, GAME_MODE_LABEL } from "@/lib/catalog/ficha";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
@@ -127,33 +129,42 @@ const ROWS: Row[] = [
 export default async function CompararPage({ searchParams }: Props) {
   const { games, failed } = await loadGames(searchParams);
 
-  if (games.length < 2) {
+  if (games.length === 0 || (failed && games.length < 2)) {
     return (
       <div className="pt-8">
-        {/* Ex.: "Tirar" numa comparação de 2 — a barra passa a mostrar o que sobrou. */}
-        {!failed && <CompareSync items={syncItems(games)} />}
+        {!failed && <CompareSync items={[]} />}
         <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Comparar jogos</h1>
         {failed ? (
           <p className="mt-8 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
         ) : (
-        <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
-          <p className="text-zinc-300">Escolha pelo menos 2 jogos para comparar. Use o botão ⚖ nos cards.</p>
-          <Link
-            href="/em-alta"
-            className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            Ver jogos em alta
-          </Link>
-        </div>
+          <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+            <p className="text-zinc-300">
+              Escolha pelo menos 2 jogos para comparar. Use o botão{" "}
+              <ScaleIcon className="inline h-4 w-4 align-[-2px] text-cyan-300" />
+              <span className="sr-only">(balança)</span> nos cards ou busque abaixo.
+            </p>
+            <div className="mx-auto mt-5 max-w-sm text-left">
+              <CompareAddGame current={[]} />
+            </div>
+            <Link
+              href="/em-alta"
+              className="bg-brand-gradient mt-5 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            >
+              Ver jogos em alta
+            </Link>
+          </div>
         )}
       </div>
     );
   }
 
-  const highlights = compareHighlights(games);
+  // Com 1 jogo só não há com quem comparar: sem destaques.
+  const highlights = games.length >= 2 ? compareHighlights(games) : null;
+  const slugs = games.map((g) => g.slug);
+  const canAdd = games.length < MAX_COMPARE_SLUGS;
   const without = (slug: string) => {
-    const rest = games.filter((g) => g.slug !== slug).map((g) => g.slug);
-    return `/comparar?jogos=${rest.join(",")}`;
+    const rest = slugs.filter((s) => s !== slug);
+    return rest.length ? `/comparar?jogos=${rest.join(",")}` : "/comparar";
   };
 
   return (
@@ -191,6 +202,15 @@ export default async function CompararPage({ searchParams }: Props) {
                   </div>
                 </th>
               ))}
+              {canAdd && (
+                <th scope="col" className="bg-zinc-950/30 p-4 text-left align-top font-normal">
+                  <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-zinc-200">
+                    <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-white/30 text-xs">+</span>
+                    {games.length === 1 ? "Adicione mais 1 jogo para comparar" : "Adicionar um 3º jogo"}
+                  </p>
+                  <CompareAddGame current={slugs} />
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -200,7 +220,7 @@ export default async function CompararPage({ searchParams }: Props) {
                   {row.label}
                 </th>
                 {games.map((g) => {
-                  const hit = row.highlight ? highlights[row.highlight].has(g.id) : false;
+                  const hit = row.highlight && highlights ? highlights[row.highlight].has(g.id) : false;
                   return (
                     <td key={g.id} data-highlight={hit || undefined} className={`p-3 align-top text-zinc-200 ${hit ? "bg-emerald-500/10" : ""}`}>
                       <div>{row.render(g)}</div>
@@ -215,6 +235,7 @@ export default async function CompararPage({ searchParams }: Props) {
                     </td>
                   );
                 })}
+                {canAdd && <td className="border-l border-dashed border-white/10" />}
               </tr>
             ))}
           </tbody>

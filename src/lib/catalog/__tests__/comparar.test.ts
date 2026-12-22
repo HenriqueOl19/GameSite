@@ -50,6 +50,11 @@ describe("compareHighlights", () => {
     expect([...h.time]).toEqual([2]);
   });
 
+  it("tempo 0 conta como ausente (não é destacado)", () => {
+    const h = compareHighlights([make(1, { timeToBeat: ttb(0) }), make(2, { timeToBeat: ttb(20 * 3600) })]);
+    expect([...h.time]).toEqual([2]);
+  });
+
   it("mais plataformas entre as 5 famílias, com empates", () => {
     const h = compareHighlights([
       make(1, { platforms: platforms("pc", "xbox") }),

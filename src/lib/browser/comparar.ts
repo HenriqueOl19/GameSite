@@ -28,12 +28,15 @@ export const compareStore = createLocalStore<CompareItem[]>("gamesite:comparar",
 const pick = ({ id, slug, name, coverUrl }: CompareItem): CompareItem => ({ id, slug, name, coverUrl });
 
 /** Aviso passageiro da barra de comparação (só em memória). */
+export type CompareNotice = { text: string; id: number };
 const noticeListeners = new Set<() => void>();
-let notice: string | null = null;
+let notice: CompareNotice | null = null;
+let noticeSeq = 0;
+/** Cada aviso ganha um id novo, para o leitor de tela anunciar de novo um clique repetido. */
 export const compareNoticeStore = {
   get: () => notice,
   set(next: string | null) {
-    notice = next;
+    notice = next === null ? null : { text: next, id: ++noticeSeq };
     noticeListeners.forEach((cb) => cb());
   },
   subscribe(cb: () => void) {
@@ -41,8 +44,11 @@ export const compareNoticeStore = {
     return () => noticeListeners.delete(cb);
   },
 };
-export const showCompareNotice = (text: string | null) => compareNoticeStore.set(text);
-export function useCompareNotice(): string | null {
+export const showCompareNotice = (text: string | null) => {
+  if (text === null && notice === null) return;
+  compareNoticeStore.set(text);
+};
+export function useCompareNotice(): CompareNotice | null {
   return useSyncExternalStore(compareNoticeStore.subscribe, compareNoticeStore.get, () => null);
 }
 

@@ -28,13 +28,12 @@ export function CardActions({
 
   return (
     <div
-      className={`absolute ${className} z-20 flex flex-col gap-1.5 transition-opacity duration-200 [@media(hover:none)]:opacity-100 ${pinned ? "opacity-100" : "opacity-0 focus-within:opacity-100 group-hover/card:opacity-100"}`}
+      className={`absolute ${className} z-20 flex flex-col gap-1.5 transition-opacity duration-200 [@media(hover:none)]:opacity-100 ${pinned ? "opacity-100" : "opacity-0 focus-within:opacity-100 group-focus-within/card:opacity-100 group-hover/card:opacity-100"}`}
     >
       {showSave && (
       <button
         type="button"
         onClick={() => (saved ? removeFromList(game.slug) : saveToList(game, "quero"))}
-        aria-pressed={saved}
         aria-label={saved ? `Remover ${game.name} da lista` : `Salvar ${game.name} na lista`}
         className={`${ROUND_ACTION} ${saved ? "border-rose-300/70 bg-rose-500/30 text-rose-100" : "border-white/15 bg-zinc-950/70 text-zinc-100 hover:border-rose-300/60 hover:bg-rose-500/15"}`}
       >
