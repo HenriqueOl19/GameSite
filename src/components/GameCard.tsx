@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
+import { CardActions } from "./CardActions";
 import { PlatformIcon } from "./PlatformIcon";
 
 const TONE_CLASS: Record<RatingTone, string> = {
@@ -51,6 +52,7 @@ export function GameCard({
     : undefined;
 
   return (
+    <div className="group/card relative w-full">
     <Link
       href={`/jogo/${game.slug}`}
       aria-label={rankLabel}
@@ -118,5 +120,8 @@ export function GameCard({
         )}
       </div>
     </Link>
+      {/* Ao lado do link (nunca dentro): botões dentro de <a> não são válidos. Com ranking, alinham à capa. */}
+      <CardActions game={game} className={rank === undefined ? "left-2 top-2" : "left-[4.25rem] top-2 sm:left-[5rem]"} />
+    </div>
   );
 }

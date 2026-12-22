@@ -29,7 +29,7 @@ export function ShareButton({ title }: { title: string }) {
   }
 
   return (
-    <div className="mt-5 flex items-center gap-3">
+    <div className="flex items-center gap-3">
       <button
         type="button"
         onClick={share}
