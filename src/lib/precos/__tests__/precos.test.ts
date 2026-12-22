@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cheapest, formatBRL, getPrecos } from "../precos";
+
+vi.mock("next/cache", () => ({ unstable_cache: (fn: (...a: unknown[]) => unknown) => fn }));
+import { cheapest, formatBRL, getPrecos, nintendoBrUrl } from "../precos";
 import type { StorePrice } from "../types";
 
 const price = (store: StorePrice["store"], final: number, free = false): StorePrice => ({ store, label: store, url: "https://x", final, initial: final, discountPercent: 0, free });
@@ -44,4 +46,35 @@ describe("getPrecos", () => {
     expect(await getPrecos({ steam: null, gog: null, gogUrl: null, xbox: null, playstation: null, nintendoUrl: null, appStore: null })).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("as lojas são consultadas sem o cache do fetch (só preço válido vai para o cache)", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    await getPrecos({ steam: 1, gog: null, gogUrl: null, xbox: null, playstation: null, nintendoUrl: null, appStore: null });
+    expect(fetchMock).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cache: "no-store" }));
+  });
 });
+
+describe("nova tentativa", () => {
+  it("tenta de novo uma vez quando o pedido trava; erro HTTP não repete", async () => {
+    const steamBody = JSON.stringify({ "1": { success: true, data: { price_overview: { currency: "BRL", initial: 100, final: 100 } } } });
+    const fetchMock = vi.fn().mockRejectedValueOnce(new DOMException("timeout", "TimeoutError")).mockResolvedValueOnce(new Response(steamBody));
+    vi.stubGlobal("fetch", fetchMock);
+    const ids = { steam: 1, gog: null, gogUrl: null, xbox: null, playstation: null, nintendoUrl: null, appStore: null };
+    expect((await getPrecos(ids)).map((p) => p.store)).toEqual(["steam"]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const http = vi.fn(async () => new Response("", { status: 503 }));
+    vi.stubGlobal("fetch", http);
+    expect(await getPrecos(ids)).toEqual([]);
+    expect(http).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("nintendoBrUrl", () => {
+  it("leva os links da Nintendo para a loja brasileira", () => {
+    expect(nintendoBrUrl("https://www.nintendo.com/store/products/zelda-switch/")).toBe("https://www.nintendo.com/pt-br/store/products/zelda-switch/");
+    expect(nintendoBrUrl("https://www.nintendo.com/us/store/products/zelda-switch/")).toBe("https://www.nintendo.com/pt-br/store/products/zelda-switch/");
+    expect(nintendoBrUrl("https://www.nintendo.com/games/detail/stardew-valley-switch/")).toBe("https://www.nintendo.com/pt-br/store/products/stardew-valley-switch/");
+});
+  });

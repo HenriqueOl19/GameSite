@@ -41,4 +41,14 @@ describe("mapStoreIds", () => {
     expect(mapStoreIds(null)).toEqual({ steam: null, gog: null, gogUrl: null, xbox: null, playstation: null, nintendoUrl: null, appStore: null });
     expect(mapStoreIds({ websites: [{ type: 24, url: "http://inseguro.com" }], external_games: [{ uid: "../x", external_game_source: 36 }] }).playstation).toBeNull();
   });
+
+  it("no Xbox, prefere o jogo externo com link da loja do Xbox", () => {
+    const raw = {
+      external_games: [
+        { uid: "9MWR1NC6VQ6L", external_game_source: 11, url: "https://www.microsoft.com/en-us/p/-1-/9MWR1NC6VQ6L" },
+        { uid: "C3D891Z6TNQM", external_game_source: 11, url: "https://www.xbox.com/en-us/games/store/stardew-valley/C3D891Z6TNQM" },
+      ],
+    };
+    expect(mapStoreIds(raw).xbox).toBe("C3D891Z6TNQM");
+  });
 });

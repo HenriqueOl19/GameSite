@@ -29,7 +29,10 @@ export function mapStoreIds(raw: unknown): StoreIds {
     return typeof w.type === "number" && url ? [{ type: w.type, url }] : [];
   });
   const site = (types: readonly number[]) => sites.find((s) => types.includes(s.type))?.url ?? null;
-  const external = (source: number) => records(r.external_games).find((e) => e.external_game_source === source);
+  const externals = (source: number) => records(r.external_games).filter((e) => e.external_game_source === source);
+  const external = (source: number) => externals(source)[0];
+  // A Microsoft tem várias edições por jogo; a que tem link da loja do Xbox é a do console.
+  const xboxExt = externals(SOURCE.microsoft).sort((a, b) => Number(/xbox\.com/.test(String(b.url))) - Number(/xbox\.com/.test(String(a.url))))[0];
 
   const steamSite = site(SITE.steam)?.pathname.match(/^\/app\/(\d+)/)?.[1];
   const steamExt = external(SOURCE.steam)?.uid;
@@ -46,7 +49,7 @@ export function mapStoreIds(raw: unknown): StoreIds {
     steam: steamRaw ? Number(steamRaw) : null,
     gog: gogExt && typeof gogExt.uid === "string" && /^\d+$/.test(gogExt.uid) ? gogExt.uid : null,
     gogUrl: gogUrl?.href ?? null,
-    xbox: safeId(external(SOURCE.microsoft)?.uid) ?? xboxSite,
+    xbox: xboxSite ?? safeId(xboxExt?.uid),
     playstation: (() => {
       const uid = external(SOURCE.playstation)?.uid;
       return typeof uid === "string" && /^\d+$/.test(uid) ? uid : psSite;

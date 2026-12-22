@@ -151,7 +151,7 @@ export default async function GamePage({ params }: Props) {
         </div>
       </div>
 
-      <StoreLinks stores={game.stores} officialLinks={game.officialLinks} />
+      <StoreLinks stores={game.stores} officialLinks={game.officialLinks} slug={game.slug} />
 
       <FichaCards
         portuguese={game.portuguese}

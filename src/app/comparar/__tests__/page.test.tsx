@@ -6,6 +6,8 @@ import type { GameDetail } from "@/lib/catalog/types";
 
 const getJogo = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const getPrecos = vi.fn();
+vi.mock("@/lib/precos/precos", async () => ({ ...(await vi.importActual<object>("@/lib/precos/formato")), getPrecos: (ids: unknown) => getPrecos(ids) }));
 vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (slug: string) => getJogo(slug) }));
 
 import Page, { generateMetadata } from "../page";
@@ -21,6 +23,8 @@ const HADES: GameDetail = {
 const GAMES: Record<string, GameDetail> = { "elden-ring": FULL, hades: HADES };
 
 beforeEach(() => {
+  getPrecos.mockReset();
+  getPrecos.mockResolvedValue([]);
   getJogo.mockReset();
   getJogo.mockImplementation(async (slug: string) => GAMES[slug] ?? null);
 });
@@ -36,7 +40,7 @@ describe("página de comparação", () => {
     expect(within(table).getByRole("link", { name: "Elden Ring" })).toHaveAttribute("href", "/jogo/elden-ring");
     expect(within(table).getByRole("link", { name: "Hades" })).toHaveAttribute("href", "/jogo/hades");
     expect(within(table).getAllByRole("rowheader").map((th) => th.textContent)).toEqual([
-      "Nota da crítica", "Nota dos jogadores", "Lançamento", "Estúdio", "Plataformas", "Português", "Classificação", "Tempo para zerar", "Modos de jogo", "Estilos",
+      "Nota da crítica", "Nota dos jogadores", "Menor preço", "Lançamento", "Estúdio", "Plataformas", "Português", "Classificação", "Tempo para zerar", "Modos de jogo", "Estilos",
     ]);
   });
 
@@ -139,5 +143,22 @@ describe("página de comparação", () => {
       expect(screen.queryByText(/Escolha pelo menos 2 jogos/)).not.toBeInTheDocument();
       expect(compareStore.get()).toHaveLength(3);
     });
+  });
+
+  it("linha 'Menor preço' com a loja e o destaque 'Mais barato'", async () => {
+    const p = (store: string, label: string, final: number) => ({ store, label, url: "https://x", final, initial: final, discountPercent: 0, free: false });
+    getPrecos.mockResolvedValueOnce([p("steam", "Steam", 17842), p("xbox", "Xbox", 19000)]).mockResolvedValueOnce([p("gog", "GOG", 2499)]);
+    await renderPage("elden-ring,hades");
+    const cells = within(screen.getByRole("row", { name: /Menor preço/ })).getAllByRole("cell");
+    expect(cells[0].textContent?.replace(/\s/g, " ")).toContain("R$ 178,42 na Steam");
+    expect(cells[1].textContent?.replace(/\s/g, " ")).toContain("R$ 24,99 na GOG");
+    expect(cells[1]).toHaveTextContent("Mais barato");
+    expect(cells[0]).not.toHaveTextContent("Mais barato");
+  });
+
+  it("falha dos preços não quebra a comparação", async () => {
+    getPrecos.mockRejectedValue(new Error("fora"));
+    await renderPage("elden-ring,hades");
+    expect(within(screen.getByRole("row", { name: /Menor preço/ })).getAllByRole("cell")[0]).toHaveTextContent("—");
   });
 });

@@ -14,6 +14,8 @@ import { releasePhrase } from "@/lib/catalog/detalhes";
 import { formatHours, GAME_MODE_LABEL } from "@/lib/catalog/ficha";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import type { GameDetail, GameSummary } from "@/lib/catalog/types";
+import { formatBRL, getPrecos } from "@/lib/precos/precos";
+import type { StorePrice } from "@/lib/precos/types";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -40,7 +42,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: games.length >= 2 ? `Comparar: ${games.map((g) => g.name).join(" × ")} — GameSite` : "Comparar jogos — GameSite" };
 }
 
-const HIGHLIGHT_LABEL: Record<HighlightRow, string> = {
+type HighlightKey = HighlightRow | "price";
+
+const HIGHLIGHT_LABEL: Record<HighlightKey, string> = {
+  price: "Mais barato",
   critics: "Maior nota",
   players: "Maior nota",
   time: "Mais curto",
@@ -61,7 +66,9 @@ const toSummary = (g: GameDetail): GameSummary => ({
 
 const empty = <span className="text-zinc-600">—</span>;
 
-type Row = { label: string; highlight?: HighlightRow; render: (g: GameDetail) => ReactNode };
+/** Menor preço de cada jogo (por id); `null` = sem preço nas lojas. */
+type BestPrices = Map<number, StorePrice | null>;
+type Row = { label: string; highlight?: HighlightKey; render: (g: GameDetail, best: BestPrices) => ReactNode };
 
 const ROWS: Row[] = [
   {
@@ -73,6 +80,21 @@ const ROWS: Row[] = [
     label: "Nota dos jogadores",
     highlight: "players",
     render: (g) => (g.ratings.players ? <span className="font-display text-2xl font-bold text-white">{g.ratings.players.score}</span> : empty),
+  },
+  {
+    label: "Menor preço",
+    highlight: "price",
+    render: (g, best) => {
+      const p = best.get(g.id);
+      if (!p) return empty;
+      return (
+        <span>
+          <span className="font-display text-lg font-bold text-white">{p.free ? "Grátis" : formatBRL(p.final)}</span>{" "}
+          <span className="text-zinc-400">na {p.label}</span>
+          {p.discountPercent > 0 && <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{p.discountPercent}%</span>}
+        </span>
+      );
+    },
   },
   { label: "Lançamento", render: (g) => releasePhrase(g.release, new Date()).text || empty },
   { label: "Estúdio", render: (g) => g.developer ?? empty },
@@ -158,8 +180,23 @@ export default async function CompararPage({ searchParams }: Props) {
     );
   }
 
+  // Preços das lojas (cache de 6 h). Uma falha só deixa aquele jogo sem preço.
+  const priceResults = await Promise.allSettled(games.map((g) => getPrecos(g.storeIds)));
+  const best: BestPrices = new Map(
+    games.map((g, i) => {
+      const r = priceResults[i];
+      const list = r.status === "fulfilled" ? r.value : [];
+      return [g.id, list.length ? list.reduce((a, b) => (b.final < a.final ? b : a)) : null];
+    }),
+  );
+  const priced = [...best.entries()].filter((e): e is [number, StorePrice] => e[1] !== null);
+  const minPrice = priced.length ? Math.min(...priced.map(([, p]) => p.final)) : null;
+
   // Com 1 jogo só não há com quem comparar: sem destaques.
-  const highlights = games.length >= 2 ? compareHighlights(games) : null;
+  const highlights: Record<HighlightKey, Set<number>> | null =
+    games.length >= 2
+      ? { ...compareHighlights(games), price: new Set(priced.filter(([, p]) => p.final === minPrice).map(([id]) => id)) }
+      : null;
   const slugs = games.map((g) => g.slug);
   const canAdd = games.length < MAX_COMPARE_SLUGS;
   const without = (slug: string) => {
@@ -223,7 +260,7 @@ export default async function CompararPage({ searchParams }: Props) {
                   const hit = row.highlight && highlights ? highlights[row.highlight].has(g.id) : false;
                   return (
                     <td key={g.id} data-highlight={hit || undefined} className={`p-3 align-top text-zinc-200 ${hit ? "bg-emerald-500/10" : ""}`}>
-                      <div>{row.render(g)}</div>
+                      <div>{row.render(g, best)}</div>
                       {hit && row.highlight && (
                         <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-300">
                           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5" fill="currentColor">
