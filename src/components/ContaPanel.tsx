@@ -1,0 +1,127 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { signInWith } from "@/lib/browser/authClient";
+import { deleteConta, signOutConta, useConta } from "@/lib/browser/conta";
+import { PROVIDER_LABEL } from "@/lib/conta/config";
+import { Avatar } from "./Avatar";
+import { ProviderIcon } from "./ProviderIcon";
+
+const box = "mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6";
+
+/** Conteúdo da página Minha conta (lê a sessão no navegador). */
+export function ContaPanel() {
+  const conta = useConta();
+  const [deleted, setDeleted] = useState(false);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  if (deleted) {
+    return (
+      <p role="status" className={`${box} text-zinc-200`}>
+        Sua conta e os jogos dela foram excluídos.
+      </p>
+    );
+  }
+  if (conta.status === "loading") {
+    return <div role="status" aria-label="Carregando sua conta" className="mt-6 h-40 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  }
+  if (conta.status === "off") {
+    return <p className={`${box} text-zinc-300`}>As contas ainda não estão disponíveis no site. Sua lista continua salva neste navegador.</p>;
+  }
+  if (conta.status === "anon") {
+    return (
+      <section className={box} aria-labelledby="conta-entrar">
+        <h2 id="conta-entrar" className="font-display text-xl font-bold text-white">
+          Entre para levar sua lista para qualquer aparelho
+        </h2>
+        <p className="mt-2 text-sm text-zinc-400">
+          A Minha lista, a lista de desejos, os preços-alvo e os vistos recentemente ficam guardados na sua conta. O que já está neste
+          navegador entra junto no primeiro login.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {conta.providers.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => void signInWith(p)}
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2 text-sm font-bold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+              <ProviderIcon provider={p} className="h-5 w-5" />
+              Entrar com {PROVIDER_LABEL[p]}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  const { user } = conta;
+  const remove = async () => {
+    if (!window.confirm("Excluir sua conta? A lista, a lista de desejos e os vistos guardados nela serão apagados para sempre.")) return;
+    setBusy(true);
+    setError(false);
+    try {
+      await deleteConta();
+      setDeleted(true);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <section className={`${box} flex flex-wrap items-center gap-4`} aria-label="Seus dados">
+        <Avatar name={user.name} image={user.image} size="h-16 w-16" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-xl font-bold text-white">{user.name}</p>
+          <p className="text-sm text-zinc-400">{user.email}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void signOutConta()}
+          className="rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          Sair
+        </button>
+      </section>
+      <section className={box} aria-labelledby="conta-guardado">
+        <h2 id="conta-guardado" className="font-display text-lg font-bold text-white">
+          O que fica na sua conta
+        </h2>
+        <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-zinc-300">
+          <li>
+            A <Link href="/minha-lista" className="underline hover:text-white">Minha lista</Link>, com a lista de desejos e os preços-alvo
+          </li>
+          <li>Os jogos vistos recentemente</li>
+          <li>Seu nome, e-mail e foto, vindos do Google ou do Discord</li>
+        </ul>
+        <p className="mt-3 text-xs text-zinc-500">
+          Ao sair, a cópia deste navegador é apagada. <Link href="/privacidade" className="underline hover:text-zinc-300">Privacidade</Link>
+        </p>
+      </section>
+      <section className={`${box} border-rose-400/20`} aria-labelledby="conta-excluir">
+        <h2 id="conta-excluir" className="font-display text-lg font-bold text-rose-100">
+          Excluir conta
+        </h2>
+        <p className="mt-2 text-sm text-zinc-400">Apaga sua conta e tudo que está guardado nela. Não dá para desfazer.</p>
+        <button
+          type="button"
+          onClick={() => void remove()}
+          disabled={busy}
+          className="mt-4 rounded-full border border-rose-400/50 bg-rose-500/15 px-4 py-1.5 text-sm font-bold text-rose-100 hover:bg-rose-500/25 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          Excluir minha conta
+        </button>
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-rose-300">
+            Não foi possível excluir agora. Tente de novo.
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
