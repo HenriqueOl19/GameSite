@@ -3,11 +3,12 @@
 import type { GameSummary } from "@/lib/catalog/types";
 import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
+import { cloud } from "./nuvem";
 
 export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
 /** `target`: preço-alvo em centavos (lista de desejos), quando a pessoa define. */
 export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number };
-type ListMap = Record<string, ListItem>;
+export type ListMap = Record<string, ListItem>;
 
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
   quero: "Quero jogar",
@@ -52,6 +53,7 @@ export function saveToList(game: GameSummary, status: ListStatus): void {
     ...(prev?.target ? { target: prev.target } : {}),
   };
   listStore.set({ ...list, [game.slug]: item });
+  cloud.saveItem(item);
 }
 
 /** Define (centavos) ou apaga (`null`) o preço-alvo de um jogo já salvo. */
@@ -63,6 +65,7 @@ export function setTarget(slug: string, cents: number | null): void {
   if (cents === null) delete next.target;
   else next.target = cents;
   listStore.set({ ...list, [slug]: next });
+  cloud.saveItem(next);
 }
 
 export function removeFromList(slug: string): void {
@@ -71,6 +74,26 @@ export function removeFromList(slug: string): void {
   const next = { ...list };
   delete next[slug];
   listStore.set(next);
+  cloud.removeItem(slug);
+}
+
+/** Troca a lista inteira (importar uma lista compartilhada). Conectado, a conta acompanha. */
+export function replaceList(next: ListMap): void {
+  const prev = listStore.get() ?? {};
+  listStore.set(next);
+  for (const slug of Object.keys(prev)) if (!(slug in next)) cloud.removeItem(slug);
+  for (const item of Object.values(next)) cloud.saveItem(item);
+}
+
+/** Cópia da conta (vinda do servidor): valida e grava sem reenviar. */
+export function setListFromCloud(items: unknown[]): void {
+  const out: ListMap = {};
+  for (const v of items) {
+    const slug = isRecord(v) && typeof v.slug === "string" ? v.slug : "";
+    const item = slug ? parseItem(slug, v) : null;
+    if (item) out[slug] = item;
+  }
+  listStore.set(out);
 }
 
 export function useList(): ListMap | null {

@@ -3,6 +3,7 @@
 import type { GameSummary } from "@/lib/catalog/types";
 import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
+import { cloud } from "./nuvem";
 
 export type RecentItem = GameSummary & { viewedAt: number };
 export const MAX_RECENT = 12;
@@ -26,11 +27,19 @@ export const recentStore = createLocalStore<RecentItem[]>("gamesite:vistos", par
 /** Põe o jogo no começo, sem repetir, com no máximo 12. */
 export function recordView(game: GameSummary): void {
   const rest = (recentStore.get() ?? []).filter((i) => i.slug !== game.slug);
-  recentStore.set([{ ...pickSummary(game), viewedAt: Date.now() }, ...rest].slice(0, MAX_RECENT));
+  const item = { ...pickSummary(game), viewedAt: Date.now() };
+  recentStore.set([item, ...rest].slice(0, MAX_RECENT));
+  cloud.recordView(item);
 }
 
 export function clearRecent(): void {
   recentStore.set([]);
+  cloud.clearViews();
+}
+
+/** Cópia da conta (vinda do servidor): valida e grava sem reenviar. */
+export function setRecentFromCloud(items: unknown[]): void {
+  recentStore.set(parseRecent({ v: 1, jogos: items }) ?? []);
 }
 
 export function useRecent(): RecentItem[] | null {

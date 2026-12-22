@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { enabledProviders, providerNames } from "@/lib/conta/config";
+
+export const metadata: Metadata = { title: "Privacidade — GameSite" };
+
+const P = "mt-3 text-zinc-300";
+const H2 = "mt-8 font-display text-xl font-bold text-white";
+
+/** O que o site guarda e como apagar (texto simples, LGPD). */
+export default function PrivacidadePage() {
+  return (
+    <article className="max-w-3xl pt-8">
+      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Privacidade</h1>
+      <p className={P}>O GameSite é um projeto sem fins lucrativos. Não tem anúncios e não vende nem compartilha dados.</p>
+
+      <h2 className={H2}>Sem conta</h2>
+      <p className={P}>
+        A Minha lista, os preços-alvo, os vistos recentemente e a comparação ficam só no seu navegador. Nada disso é enviado para o
+        servidor.
+      </p>
+
+      <h2 className={H2}>Com conta</h2>
+      <p className={P}>
+        Ao entrar com {providerNames(enabledProviders())}, guardamos seu nome, e-mail e foto (vindos de lá) e os jogos da sua lista, com a situação,
+        o preço-alvo e os vistos recentemente. Isso serve só para sua lista aparecer em qualquer aparelho. Não recebemos sua senha.
+      </p>
+      <p className={P}>Um cookie de sessão mantém você conectado. Ao sair, a cópia da lista neste navegador é apagada.</p>
+
+      <h2 className={H2}>Apagar seus dados</h2>
+      <p className={P}>
+        Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e
+        tudo que está guardado nela, na hora.
+      </p>
+
+      <h2 className={H2}>De onde vêm os jogos e preços</h2>
+      <p className={P}>
+        Os dados dos jogos vêm do IGDB; os preços, das páginas públicas das lojas. Os links para as lojas não são de afiliado.
+      </p>
+    </article>
+  );
+}

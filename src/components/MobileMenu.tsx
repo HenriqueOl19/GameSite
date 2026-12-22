@@ -135,6 +135,16 @@ export function MobileMenu() {
                       Todos os estilos
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href="/conta"
+                      onClick={close}
+                      aria-current={pathname === "/conta" ? "page" : undefined}
+                      className={linkClass(pathname === "/conta")}
+                    >
+                      Minha conta
+                    </Link>
+                  </li>
                 </ul>
                 <p className="mb-2 mt-6 px-3 text-xs font-bold uppercase tracking-wider text-cyan-300">
                   Estilos populares

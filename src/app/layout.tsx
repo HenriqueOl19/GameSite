@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Space_Grotesk } from "next/font/google";
+import { AccountSync } from "@/components/AccountSync";
 import { CompareBar } from "@/components/CompareBar";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -42,9 +44,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a href="https://www.igdb.com" className="underline hover:text-zinc-300" target="_blank" rel="noreferrer">
             IGDB
           </a>
-          .
+          .{" "}·{" "}
+          <Link href="/privacidade" className="underline hover:text-zinc-300">
+            Privacidade
+          </Link>
         </footer>
         <CompareBar />
+        <AccountSync />
       </body>
     </html>
   );
