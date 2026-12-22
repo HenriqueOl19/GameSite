@@ -61,12 +61,12 @@ describe("GameCard premium", () => {
     expect(screen.getByRole("link").getAttribute("aria-label")).toMatch(/^3º lugar:/);
   });
 
-  it("posição com 2 dígitos ganha mais espaço ao lado da capa", () => {
+  it("o número fica numa coluna própria ao lado da capa (grade), para 1 ou 2 dígitos", () => {
     const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     const { rerender } = render(<GameCard game={g} rank={3} />);
-    expect(screen.getByRole("link")).toHaveClass("pl-10");
+    expect(screen.getByRole("link")).toHaveClass("grid");
     rerender(<GameCard game={g} rank={10} />);
-    expect(screen.getByRole("link")).toHaveClass("pl-16");
+    expect(screen.getByText("10")).toHaveClass("col-start-1");
   });
 
   it("mostra os ícones das plataformas disponíveis e anuncia quais são", () => {
@@ -88,12 +88,13 @@ describe("GameCard premium", () => {
     expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
   });
 
-  it("o número do ranking fica na frente da capa", () => {
+  it("o número do ranking não fica sobre a capa: vem antes dela, fora da área da imagem", () => {
     const { container } = render(<GameCard game={ELDEN} rank={3} />);
-    const number = container.querySelector('[aria-hidden="true"].text-brand-gradient')!;
+    const number = screen.getByText("3");
     const cover = container.querySelector("img")!.parentElement!;
-    // Vem depois da capa (é desenhado por cima) e tem camada própria acima dela.
-    expect(cover.compareDocumentPosition(number) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(number).toHaveClass("z-10");
+    expect(number).not.toHaveClass("absolute");
+    expect(cover.contains(number)).toBe(false);
+    expect(number.compareDocumentPosition(cover) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(cover).toHaveClass("col-start-2");
   });
 });

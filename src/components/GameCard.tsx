@@ -54,9 +54,19 @@ export function GameCard({
     <Link
       href={`/jogo/${game.slug}`}
       aria-label={rankLabel}
-      className={`group relative block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "" : rank >= 10 ? "pl-16" : "pl-10"}`}
+      className={`group relative w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[5.75rem_minmax(0,1fr)]"}`}
     >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+      {/* Ranking: o número fica numa coluna de largura fixa (cabe "50"), encostado na capa e alinhado à base dela,
+          sem cobrir a arte. A largura fixa mantém todas as capas do mesmo tamanho. */}
+      {rank !== undefined && (
+        <span
+          aria-hidden="true"
+          className="text-brand-gradient pointer-events-none col-start-1 row-start-1 self-end justify-self-end select-none pb-0.5 font-display text-[4.5rem] font-bold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] sm:text-[5.5rem]"
+        >
+          {rank}
+        </span>
+      )}
+      <div className="relative col-start-2 row-start-1 aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         {game.coverUrl ? (
           <Image
             src={game.coverUrl}
@@ -81,39 +91,32 @@ export function GameCard({
           </span>
         )}
       </div>
-      {/* Depois da capa e com z-10: o número fica na frente dela. */}
-      {rank !== undefined && (
-        <span
-          aria-hidden="true"
-          className="text-brand-gradient pointer-events-none absolute z-10 -left-1 bottom-10 select-none font-display text-[6.5rem] font-bold leading-none tracking-[-0.08em] opacity-90 [-webkit-text-stroke:1px_rgb(255_255_255/0.15)]"
-        >
-          {rank}
-        </span>
-      )}
-      <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
-        {game.name}
-      </p>
-      {subtitle ? (
-        <p className="truncate text-xs font-medium text-cyan-300/90">
-          {subtitle}
+      <div className="col-start-2 min-w-0">
+        <p className="mt-2.5 truncate text-sm font-semibold text-zinc-100 group-hover:text-white">
+          {game.name}
         </p>
-      ) : (
-        (genre || game.year !== null) && (
-          <p className="flex gap-1 truncate text-xs text-zinc-500">
-            {genre && <span className="truncate">{genre}</span>}
-            {genre && game.year !== null && <span aria-hidden="true">·</span>}
-            {game.year !== null && <span>{game.year}</span>}
+        {subtitle ? (
+          <p className="truncate text-xs font-medium text-cyan-300/90">
+            {subtitle}
           </p>
-        )
-      )}
-      {game.platformFamilies.length > 0 && (
-        <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
-          <span className="sr-only">Disponível em: {platforms}</span>
-          {game.platformFamilies.map((f) => (
-            <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
-          ))}
-        </p>
-      )}
+        ) : (
+          (genre || game.year !== null) && (
+            <p className="flex gap-1 truncate text-xs text-zinc-500">
+              {genre && <span className="truncate">{genre}</span>}
+              {genre && game.year !== null && <span aria-hidden="true">·</span>}
+              {game.year !== null && <span>{game.year}</span>}
+            </p>
+          )
+        )}
+        {game.platformFamilies.length > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
+            <span className="sr-only">Disponível em: {platforms}</span>
+            {game.platformFamilies.map((f) => (
+              <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
+            ))}
+          </p>
+        )}
+      </div>
     </Link>
   );
 }
