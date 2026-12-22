@@ -28,6 +28,9 @@ describe("configuração da conta", () => {
     expect(authBaseURL({ BETTER_AUTH_URL: "http://localhost:3001" }, "https://site.app")).toBe("http://localhost:3001");
     expect(authBaseURL({ VERCEL: "1" }, "https://site.app")).toBe("https://site.app");
     expect(authBaseURL({}, "https://site.app")).toBe("http://localhost:3000");
+    // Na Vercel, um BETTER_AUTH_URL copiado do computador (localhost) quebraria o login: usa o endereço do site.
+    expect(authBaseURL({ VERCEL: "1", BETTER_AUTH_URL: "http://localhost:3000" }, "https://site.app")).toBe("https://site.app");
+    expect(authBaseURL({ VERCEL: "1", BETTER_AUTH_URL: "https://outro.app/" }, "https://site.app")).toBe("https://outro.app");
   });
 });
 
