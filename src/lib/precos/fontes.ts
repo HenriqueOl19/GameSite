@@ -18,10 +18,15 @@ const LABEL: Record<PriceStore, string> = {
   "app-store": "App Store",
 };
 
-/** Monta o preço; o desconto é calculado (as lojas nem sempre informam). */
-function make(store: PriceStore, url: string, final: number, initial: number, free = false): StorePrice {
+/**
+ * Monta o preço; o desconto é calculado (as lojas nem sempre informam).
+ * Preço zerado só vale como "Grátis" quando a loja diz que é grátis: zerado sem isso
+ * costuma ser jogo ainda sem venda, então fica sem preço.
+ */
+function make(store: PriceStore, url: string, final: number, initial: number, free = false): StorePrice | null {
   const base = Math.max(initial, final);
-  const isFree = free || base === 0;
+  if (base === 0 && !free) return null;
+  const isFree = free;
   return {
     store,
     label: LABEL[store],

@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, type ReactNode } from "react";
 import { LIST_STATUS_LABEL, removeFromList, saveToList, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { GameCard } from "./GameCard";
 import { ShareListButton } from "./ShareListButton";
 
-type Tab = "todos" | ListStatus;
-const TABS: Tab[] = ["todos", "quero", "jogando", "zerei"];
-const TAB_LABEL: Record<Tab, string> = { todos: "Todos", ...LIST_STATUS_LABEL };
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
 function ListSkeleton() {
   return (
     <div role="status" aria-label="Carregando sua lista" className="mt-6">
-      <div className="flex gap-2">
-        {[0, 1, 2, 3].map((n) => (
-          <div key={n} className="h-9 w-28 animate-pulse rounded-full bg-zinc-800/70 motion-reduce:animate-none" />
+      <div className="grid grid-cols-3 gap-3">
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="h-28 animate-pulse rounded-2xl bg-zinc-800/70 motion-reduce:animate-none" />
         ))}
       </div>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -62,15 +59,100 @@ function ListEntry({ item }: { item: ListItem }) {
   );
 }
 
+type SectionStyle = {
+  title: string;
+  subtitle: string;
+  empty: string;
+  icon: ReactNode;
+  /** Cor do ícone, do brilho e da contagem. */
+  chip: string;
+  glow: string;
+  bar: string;
+};
+
+const ICON = "h-5 w-5";
+const SECTIONS: Record<ListStatus, SectionStyle> = {
+  jogando: {
+    title: "Jogando agora",
+    subtitle: "O que está rolando no seu controle.",
+    empty: "Nenhum jogo em andamento.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+      </svg>
+    ),
+    chip: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
+    glow: "from-emerald-500/20",
+    bar: "from-emerald-400 to-cyan-400",
+  },
+  quero: {
+    title: "Quero jogar",
+    subtitle: "A fila dos próximos.",
+    empty: "Nada na fila. Use o ♡ nos jogos para salvar.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75v17.1a.75.75 0 0 1-1.18.61L12 18.06l-4.82 3.4A.75.75 0 0 1 6 20.85V3.75Z" />
+      </svg>
+    ),
+    chip: "bg-violet-400/15 text-violet-300 ring-violet-400/30",
+    glow: "from-violet-500/20",
+    bar: "from-violet-400 to-fuchsia-400",
+  },
+  zerei: {
+    title: "Zerei",
+    subtitle: "Missão cumprida.",
+    empty: "Nenhum jogo zerado ainda.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.4 4.96A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1a5 5 0 0 1-3.6-2.94A5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm10 4v3.83A3 3 0 0 0 19 8V7h-2ZM5 7v1a3 3 0 0 0 2 2.83V7H5Z" />
+      </svg>
+    ),
+    chip: "bg-amber-400/15 text-amber-300 ring-amber-400/30",
+    glow: "from-amber-500/20",
+    bar: "from-amber-400 to-orange-400",
+  },
+};
+const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "zerei"];
+const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
+
+function ListSection({ status, items, baseId }: { status: ListStatus; items: ListItem[]; baseId: string }) {
+  const s = SECTIONS[status];
+  const headingId = `${baseId}-h-${status}`;
+  return (
+    <section id={`${baseId}-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
+      <div className="flex items-center gap-3">
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ${s.chip}`}>{s.icon}</span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+              {s.title}
+            </h2>
+            <span className="text-sm font-semibold text-zinc-400">{plural(items.length)}</span>
+          </div>
+          <p className="text-sm text-zinc-500">{s.subtitle}</p>
+        </div>
+      </div>
+      <div aria-hidden="true" className={`mt-4 h-px bg-gradient-to-r ${s.bar} opacity-40`} />
+      {items.length === 0 ? (
+        <p className="mt-5 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-sm text-zinc-500">{s.empty}</p>
+      ) : (
+        <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+          {items.map((item) => (
+            <ListEntry key={item.slug} item={item} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /** Conteúdo da página Minha lista: lê o localStorage no navegador. */
 export function MyList() {
   const list = useList();
-  const [tab, setTab] = useState<Tab>("todos");
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const baseId = useId();
+  const baseId = useId().replace(/:/g, "");
 
   const note = (
-    <p className="mt-10 text-xs text-zinc-500">A lista fica salva neste navegador. Em outro aparelho, a lista é outra.</p>
+    <p className="mt-12 text-xs text-zinc-500">A lista fica salva neste navegador. Em outro aparelho, a lista é outra.</p>
   );
 
   if (list === null) return <ListSkeleton />;
@@ -93,62 +175,38 @@ export function MyList() {
     );
   }
 
-  const count = (t: Tab) => (t === "todos" ? items.length : items.filter((i) => i.status === t).length);
-  const shown = tab === "todos" ? items : items.filter((i) => i.status === tab);
-
-  const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    let next = index + delta;
-    if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = TABS.length - 1;
-    else if (!delta) return;
-    e.preventDefault();
-    next = (next + TABS.length) % TABS.length;
-    setTab(TABS[next]);
-    tabRefs.current[next]?.focus();
-  };
+  const byStatus = (st: ListStatus) => items.filter((i) => i.status === st);
 
   return (
     <>
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-zinc-400">{plural(items.length)} salvos</p>
         <ShareListButton items={items} />
       </div>
-      <div role="tablist" aria-label="Situação" className="mt-6 flex flex-wrap gap-2">
-        {TABS.map((t, i) => {
-          const selected = t === tab;
-          return (
-            <button
-              key={t}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${t}`}
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setTab(t)}
-              onKeyDown={(e) => onKey(e, i)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-                selected ? "border-violet-400/70 bg-violet-500/20 text-white" : "border-white/10 bg-white/5 text-zinc-300 hover:text-white"
-              }`}
-            >
-              {TAB_LABEL[t]} ({count(t)})
-            </button>
-          );
-        })}
-      </div>
-      <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${tab}`} className="mt-6">
-        {shown.length === 0 ? (
-          <p className="text-zinc-400">Nenhum jogo nesta situação.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-            {shown.map((item) => (
-              <ListEntry key={item.slug} item={item} />
-            ))}
-          </ul>
-        )}
+      <nav aria-label="Resumo da lista" className="mt-5">
+        <ul className="grid grid-cols-3 gap-3">
+          {SECTION_ORDER.map((st) => {
+            const s = SECTIONS[st];
+            return (
+              <li key={st}>
+                <a
+                  href={`#${baseId}-${st}`}
+                  aria-label={`${s.title}: ${plural(byStatus(st).length)}`}
+                  className={`group relative block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${s.glow} to-transparent p-3 transition-colors hover:border-white/25 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:p-4`}
+                >
+                  <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ${s.chip}`}>{s.icon}</span>
+                  <span className="font-display mt-3 block text-2xl font-bold text-white sm:text-3xl">{byStatus(st).length}</span>
+                  <span className="block truncate text-xs font-semibold text-zinc-300 sm:text-sm">{s.title}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="mt-10 space-y-12">
+        {SECTION_ORDER.map((st) => (
+          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} />
+        ))}
       </div>
       {note}
     </>
