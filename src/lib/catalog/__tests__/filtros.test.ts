@@ -14,6 +14,8 @@ describe("parseFilters", () => {
       to: null,
       minRating: null,
       portuguese: false,
+      friends: null,
+      gamePass: false,
       maxAge: null,
       sort: "populares",
       page: 1,
@@ -40,6 +42,11 @@ describe("parseFilters", () => {
     expect(parseFilters({ ate: "2029" }, NOW).to).toBeNull();
   });
 
+  it("lê 'Com amigos' e 'Game Pass'", () => {
+    expect(parseFilters({ amigos: "sofa", gp: "1" }, NOW)).toMatchObject({ friends: "sofa", gamePass: true });
+    expect(parseFilters({ amigos: "x", gp: "sim" }, NOW)).toMatchObject({ friends: null, gamePass: false });
+  });
+
   it("ano 'de' maior que 'até' troca os dois", () => {
     expect(parseFilters({ de: "2024", ate: "2020" }, NOW)).toMatchObject({ from: 2020, to: 2024 });
   });
@@ -58,6 +65,13 @@ describe("filtersWhere", () => {
     expect(w).toContain("age_ratings.rating_category = (28,29,30)");
   });
 
+  it("com amigos: cooperativo, mesmo sofá, online", () => {
+    const w = (amigos: string) => filtersWhere(parseFilters({ amigos }, NOW), NOW);
+    expect(w("coop")).toBe("game_modes = (3)");
+    expect(w("sofa")).toBe("(multiplayer_modes.offlinecoop = true | multiplayer_modes.splitscreen = true)");
+    expect(w("online")).toBe("(multiplayer_modes.onlinecoop = true | multiplayer_modes.onlinemax > 1)");
+  });
+
   it("sem filtros, vazio", () => {
     expect(filtersWhere(parseFilters({}, NOW), NOW)).toBe("");
   });
@@ -72,6 +86,9 @@ describe("filtersToParams", () => {
   it("tira um filtro e escolhe a página", () => {
     expect(filtersToParams(f, { platform: null })).toBe("q=zelda&nota=80");
     expect(filtersToParams(f, { page: 2 })).toBe("q=zelda&plataforma=nintendo&nota=80&pagina=2");
+  });
+  it("amigos e Game Pass na URL", () => {
+    expect(filtersToParams(parseFilters({ pt: "1", amigos: "online", gp: "1", classificacao: "L" }, NOW))).toBe("pt=1&amigos=online&gp=1&classificacao=L");
   });
   it("todos os campos", () => {
     const all = parseFilters({ estilo: "rpg", de: "2020", ate: "2024", pt: "1", classificacao: "L", ordem: "recentes" }, NOW);

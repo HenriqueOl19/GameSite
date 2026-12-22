@@ -4,6 +4,14 @@ import type { ClassInd, PlatformFamily, Style } from "./types";
 
 export type SearchSort = "populares" | "nota" | "recentes";
 export type MinRating = 60 | 70 | 80 | 90;
+/** Jogar com amigos: cooperativo, no mesmo sofá (local ou tela dividida) ou online. */
+export type FriendsMode = "coop" | "sofa" | "online";
+export const FRIENDS_LABEL: Record<FriendsMode, string> = { coop: "Cooperativo", sofa: "No mesmo sofá", online: "Online" };
+const FRIENDS_WHERE: Record<FriendsMode, string> = {
+  coop: "game_modes = (3)",
+  sofa: "(multiplayer_modes.offlinecoop = true | multiplayer_modes.splitscreen = true)",
+  online: "(multiplayer_modes.onlinecoop = true | multiplayer_modes.onlinemax > 1)",
+};
 
 export type SearchFilters = {
   q: string;
@@ -13,6 +21,9 @@ export type SearchFilters = {
   to: number | null;
   minRating: MinRating | null;
   portuguese: boolean;
+  friends: FriendsMode | null;
+  /** Só jogos do catálogo do Game Pass (a lista vem da Microsoft; ver catalog.ts). */
+  gamePass: boolean;
   maxAge: ClassInd | null;
   sort: SearchSort;
   page: number;
@@ -58,6 +69,8 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
     to,
     minRating: (MIN_RATINGS as number[]).includes(nota) ? (nota as MinRating) : null,
     portuguese: first(params.pt) === "1",
+    friends: Object.hasOwn(FRIENDS_LABEL, first(params.amigos)) ? (first(params.amigos) as FriendsMode) : null,
+    gamePass: first(params.gp) === "1",
     maxAge: (CLASS_IND_ORDER as string[]).includes(classificacao) ? (classificacao as ClassInd) : null,
     sort: (SEARCH_SORTS as string[]).includes(ordem) ? (ordem as SearchSort) : "populares",
     page: Number.isInteger(pagina) && pagina >= 1 ? Math.min(pagina, MAX_PAGE) : 1,
@@ -75,6 +88,8 @@ export function filtersToParams(f: SearchFilters, overrides: Partial<SearchFilte
   if (v.to !== null) p.set("ate", String(v.to));
   if (v.minRating !== null) p.set("nota", String(v.minRating));
   if (v.portuguese) p.set("pt", "1");
+  if (v.friends) p.set("amigos", v.friends);
+  if (v.gamePass) p.set("gp", "1");
   if (v.maxAge) p.set("classificacao", v.maxAge);
   if (v.sort !== "populares") p.set("ordem", v.sort);
   if (v.page > 1) p.set("pagina", String(v.page));
@@ -91,6 +106,7 @@ export function filtersWhere(f: SearchFilters, now: Date = new Date()): string {
   if (f.to !== null) parts.push(`first_release_date < ${Date.UTC(f.to + 1, 0, 1) / 1000}`);
   if (f.minRating !== null) parts.push(`total_rating >= ${f.minRating}`);
   if (f.portuguese) parts.push(`language_supports.language = ${PORTUGUESE_BR_LANGUAGE}`);
+  if (f.friends) parts.push(FRIENDS_WHERE[f.friends]);
   if (f.maxAge) {
     const ids = CLASS_IND_ORDER.slice(0, CLASS_IND_ORDER.indexOf(f.maxAge) + 1).map((c) => CLASS_IND_CATEGORY[c]);
     parts.push(`age_ratings.rating_category = (${ids.join(",")})`);

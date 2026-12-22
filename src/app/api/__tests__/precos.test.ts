@@ -5,6 +5,8 @@ const getJogo = vi.fn();
 const getPrecos = vi.fn();
 vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (s: string) => getJogo(s) }));
 vi.mock("@/lib/precos/precos", () => ({ getPrecos: (ids: unknown) => getPrecos(ids) }));
+const getAssinaturas = vi.fn();
+vi.mock("@/lib/precos/assinaturas", () => ({ getAssinaturas: (ids: unknown) => getAssinaturas(ids) }));
 
 import { GET } from "../precos/route";
 
@@ -14,6 +16,8 @@ const STEAM = { store: "steam", label: "Steam", url: "https://store.steampowered
 beforeEach(() => {
   getJogo.mockReset();
   getPrecos.mockReset();
+  getAssinaturas.mockReset();
+  getAssinaturas.mockResolvedValue([]);
 });
 
 describe("GET /api/precos", () => {
@@ -28,15 +32,24 @@ describe("GET /api/precos", () => {
     getPrecos.mockResolvedValue([STEAM]);
     const res = await call("?jogo=elden-ring");
     expect(getPrecos).toHaveBeenCalledWith(FULL.storeIds);
-    expect(await res.json()).toEqual({ prices: [STEAM] });
+    expect(await res.json()).toEqual({ prices: [STEAM], subscriptions: [] });
     expect(res.headers.get("Cache-Control")).toContain("s-maxage=21600");
+  });
+
+  it("traz as assinaturas do jogo; assinatura que falha some", async () => {
+    getJogo.mockResolvedValue(FULL);
+    getPrecos.mockResolvedValue([STEAM]);
+    getAssinaturas.mockResolvedValue(["game-pass"]);
+    expect((await (await call("?jogo=elden-ring")).json()).subscriptions).toEqual(["game-pass"]);
+    getAssinaturas.mockRejectedValue(new Error("fora"));
+    expect((await (await call("?jogo=elden-ring")).json())).toEqual({ prices: [STEAM], subscriptions: [] });
   });
 
   it("falha do IGDB dá lista vazia sem cache", async () => {
     getJogo.mockRejectedValue(new Error("fora"));
     const res = await call("?jogo=elden-ring");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ prices: [] });
+    expect(await res.json()).toEqual({ prices: [], subscriptions: [] });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
@@ -44,7 +57,7 @@ describe("GET /api/precos", () => {
     getJogo.mockResolvedValue(FULL);
     getPrecos.mockResolvedValue([]);
     const res = await call("?jogo=elden-ring");
-    expect(await res.json()).toEqual({ prices: [] });
+    expect(await res.json()).toEqual({ prices: [], subscriptions: [] });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 });

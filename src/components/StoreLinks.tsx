@@ -1,7 +1,7 @@
 import type { OfficialLink, StoreId, StoreLink } from "@/lib/catalog/types";
 import { ExternalLink } from "./ExternalStoreLink";
 import type { PriceStore } from "@/lib/precos/types";
-import { ExtraPriceStores, PriceNote, PricesProvider, PriceTag } from "./StorePrices";
+import { ExtraPriceStores, PriceNote, PricesProvider, PriceTag, SubscriptionBadges } from "./StorePrices";
 
 const PRICED: StoreId[] = ["steam", "gog", "playstation", "xbox", "nintendo", "app-store"];
 
@@ -28,6 +28,7 @@ export function StoreLinks({ stores, officialLinks, slug }: { stores: StoreLink[
         </ul>
       )}
       <PriceNote />
+      <SubscriptionBadges />
       {officialLinks.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label="Links oficiais">
           {officialLinks.map((l) => (

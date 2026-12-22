@@ -51,6 +51,14 @@ describe("página de busca com filtros", () => {
     expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute("href", "/busca");
   });
 
+  it("filtros 'Com amigos' e 'Game Pass' no formulário e nas etiquetas", async () => {
+    await renderPage({ amigos: "sofa", gp: "1" });
+    expect(screen.getByRole("combobox", { name: "Com amigos" })).toHaveValue("sofa");
+    expect(screen.getByRole("checkbox", { name: "Incluso no Game Pass" })).toBeChecked();
+    expect(screen.getByRole("link", { name: "Remover filtro: No mesmo sofá" })).toHaveAttribute("href", "/busca?gp=1");
+    expect(screen.getByRole("link", { name: "Remover filtro: Game Pass" })).toHaveAttribute("href", "/busca?amigos=sofa");
+  });
+
   it("Carregar mais leva à próxima página com os mesmos filtros", async () => {
     explorarJogos.mockResolvedValue({ games: [game(1, "Hades")], hasMore: true });
     await renderPage({ plataforma: "pc" });

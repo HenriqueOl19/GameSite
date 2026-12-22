@@ -9,6 +9,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const getPrecos = vi.fn();
 vi.mock("@/lib/precos/precos", async () => ({ ...(await vi.importActual<object>("@/lib/precos/formato")), getPrecos: (ids: unknown) => getPrecos(ids) }));
 vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (slug: string) => getJogo(slug) }));
+const getAssinaturas = vi.fn();
+vi.mock("@/lib/precos/assinaturas", () => ({ getAssinaturas: (ids: unknown) => getAssinaturas(ids) }));
 
 import Page, { generateMetadata } from "../page";
 
@@ -25,6 +27,8 @@ const GAMES: Record<string, GameDetail> = { "elden-ring": FULL, hades: HADES };
 beforeEach(() => {
   getPrecos.mockReset();
   getPrecos.mockResolvedValue([]);
+  getAssinaturas.mockReset();
+  getAssinaturas.mockResolvedValue([]);
   getJogo.mockReset();
   getJogo.mockImplementation(async (slug: string) => GAMES[slug] ?? null);
 });
@@ -40,7 +44,7 @@ describe("página de comparação", () => {
     expect(within(table).getByRole("link", { name: "Elden Ring" })).toHaveAttribute("href", "/jogo/elden-ring");
     expect(within(table).getByRole("link", { name: "Hades" })).toHaveAttribute("href", "/jogo/hades");
     expect(within(table).getAllByRole("rowheader").map((th) => th.textContent)).toEqual([
-      "Nota da crítica", "Nota dos jogadores", "Menor preço", "Lançamento", "Estúdio", "Plataformas", "Português", "Classificação", "Tempo para zerar", "Modos de jogo", "Estilos",
+      "Nota da crítica", "Nota dos jogadores", "Menor preço", "Assinaturas", "Lançamento", "Estúdio", "Plataformas", "Português", "Classificação", "Tempo para zerar", "Modos de jogo", "Estilos",
     ]);
   });
 
@@ -144,6 +148,15 @@ describe("página de comparação", () => {
       expect(screen.queryByText(/Escolha pelo menos 2 jogos/)).not.toBeInTheDocument();
       expect(compareStore.get()).toHaveLength(3);
     });
+  });
+
+  it("linha 'Assinaturas' com os selos; sem assinatura, traço", async () => {
+    getAssinaturas.mockResolvedValueOnce(["game-pass", "ps-plus"]).mockResolvedValueOnce([]);
+    await renderPage("elden-ring,hades");
+    const cells = within(screen.getByRole("row", { name: /Assinaturas/ })).getAllByRole("cell");
+    expect(cells[0]).toHaveTextContent("Game Pass");
+    expect(cells[0]).toHaveTextContent("PS Plus Extra");
+    expect(cells[1]).toHaveTextContent("—");
   });
 
   it("linha 'Menor preço' com a loja e o destaque 'Mais barato'", async () => {

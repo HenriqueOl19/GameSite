@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CLASS_IND_ORDER, MIN_RATINGS, MIN_YEAR, maxYear, type SearchFilters } from "@/lib/catalog/filtros";
+import { CLASS_IND_ORDER, MIN_RATINGS, MIN_YEAR, maxYear, type SearchFilters, FRIENDS_LABEL, type FriendsMode } from "@/lib/catalog/filtros";
 import { PLATFORM_FAMILIES, PLATFORM_LABEL, platformSlug } from "@/lib/catalog/platforms";
 import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
@@ -88,9 +88,22 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
           {f.q && <input type="hidden" name="ordem" value={f.sort} />}
           {f.q && <p id="f-ordem-dica" className="mt-1 text-xs text-zinc-500">Com texto, a ordem é por relevância</p>}
         </div>
+        <div>
+          <label htmlFor="f-amigos" className={label}>Com amigos</label>
+          <select id="f-amigos" name="amigos" defaultValue={f.friends ?? ""} className={field}>
+            <option value="">Qualquer</option>
+            {(Object.keys(FRIENDS_LABEL) as FriendsMode[]).map((m) => (
+              <option key={m} value={m}>{FRIENDS_LABEL[m]}</option>
+            ))}
+          </select>
+        </div>
         <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200 sm:col-span-2">
           <input type="checkbox" name="pt" value="1" defaultChecked={f.portuguese} className="h-4 w-4 accent-violet-500" />
           Com português (interface, legenda ou áudio)
+        </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200">
+          <input type="checkbox" name="gp" value="1" defaultChecked={f.gamePass} className="h-4 w-4 accent-violet-500" />
+          Incluso no Game Pass
         </label>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">

@@ -15,7 +15,9 @@ import { formatHours, GAME_MODE_LABEL } from "@/lib/catalog/ficha";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import type { GameDetail, GameSummary } from "@/lib/catalog/types";
 import { formatBRL, getPrecos } from "@/lib/precos/precos";
-import type { StorePrice } from "@/lib/precos/types";
+import { getAssinaturas } from "@/lib/precos/assinaturas";
+import type { StorePrice, Subscription } from "@/lib/precos/types";
+import { SubscriptionBadge } from "@/components/StorePrices";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -72,7 +74,8 @@ const empty = <span className="text-zinc-600">—</span>;
 
 /** Menor preço de cada jogo (por id); `null` = sem preço nas lojas. */
 type BestPrices = Map<number, StorePrice | null>;
-type Row = { label: string; highlight?: HighlightKey; render: (g: GameDetail, best: BestPrices) => ReactNode };
+type Subs = Map<number, Subscription[]>;
+type Row = { label: string; highlight?: HighlightKey; render: (g: GameDetail, best: BestPrices, subs: Subs) => ReactNode };
 
 const ROWS: Row[] = [
   {
@@ -96,6 +99,20 @@ const ROWS: Row[] = [
           <span className="font-display text-lg font-bold text-white">{p.free ? "Grátis" : formatBRL(p.final)}</span>{" "}
           <span className="text-zinc-400">na {p.label}</span>
           {p.discountPercent > 0 && <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{p.discountPercent}%</span>}
+        </span>
+      );
+    },
+  },
+  {
+    label: "Assinaturas",
+    render: (g, _best, subs) => {
+      const list = subs.get(g.id) ?? [];
+      if (list.length === 0) return empty;
+      return (
+        <span className="flex flex-wrap gap-1.5">
+          {list.map((s) => (
+            <SubscriptionBadge key={s} subscription={s} short />
+          ))}
         </span>
       );
     },
@@ -186,9 +203,12 @@ export default async function CompararPage({ searchParams }: Props) {
 
   // Preços das lojas (cache de 6 h). Uma falha só deixa aquele jogo sem preço.
   // Até 3 s: uma loja travada não segura a página (o jogo fica sem preço nesta visita).
-  const withTimeout = (p: Promise<StorePrice[]>) =>
-    Promise.race([p, new Promise<StorePrice[]>((resolve) => setTimeout(() => resolve([]), PRICE_WAIT_MS))]);
-  const priceResults = await Promise.allSettled(games.map((g) => withTimeout(getPrecos(g.storeIds))));
+  const withTimeout = <T,>(p: Promise<T[]>) => Promise.race([p, new Promise<T[]>((resolve) => setTimeout(() => resolve([]), PRICE_WAIT_MS))]);
+  const [priceResults, subResults] = await Promise.all([
+    Promise.allSettled(games.map((g) => withTimeout(getPrecos(g.storeIds)))),
+    Promise.allSettled(games.map((g) => withTimeout(getAssinaturas(g.storeIds)))),
+  ]);
+  const subs: Subs = new Map(games.map((g, i) => [g.id, subResults[i].status === "fulfilled" ? subResults[i].value : []]));
   const best: BestPrices = new Map(
     games.map((g, i) => {
       const r = priceResults[i];
@@ -267,7 +287,7 @@ export default async function CompararPage({ searchParams }: Props) {
                   const hit = row.highlight && highlights ? highlights[row.highlight].has(g.id) : false;
                   return (
                     <td key={g.id} data-highlight={hit || undefined} className={`p-3 align-top text-zinc-200 ${hit ? "bg-emerald-500/10" : ""}`}>
-                      <div>{row.render(g, best)}</div>
+                      <div>{row.render(g, best, subs)}</div>
                       {hit && row.highlight && (
                         <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-emerald-300">
                           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5" fill="currentColor">
