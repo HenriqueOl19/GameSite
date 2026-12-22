@@ -74,4 +74,14 @@ describe("página de busca com filtros", () => {
     const { container } = await renderPage({ q: "zelda", ordem: "nota" });
     expect(container.querySelector('input[type="hidden"][name="ordem"]')).toHaveValue("nota");
   });
+
+  it("'Me surpreenda' leva os filtros atuais para o sorteio", async () => {
+    await renderPage({ plataforma: "pc", nota: "80" });
+    expect(screen.getByRole("link", { name: "Me surpreenda" })).toHaveAttribute("href", "/surpresa?plataforma=pc&nota=80");
+  });
+
+  it("sorteio sem resultado mostra o aviso", async () => {
+    await renderPage({ plataforma: "pc", surpresa: "vazio" });
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhum jogo para sortear com esses filtros.");
+  });
 });
