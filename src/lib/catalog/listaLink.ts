@@ -30,7 +30,7 @@ export function decodeListLink(value: string): SharedItem[] | null {
   const seen = new Set<string>();
   for (const part of text.split(",")) {
     const [slug, code] = part.split(":");
-    const status = FROM_CODE[code];
+    const status = Object.hasOwn(FROM_CODE, code) ? FROM_CODE[code] : undefined;
     if (!slug || !status || !SLUG.test(slug) || slug.length > 120 || seen.has(slug)) continue;
     seen.add(slug);
     out.push({ slug, status });

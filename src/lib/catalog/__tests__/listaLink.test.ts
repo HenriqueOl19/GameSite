@@ -25,4 +25,10 @@ describe("link da lista", () => {
     expect(decodeListLink(encodeListLink(items))).toHaveLength(MAX_SHARED);
     expect(MAX_SHARED).toBe(100);
   });
+
+  it("códigos que são nomes de propriedades do objeto não passam", () => {
+    for (const code of ["constructor", "toString", "valueOf", "__proto__"]) {
+      expect(decodeListLink(Buffer.from(`minecraft:${code}`).toString("base64url"))).toBeNull();
+    }
+  });
 });

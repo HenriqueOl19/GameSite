@@ -55,6 +55,16 @@ describe("getPrecos", () => {
   });
 });
 
+describe("Steam grátis", () => {
+  it("pede o campo is_free à Steam (com só price_overview, jogo grátis vem vazio)", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ "570": { success: true, data: { is_free: true } } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const prices = await getPrecos({ steam: 570, gog: null, gogUrl: null, xbox: null, playstation: null, nintendoUrl: null, appStore: null });
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("filters=basic,price_overview");
+    expect(prices[0]).toMatchObject({ store: "steam", free: true });
+  });
+});
+
 describe("nova tentativa", () => {
   it("tenta de novo uma vez quando o pedido trava; erro HTTP não repete", async () => {
     const steamBody = JSON.stringify({ "1": { success: true, data: { price_overview: { currency: "BRL", initial: 100, final: 100 } } } });

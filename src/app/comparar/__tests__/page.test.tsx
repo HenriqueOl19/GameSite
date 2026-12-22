@@ -162,4 +162,17 @@ describe("página de comparação", () => {
     await renderPage("elden-ring,hades");
     expect(within(screen.getByRole("row", { name: /Menor preço/ })).getAllByRole("cell")[0]).toHaveTextContent("—");
   });
+
+  it("uma loja travada não segura a comparação: depois de 3 s segue sem preço", async () => {
+    vi.useFakeTimers();
+    try {
+      getPrecos.mockReturnValue(new Promise(() => {}));
+      const pending = Page({ searchParams: Promise.resolve({ jogos: "elden-ring,hades" }) });
+      await vi.advanceTimersByTimeAsync(3100);
+      render(await pending);
+      expect(within(screen.getByRole("row", { name: /Menor preço/ })).getAllByRole("cell")[0]).toHaveTextContent("—");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

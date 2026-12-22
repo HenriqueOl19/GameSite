@@ -51,4 +51,10 @@ describe("mapStoreIds", () => {
     };
     expect(mapStoreIds(raw).xbox).toBe("C3D891Z6TNQM");
   });
+
+  it("link da Nintendo só vale no domínio da Nintendo", () => {
+    expect(mapStoreIds({ websites: [{ type: 24, url: "https://evil.example.com/store/products/x/" }] }).nintendoUrl).toBeNull();
+    expect(mapStoreIds({ websites: [{ type: 24, url: "https://nintendo.com.evil.io/x" }] }).nintendoUrl).toBeNull();
+    expect(mapStoreIds({ websites: [{ type: 24, url: "https://www.nintendo.com/store/products/x/" }] }).nintendoUrl).toBe("https://www.nintendo.com/store/products/x/");
+  });
 });

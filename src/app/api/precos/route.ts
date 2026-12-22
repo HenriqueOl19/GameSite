@@ -9,6 +9,9 @@ export async function GET(request: Request) {
     const game = await getJogo(slug);
     if (!game) return Response.json({ error: "jogo não encontrado" }, { status: 404 });
     const prices = await getPrecos(game.storeIds);
+    // Tem loja mas nenhum preço veio: provavelmente as lojas falharam agora. Não guardar.
+    const hasStores = Object.values(game.storeIds).some((v) => v !== null);
+    if (prices.length === 0 && hasStores) return Response.json({ prices }, { headers: { "Cache-Control": "no-store" } });
     return Response.json(
       { prices },
       { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } },

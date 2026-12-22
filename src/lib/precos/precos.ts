@@ -57,7 +57,7 @@ export async function getPrecos(ids: StoreIds): Promise<StorePrice[]> {
   if (steam !== null)
     jobs.push(
       cachedPrice(`steam:${steam}`, async () =>
-        parseSteam(await get(`https://store.steampowered.com/api/appdetails?appids=${steam}&cc=br&l=portuguese&filters=price_overview`, "json"), steam),
+        parseSteam(await get(`https://store.steampowered.com/api/appdetails?appids=${steam}&cc=br&l=portuguese&filters=basic,price_overview`, "json"), steam),
       ),
     );
   if (gog && gogUrl)

@@ -54,7 +54,11 @@ export function mapStoreIds(raw: unknown): StoreIds {
       const uid = external(SOURCE.playstation)?.uid;
       return typeof uid === "string" && /^\d+$/.test(uid) ? uid : psSite;
     })(),
-    nintendoUrl: site(SITE.nintendo)?.href ?? null,
+    // O servidor busca esta página: só o domínio da Nintendo (os links do IGDB são editáveis).
+    nintendoUrl: (() => {
+      const u = site(SITE.nintendo);
+      return u && (u.hostname === "nintendo.com" || u.hostname.endsWith(".nintendo.com")) ? u.href : null;
+    })(),
     appStore,
   };
 }

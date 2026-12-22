@@ -46,6 +46,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 type HighlightKey = HighlightRow | "price";
+const PRICE_WAIT_MS = 3000;
 
 const HIGHLIGHT_LABEL: Record<HighlightKey, string> = {
   price: "Mais barato",
@@ -184,7 +185,10 @@ export default async function CompararPage({ searchParams }: Props) {
   }
 
   // Preços das lojas (cache de 6 h). Uma falha só deixa aquele jogo sem preço.
-  const priceResults = await Promise.allSettled(games.map((g) => getPrecos(g.storeIds)));
+  // Até 3 s: uma loja travada não segura a página (o jogo fica sem preço nesta visita).
+  const withTimeout = (p: Promise<StorePrice[]>) =>
+    Promise.race([p, new Promise<StorePrice[]>((resolve) => setTimeout(() => resolve([]), PRICE_WAIT_MS))]);
+  const priceResults = await Promise.allSettled(games.map((g) => withTimeout(getPrecos(g.storeIds))));
   const best: BestPrices = new Map(
     games.map((g, i) => {
       const r = priceResults[i];

@@ -39,4 +39,12 @@ describe("GET /api/precos", () => {
     expect(await res.json()).toEqual({ prices: [] });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("jogo com lojas mas sem nenhum preço (lojas fora do ar) não fica no cache", async () => {
+    getJogo.mockResolvedValue(FULL);
+    getPrecos.mockResolvedValue([]);
+    const res = await call("?jogo=elden-ring");
+    expect(await res.json()).toEqual({ prices: [] });
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
 });
