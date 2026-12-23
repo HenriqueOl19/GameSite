@@ -45,13 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // Mesma tradução (e mesmo cache) que a página usa no resumo.
     const summary = game.summary ? (await traduzirResumo(game.summary)).text : null;
     const description = previewDescription(summary, game.name);
-    const image = game.heroUrl ?? game.coverUrl;
-    const images = image ? [{ url: image }] : [];
     return {
       title,
       description,
-      openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "GameSite", images },
-      twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
+      // Sem "images": a prévia vem de ./opengraph-image (uma chave images, mesmo vazia, sobreporia o arquivo).
+      openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "GameSite" },
+      twitter: { card: "summary_large_image", title, description },
     };
   } catch {
     return { title: "GameSite" };
