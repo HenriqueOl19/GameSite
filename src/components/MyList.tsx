@@ -11,6 +11,7 @@ import {
   type WishlistDeals,
   type WishlistPrices,
 } from "@/lib/browser/promocoesDesejos";
+import { useLowestNow } from "@/lib/browser/historicoPrecos";
 import { formatBRL, parseBRL } from "@/lib/precos/formato";
 import type { StorePrice } from "@/lib/precos/types";
 import { GameCard } from "./GameCard";
@@ -35,10 +36,10 @@ function ListSkeleton() {
   );
 }
 
-type Wish = { prices: WishlistPrices | null; deals: WishlistDeals | null };
+type Wish = { prices: WishlistPrices | null; deals: WishlistDeals | null; lowest?: Set<string> };
 
 /** Preço de hoje de um jogo da lista de desejos; destacado quando há aviso. */
-function WishPrice({ prices, alert }: { prices: StorePrice[] | undefined; alert: WishlistAlert | undefined }) {
+function WishPrice({ prices, alert, lowest }: { prices: StorePrice[] | undefined; alert: WishlistAlert | undefined; lowest?: boolean }) {
   if (prices === undefined) {
     return <span aria-hidden="true" className="mt-2 block h-8 animate-pulse rounded-lg bg-zinc-800/70 motion-reduce:animate-none" />;
   }
@@ -47,6 +48,7 @@ function WishPrice({ prices, alert }: { prices: StorePrice[] | undefined; alert:
   return (
     <div className={`mt-2 rounded-lg px-2 py-1.5 text-xs ${alert ? "bg-rose-500/10 text-rose-50 ring-1 ring-rose-400/30" : "bg-white/[0.04] text-zinc-300"}`}>
       {alert?.reason === "alvo" && <p className="mb-1 font-bold text-rose-200">No seu preço!</p>}
+      {lowest && <p className="mb-1 inline-block rounded-full bg-cyan-400/15 px-2 py-0.5 text-[11px] font-bold text-cyan-200">Menor preço em 90 dias</p>}
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
         {shown.discountPercent > 0 && (
           <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">-{shown.discountPercent}%</span>
@@ -120,7 +122,7 @@ function ListEntry({ item, wish }: { item: ListItem; wish?: Wish }) {
       <GameCard game={item} hideSave />
       {wish && (
         <>
-          <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} />
+          <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
           <TargetField item={item} />
         </>
       )}
@@ -258,6 +260,7 @@ export function MyList() {
   const list = useList();
   const deals = useWishlistDeals();
   const prices = useWishlistPrices();
+  const lowest = useLowestNow(list ? Object.values(list).filter((i) => i.status === "desejo").map((i) => i.slug) : []);
   const baseId = useId().replace(/:/g, "");
 
   const note = (
@@ -314,7 +317,7 @@ export function MyList() {
       </nav>
       <div className="mt-10 space-y-12">
         {SECTION_ORDER.map((st) => (
-          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals } : undefined} />
+          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals, lowest } : undefined} />
         ))}
       </div>
       {note}

@@ -16,6 +16,7 @@ export function saoPauloDay(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
+// As consultas pedem o dia como texto (day::text), para não depender do fuso do servidor.
 const dayStr = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10));
 
 /** Passa a acompanhar o jogo (ou renova a visita). */
@@ -41,9 +42,9 @@ export async function recordPrices(db: Db, slug: string, prices: StorePrice[], d
 
 export async function getHistory(db: Db, slug: string, today: string, days = HISTORY_DAYS): Promise<History> {
   const [first, rows] = await Promise.all([
-    db.query<{ since: Date | string | null }>(`select min(day) as since from price_history where slug = $1`, [slug]),
+    db.query<{ since: Date | string | null }>(`select min(day)::text as since from price_history where slug = $1`, [slug]),
     db.query<{ store: PriceStore; day: Date | string; final: number; initial: number }>(
-      `select store, day, final, initial from price_history
+      `select store, day::text as day, final, initial from price_history
        where slug = $1 and day > ($2::date - $3::int) and day <= $2::date order by day, store`,
       [slug, today, days],
     ),
@@ -115,7 +116,7 @@ export async function pruneWatches(db: Db): Promise<number> {
 export async function lowestNowFor(db: Db, slugs: string[], today: string): Promise<string[]> {
   if (slugs.length === 0) return [];
   const { rows } = await db.query<{ slug: string; store: PriceStore; day: Date | string; final: number; initial: number }>(
-    `select slug, store, day, final, initial from price_history
+    `select slug, store, day::text as day, final, initial from price_history
      where slug = any($1::text[]) and day > ($2::date - ${HISTORY_DAYS}) and day <= $2::date`,
     [slugs.slice(0, 200), today],
   );
