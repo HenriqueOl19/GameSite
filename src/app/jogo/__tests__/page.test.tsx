@@ -35,17 +35,17 @@ describe("título da página do jogo", () => {
     getJogo.mockResolvedValue(FULL);
     const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
     expect(meta.title).toBe("Elden Ring — GameSite");
-    const og = meta.openGraph as { title: string; description: string; images: { url: string }[] };
+    const og = meta.openGraph as { title: string; description: string };
     expect(og.title).toBe("Elden Ring — GameSite");
-    expect(og.images[0].url).toBe(FULL.heroUrl);
     expect(og.description).toBe(`PT: ${FULL.summary}`);
     expect((meta.twitter as { card: string }).card).toBe("summary_large_image");
   });
 
-  it("sem arte de fundo, a prévia usa a capa", async () => {
-    getJogo.mockResolvedValue({ ...FULL, heroUrl: null });
+  it("não fixa imagens: a prévia vem do opengraph-image do jogo", async () => {
+    getJogo.mockResolvedValue(FULL);
     const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
-    expect((meta.openGraph as { images: { url: string }[] }).images[0].url).toBe(FULL.coverUrl);
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
   });
 
   it("se o IGDB falhar, usa um título neutro (não 'não encontrado')", async () => {
