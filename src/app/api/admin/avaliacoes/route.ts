@@ -1,16 +1,7 @@
-import { isAdmin } from "@/lib/avaliacoes/admin";
 import { adminDeleteReview, listHidden, restoreReview } from "@/lib/avaliacoes/dados";
-import type { Db } from "@/lib/conta/dados";
-import { json, noContent, readJson, withUser } from "@/lib/conta/rota";
+import { asAdmin } from "@/lib/conta/adminRota";
+import { json, noContent, readJson } from "@/lib/conta/rota";
 import { isRecord } from "@/lib/isRecord";
-
-type Handler = Parameters<typeof withUser>[1];
-type User = Parameters<Handler>[0];
-
-/** Só para quem está em ADMIN_EMAILS; para os outros a rota "não existe" (404). */
-function asAdmin(request: Request, fn: (db: Db) => Promise<Response>) {
-  return withUser(request, async (user: User, db) => (isAdmin(user.email) ? fn(db) : json({ error: "não encontrado" }, 404)));
-}
 
 const validId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 
