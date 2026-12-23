@@ -129,7 +129,7 @@ describe("Avaliações da comunidade", () => {
     contaStore.set(USER);
     route((url, init) => {
       if (init?.method === "POST") return reply(null, 204);
-      if (url.includes("antes=2")) return reply(page({ reviews: [rev(3)], next: null }));
+      if (url.includes("desde=2")) return reply(page({ reviews: [rev(3)], next: null }));
       return reply(page({ next: 2, me: { canReview: false, reason: "zerei", review: null } }));
     });
     render(<GameReviews slug="hades" game={GAME} />);

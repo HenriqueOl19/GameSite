@@ -6,7 +6,7 @@ vi.mock("@/lib/conta/auth", () => ({ getAuth: () => getAuth(), getSessionUser: (
 vi.mock("@/lib/conta/db", () => ({ getPool: () => ({ query: vi.fn() }) }));
 const f = vi.hoisted(() => ({
   listTopics: vi.fn(), getTopic: vi.fn(), listReplies: vi.fn(), createTopic: vi.fn(), updateTopic: vi.fn(), deleteTopic: vi.fn(),
-  createReply: vi.fn(), updateReply: vi.fn(), deleteReply: vi.fn(), report: vi.fn(),
+  createReply: vi.fn(), updateReply: vi.fn(), deleteReply: vi.fn(), report: vi.fn(), getReply: vi.fn(),
 }));
 vi.mock("@/lib/forum/dados", () => ({
   TOPICS_PAGE: 20,
@@ -108,8 +108,15 @@ describe("criar tópico", () => {
 describe("tópico", () => {
   it("mostra tópico e respostas", async () => {
     const body = await (await verTopico(req("/api/forum/topico?id=4&desde=50"))).json();
-    expect(body).toEqual({ enabled: true, signedIn: true, topic: TOPIC, replies: [REPLY], hasMore: false });
+    expect(body).toEqual({ enabled: true, signedIn: true, topic: TOPIC, solution: null, replies: [REPLY], hasMore: false });
     expect(f.listReplies).toHaveBeenCalledWith(expect.anything(), 4, "u1", 50);
+  });
+  it("traz a resposta que resolveu à parte", async () => {
+    f.getTopic.mockResolvedValueOnce({ ...TOPIC, solutionId: 9 });
+    f.getReply.mockResolvedValueOnce({ ...REPLY, solution: true });
+    const body = await (await verTopico(req("/api/forum/topico?id=4"))).json();
+    expect(body.solution).toEqual({ ...REPLY, solution: true });
+    expect(f.getReply).toHaveBeenCalledWith(expect.anything(), 9, "u1");
   });
   it("não existe 404; escondido de outra pessoa vem sem respostas", async () => {
     f.getTopic.mockResolvedValueOnce(null);

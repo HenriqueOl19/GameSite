@@ -1,7 +1,12 @@
 import type { Db } from "@/lib/conta/dados";
+import { profileHandle } from "@/lib/comunidade/handle";
+import { helpfulColumns } from "@/lib/comunidade/util";
 import { shortName } from "./nome";
 
-export type Review = { id: number; author: string; image: string | null; stars: number; body: string; createdAt: number; mine: boolean; hidden: boolean };
+export type Review = {
+  id: number; author: string; authorHandle: string; image: string | null; stars: number; body: string; createdAt: number;
+  mine: boolean; hidden: boolean; helpful: number; votedByMe: boolean;
+};
 export type ReviewInput = { slug: string; gameName: string; stars: number; body: string };
 export type ReviewPage = { average: number | null; count: number; reviews: Review[]; next: number | null };
 export type HiddenReview = { id: number; slug: string; gameName: string; stars: number; body: string; reports: number; createdAt: number };
@@ -10,33 +15,42 @@ export const REPORTS_TO_HIDE = 3;
 export const PAGE_SIZE = 10;
 export const MAX_PER_HOUR = 20;
 
-type Row = { id: string | number; user_id: string; name: string | null; image: string | null; stars: number; body: string; status: string; created_at: Date | string };
+type Row = {
+  id: string | number; user_id: string; name: string | null; image: string | null; stars: number; body: string; status: string; created_at: Date | string;
+  helpful: number; voted: boolean;
+};
 
-const SELECT = `select r.id, r.user_id, u.name, u.image, r.stars, r.body, r.status, r.created_at from reviews r join "user" u on u.id = r.user_id`;
+/** viewerParam: o placeholder ($n) com o id de quem lê, para saber se votou "Útil". */
+const select = (viewerParam: string) =>
+  `select r.id, r.user_id, u.name, u.image, r.stars, r.body, r.status, r.created_at, ${helpfulColumns("review", "r", viewerParam)}
+   from reviews r join "user" u on u.id = r.user_id`;
 
 function toReview(row: Row, viewerId: string | null): Review {
   return {
     id: Number(row.id),
     author: shortName(row.name ?? ""),
+    authorHandle: profileHandle(row.name, row.user_id),
     image: row.image ?? null,
     stars: Number(row.stars),
     body: row.body,
     createdAt: new Date(row.created_at).getTime(),
     mine: viewerId !== null && row.user_id === viewerId,
     hidden: row.status === "hidden",
+    helpful: Number(row.helpful ?? 0),
+    votedByMe: Boolean(row.voted),
   };
 }
 
-/** Visíveis (e as escondidas do próprio leitor), mais novas primeiro; média e contagem só das visíveis. */
-export async function listReviews(db: Db, slug: string, viewerId: string | null, before?: number): Promise<ReviewPage> {
+/** Visíveis (e as escondidas do próprio leitor), mais úteis primeiro (empate: mais novas); média e contagem só das visíveis. */
+export async function listReviews(db: Db, slug: string, viewerId: string | null, offset = 0): Promise<ReviewPage> {
   const stats = await db.query<{ avg: string | null; n: number }>(
     `select avg(stars)::float8 as avg, count(*)::int as n from reviews where slug = $1 and status = 'visible'`,
     [slug],
   );
   const { rows } = await db.query<Row>(
-    `${SELECT} where r.slug = $1 and (r.status = 'visible' or r.user_id = $2) and ($3::bigint is null or r.id < $3)
-     order by r.id desc limit ${PAGE_SIZE + 1}`,
-    [slug, viewerId, before ?? null],
+    `${select("$2")} where r.slug = $1 and (r.status = 'visible' or r.user_id = $2)
+     order by helpful desc, r.id desc limit ${PAGE_SIZE + 1} offset $3`,
+    [slug, viewerId, offset],
   );
   const page = rows.slice(0, PAGE_SIZE).map((r) => toReview(r, viewerId));
   const avg = stats.rows[0]?.avg;
@@ -44,12 +58,12 @@ export async function listReviews(db: Db, slug: string, viewerId: string | null,
     average: avg === null || avg === undefined ? null : Math.round(Number(avg) * 10) / 10,
     count: stats.rows[0]?.n ?? 0,
     reviews: page,
-    next: rows.length > PAGE_SIZE ? page[page.length - 1].id : null,
+    next: rows.length > PAGE_SIZE ? offset + PAGE_SIZE : null,
   };
 }
 
 export async function getMyReview(db: Db, userId: string, slug: string): Promise<Review | null> {
-  const { rows } = await db.query<Row>(`${SELECT} where r.user_id = $1 and r.slug = $2`, [userId, slug]);
+  const { rows } = await db.query<Row>(`${select("$1")} where r.user_id = $1 and r.slug = $2`, [userId, slug]);
   return rows[0] ? toReview(rows[0], userId) : null;
 }
 

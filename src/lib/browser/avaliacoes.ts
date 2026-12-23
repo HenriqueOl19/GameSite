@@ -1,14 +1,18 @@
 /** Chamadas das avaliações a partir do navegador (a página do jogo continua estática). */
 
-export type Review = { id: number; author: string; image: string | null; stars: number; body: string; createdAt: number; mine: boolean; hidden: boolean };
+export type Review = {
+  id: number; author: string; authorHandle: string; image: string | null; stars: number; body: string; createdAt: number;
+  mine: boolean; hidden: boolean; helpful: number; votedByMe: boolean;
+};
 export type ReviewsMe = { canReview: boolean; reason?: "zerei"; review: Review | null };
 export type ReviewsPage = { enabled: boolean; average: number | null; count: number; reviews: Review[]; next: number | null; me: ReviewsMe | null };
 
 const OFFLINE = "Não deu para enviar agora. Tente de novo.";
 
-export async function fetchReviews(slug: string, before?: number): Promise<ReviewsPage> {
+/** offset: posição a partir da qual buscar (o "next" da página anterior). */
+export async function fetchReviews(slug: string, offset?: number): Promise<ReviewsPage> {
   const qs = new URLSearchParams({ jogo: slug });
-  if (before) qs.set("antes", String(before));
+  if (offset) qs.set("desde", String(offset));
   const res = await fetch(`/api/avaliacoes?${qs}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`status ${res.status}`);
   return (await res.json()) as ReviewsPage;

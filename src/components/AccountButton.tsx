@@ -91,6 +91,11 @@ export function AccountButton() {
               <Link role="menuitem" href="/minha-lista" onClick={() => setOpen(false)} className={ITEM}>
                 Minha lista
               </Link>
+              {user.handle && (
+                <Link role="menuitem" href={`/u/${user.handle}`} onClick={() => setOpen(false)} className={ITEM}>
+                  Meu perfil
+                </Link>
+              )}
               <Link role="menuitem" href="/conta" onClick={() => setOpen(false)} className={ITEM}>
                 Minha conta
               </Link>

@@ -61,12 +61,12 @@ describe("GET /api/avaliacoes", () => {
     getSessionUser.mockResolvedValue(null);
     const res = await GET(req("/api/avaliacoes?jogo=hades"));
     expect(await res.json()).toEqual({ enabled: true, ...PAGE, me: null });
-    expect(d.listReviews).toHaveBeenCalledWith(expect.anything(), "hades", null, undefined);
+    expect(d.listReviews).toHaveBeenCalledWith(expect.anything(), "hades", null, 0);
   });
 
   it("conectado: diz se pode avaliar e traz a sua", async () => {
     d.getMyReview.mockResolvedValue(REVIEW);
-    const body = await (await GET(req("/api/avaliacoes?jogo=hades&antes=20"))).json();
+    const body = await (await GET(req("/api/avaliacoes?jogo=hades&desde=20"))).json();
     expect(body.me).toEqual({ canReview: true, review: REVIEW });
     expect(d.listReviews).toHaveBeenCalledWith(expect.anything(), "hades", "u1", 20);
     d.hasFinished.mockResolvedValue(false);

@@ -1,14 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signInWith } from "@/lib/browser/authClient";
+import { fetchProfileConfig, saveShowList, type ProfileConfig } from "@/lib/browser/comunidade";
 import { deleteConta, signOutConta, useConta } from "@/lib/browser/conta";
 import { PROVIDER_LABEL } from "@/lib/conta/config";
 import { Avatar } from "./Avatar";
 import { ProviderIcon } from "./ProviderIcon";
 
 const box = "mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6";
+
+/** Link para o perfil público e a opção de mostrar a lista nele (desligada até a pessoa ligar). */
+function ProfileSettings({ fallbackHandle }: { fallbackHandle?: string }) {
+  const [config, setConfig] = useState<ProfileConfig | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetchProfileConfig().then((c) => alive && setConfig(c));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handle = config?.handle ?? fallbackHandle;
+  const toggle = async (on: boolean) => {
+    setBusy(true);
+    setError(false);
+    const next = await saveShowList(on);
+    if (next) setConfig(next);
+    else setError(true);
+    setBusy(false);
+  };
+
+  return (
+    <section className={box} aria-labelledby="conta-perfil">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 id="conta-perfil" className="font-display text-lg font-bold text-white">
+          Perfil público
+        </h2>
+        {handle && (
+          <Link href={`/u/${handle}`} className="ml-auto rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+            Meu perfil
+          </Link>
+        )}
+      </div>
+      <p className="mt-2 text-sm text-zinc-400">Seu perfil mostra seu nome curto, sua foto, suas avaliações e seus tópicos do fórum.</p>
+      <label className="mt-4 flex items-center gap-3 text-sm text-zinc-200">
+        <input
+          type="checkbox"
+          checked={config?.showList ?? false}
+          disabled={!config || busy}
+          onChange={(e) => void toggle(e.target.checked)}
+          className="h-4 w-4 accent-cyan-400"
+        />
+        Mostrar minha lista no perfil público
+      </label>
+      <p className="mt-1 text-xs text-zinc-500">Ligado, qualquer pessoa vê quantos jogos você zerou, está jogando e deseja, e quais você zerou.</p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-rose-300">
+          Não deu para salvar agora. Tente de novo.
+        </p>
+      )}
+    </section>
+  );
+}
 
 /** Conteúdo da página Minha conta (lê a sessão no navegador). */
 export function ContaPanel() {
@@ -88,6 +146,7 @@ export function ContaPanel() {
           Sair
         </button>
       </section>
+      <ProfileSettings fallbackHandle={user.handle} />
       <section className={box} aria-labelledby="conta-guardado">
         <h2 id="conta-guardado" className="font-display text-lg font-bold text-white">
           O que fica na sua conta

@@ -2,13 +2,16 @@
 import type { ForumTag } from "@/lib/forum/tags";
 
 export type TopicSummary = {
-  id: number; title: string; tag: ForumTag; spoiler: boolean; author: string | null; image: string | null; replies: number;
-  lastActivityAt: number; createdAt: number; mine: boolean; hidden: boolean; deleted: boolean;
+  id: number; title: string; tag: ForumTag; spoiler: boolean; author: string | null; authorHandle: string | null; image: string | null; replies: number;
+  solved: boolean; lastActivityAt: number; createdAt: number; mine: boolean; hidden: boolean; deleted: boolean;
 };
-export type Topic = TopicSummary & { slug: string; gameName: string; body: string; edited: boolean };
-export type Reply = { id: number; author: string; image: string | null; body: string; spoiler: boolean; createdAt: number; edited: boolean; mine: boolean; hidden: boolean };
+export type Topic = TopicSummary & { slug: string; gameName: string; body: string; edited: boolean; solutionId: number | null };
+export type Reply = {
+  id: number; author: string; authorHandle: string; image: string | null; body: string; spoiler: boolean; createdAt: number; edited: boolean;
+  mine: boolean; hidden: boolean; helpful: number; votedByMe: boolean; solution: boolean;
+};
 export type TopicsPage = { enabled: boolean; signedIn: boolean; topics: TopicSummary[]; hasMore: boolean };
-export type TopicPage = { enabled: boolean; signedIn: boolean; topic: Topic; replies: Reply[]; hasMore: boolean };
+export type TopicPage = { enabled: boolean; signedIn: boolean; topic: Topic; solution: Reply | null; replies: Reply[]; hasMore: boolean };
 export type TopicValues = { tag: ForumTag; title: string; body: string; spoiler: boolean };
 export type Sent<T> = { ok: true; data: T } | { ok: false; status: number; message: string };
 

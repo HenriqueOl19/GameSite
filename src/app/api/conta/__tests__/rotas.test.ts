@@ -55,7 +55,7 @@ describe("GET /api/conta", () => {
 
   it("com sessão: usuário e dados", async () => {
     const body = await (await getConta(req("/api/conta"))).json();
-    expect(body.user).toEqual({ name: "Ana", email: "ana@x.com", image: null });
+    expect(body.user).toEqual({ name: "Ana", email: "ana@x.com", image: null, handle: "ana-u1" });
     expect(body.dados).toEqual({ lista: [], vistos: [] });
     expect(dados.getDados.mock.calls[0][1]).toBe("u1");
   });

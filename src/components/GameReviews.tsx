@@ -8,7 +8,9 @@ import { useConta } from "@/lib/browser/conta";
 import { useListItem } from "@/lib/browser/lista";
 import type { GameSummary } from "@/lib/catalog/types";
 import { PROVIDER_LABEL } from "@/lib/conta/config";
+import { AuthorName } from "./AuthorName";
 import { Avatar } from "./Avatar";
+import { HelpfulButton } from "./HelpfulButton";
 import { ProviderIcon } from "./ProviderIcon";
 import { StarsInput, StarsView } from "./Stars";
 
@@ -17,13 +19,15 @@ const date = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { timeZone
 const box = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
 const smallBtn = "rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
 
-function ReviewCard({ review, label, actions, notice }: { review: Review; label: string; actions?: React.ReactNode; notice?: string }) {
+function ReviewCard({ review, label, actions, notice, canVote = false }: { review: Review; label: string; actions?: React.ReactNode; notice?: string; canVote?: boolean }) {
   return (
     <article aria-label={label} className={box}>
       <header className="flex flex-wrap items-center gap-3">
         <Avatar name={review.author} image={review.image} />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">{review.author}</p>
+          <p className="text-sm font-semibold text-white">
+            <AuthorName name={review.author} handle={review.authorHandle} />
+          </p>
           <p className="flex items-center gap-2 text-xs text-zinc-500">
             <StarsView value={review.stars} />
             <span>{date(review.createdAt)}</span>
@@ -33,6 +37,11 @@ function ReviewCard({ review, label, actions, notice }: { review: Review; label:
       </header>
       {notice && <p className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{notice}</p>}
       <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-200">{review.body}</p>
+      {!review.hidden && (
+        <div className="mt-3">
+          <HelpfulButton kind="review" id={review.id} count={review.helpful ?? 0} voted={review.votedByMe ?? false} canVote={canVote && !review.mine} />
+        </div>
+      )}
     </article>
   );
 }
@@ -237,6 +246,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
             key={r.id}
             review={r}
             label={`Avaliação de ${r.author}`}
+            canVote={signedIn}
             actions={
               signedIn ? (
                 reported.has(r.id) ? (
