@@ -9,6 +9,7 @@ import { GameExtras } from "@/components/GameExtras";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { RatingPills } from "@/components/RatingPills";
+import { CommunityPill } from "@/components/CommunityPill";
 import { CompareButton } from "@/components/CompareButton";
 import { RecordView } from "@/components/RecordView";
 import { SaveToListButton } from "@/components/SaveToListButton";
@@ -108,6 +109,7 @@ export default async function GamePage({ params }: Props) {
           <RatingPills
             ratings={game.ratings}
             links={{ critics: `/jogo/${game.slug}/critica`, players: `/jogo/${game.slug}/jogadores` }}
+            extra={<CommunityPill slug={game.slug} />}
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <p className="text-zinc-400">{facts}</p>

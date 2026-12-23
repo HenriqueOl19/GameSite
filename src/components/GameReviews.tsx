@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { signInWith } from "@/lib/browser/authClient";
 import { deleteMyReview, fetchReviews, reportReview, saveReview, type Review, type ReviewsPage } from "@/lib/browser/avaliacoes";
+import { setReviewSummary } from "@/lib/browser/avaliacoesResumo";
 import { useConta } from "@/lib/browser/conta";
 import { useListItem } from "@/lib/browser/lista";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -121,6 +122,10 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
     };
   }, [slug, conta.status]);
 
+  useEffect(() => {
+    if (data) setReviewSummary(slug, { average: data.average, count: data.count });
+  }, [slug, data]);
+
   if (conta.status === "off" || conta.status === "loading") return null;
   if (failed) return null;
   if (!data) {
@@ -131,7 +136,12 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
   const myReview = me?.review ?? null;
   const canReview = Boolean(me && (me.canReview || listItem?.status === "zerei"));
   const others = data.reviews.filter((r) => !r.mine);
-  const setMine = (review: Review | null) => setData((d) => (d ? { ...d, me: { ...(d.me ?? { canReview: true }), canReview: true, review } } : d));
+  const setMine = (review: Review | null) => {
+    setData((d) => (d ? { ...d, me: { ...(d.me ?? { canReview: true }), canReview: true, review } } : d));
+    fetchReviews(slug)
+      .then((page) => setData((d) => (d ? { ...page, me: d.me } : page)))
+      .catch(() => {});
+  };
 
   const submit = async (stars: number, body: string) => {
     const res = await saveReview({ jogo: slug, gameName: game.name, stars, body });
@@ -159,7 +169,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
   };
 
   return (
-    <section className="mt-12" aria-labelledby="avaliacoes-titulo">
+    <section id="avaliacoes" className="mt-12 scroll-mt-24" aria-labelledby="avaliacoes-titulo">
       <h2 id="avaliacoes-titulo" className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
         <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
         Avaliações da comunidade
