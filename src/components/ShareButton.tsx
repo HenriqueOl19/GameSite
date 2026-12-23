@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Compartilha a página pelo menu do sistema (celular) ou, se não houver, copia o link. */
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({ title, label = "Compartilhar" }: { title: string; label?: string }) {
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,7 +38,7 @@ export function ShareButton({ title }: { title: string }) {
         <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
         </svg>
-        Compartilhar
+        {label}
       </button>
       <p role="status" className="text-sm text-emerald-300">
         {message}

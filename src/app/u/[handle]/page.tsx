@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function ProfilePage({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl pt-6 sm:pt-8">
       <ProfileView handle={handle} />
     </div>
   );

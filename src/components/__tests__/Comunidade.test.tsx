@@ -116,38 +116,64 @@ describe("resposta que resolveu no tópico", () => {
 });
 
 describe("perfil público", () => {
+  const STATS = { reviews: 1, averageStars: 5, topics: 1, replies: 1, helpfulReceived: 2, solutions: 1 };
   const PROFILE = {
-    handle: "ana-s-u1", name: "Ana S.", image: null, memberSince: Date.parse("2026-12-05T12:00:00Z"),
-    reviews: [{ id: 1, slug: "hades", gameName: "Hades", stars: 5, body: "Jogo muito bom, recomendo para todo mundo.", createdAt: NOW, helpful: 2 }],
+    handle: "pessoa-u9", name: "Bia R.", image: null, memberSince: Date.parse("2026-12-05T12:00:00Z"),
+    reviews: [{ id: 1, slug: "hades", gameName: "Hades", stars: 5, body: "Jogo muito bom, recomendo para todo mundo.", createdAt: NOW, helpful: 2, coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big/a.jpg" }],
     topics: [{ id: 4, slug: "hades", gameName: "Hades", title: "Como passar do chefe", tag: "dicas", replies: 3, solved: true, createdAt: NOW }],
+    replies: [{ id: 9, topicId: 5, slug: "celeste", gameName: "Celeste", topicTitle: "Morango escondido", body: "Fica atrás da parede.", spoiler: false, createdAt: NOW, helpful: 0, solution: true }],
+    stats: STATS,
     list: null,
   };
 
-  it("cabeçalho e abas; sem lista quando a pessoa não ligou", async () => {
+  it("cabeçalho, números, conquistas e abas", async () => {
     route(() => res({ enabled: true, profile: PROFILE }));
-    render(<ProfileView handle="ana-s-u1" />);
-    expect(await screen.findByRole("heading", { name: "Ana S." })).toBeInTheDocument();
+    render(<ProfileView handle="pessoa-u9" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Bia R." })).toBeInTheDocument();
     expect(screen.getByText("Membro desde dez. de 2026")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Compartilhar perfil" })).toBeInTheDocument();
+    const stats = screen.getByRole("list", { name: "Números" });
+    expect(within(stats).getByText("5,0")).toBeInTheDocument();
+    expect(within(stats).getByText("Votos úteis")).toBeInTheDocument();
+    const badges = screen.getByRole("list", { name: "Conquistas" });
+    expect(within(badges).getByText("Solucionador").closest("li")).toHaveAttribute("data-earned", "true");
+    expect(within(badges).getByText("Crítico").closest("li")).toHaveAttribute("data-earned", "false");
+    expect(within(badges).getByText("Avalie 10 jogos")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Hades" })).toHaveAttribute("href", "/jogo/hades");
     fireEvent.click(screen.getByRole("tab", { name: "Tópicos (1)" }));
     expect(screen.getByRole("link", { name: /Como passar do chefe/ })).toHaveAttribute("href", "/jogo/hades/forum/4");
-    expect(screen.getByText("Resolvido")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Respostas (1)" }));
+    expect(screen.getByRole("link", { name: /Morango escondido/ })).toHaveAttribute("href", "/jogo/celeste/forum/5");
+    expect(screen.getByText("Fica atrás da parede.")).toBeInTheDocument();
     expect(screen.queryByText(/zerados/)).toBeNull();
+    expect(screen.queryByText(/Sua lista está escondida/)).toBeNull();
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("com a lista ligada mostra contagens e zerados", async () => {
-    route(() => res({ enabled: true, profile: { ...PROFILE, list: { counts: { zerei: 2, jogando: 1, desejo: 0, quero: 3 }, finished: [{ slug: "celeste", name: "Celeste", coverUrl: null }] } } }));
-    render(<ProfileView handle="ana-s-u1" />);
-    expect(await screen.findByText("2 zerados · 1 jogando · 0 desejos · 3 quero jogar")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Celeste" })).toHaveAttribute("href", "/jogo/celeste");
+  it("com a lista ligada mostra contagens, gêneros e zerados", async () => {
+    route(() =>
+      res({ enabled: true, profile: { ...PROFILE, list: { counts: { zerei: 2, jogando: 1, desejo: 0, quero: 3 }, finished: [{ slug: "celeste", name: "Celeste", coverUrl: null }], genres: [{ name: "RPG", count: 2 }] } } }),
+    );
+    render(<ProfileView handle="pessoa-u9" />);
+    const list = await screen.findByRole("region", { name: "Lista de jogos" });
+    expect(within(list).getByText("Zerados")).toBeInTheDocument();
+    expect(within(list).getByText("RPG")).toBeInTheDocument();
+    expect(within(list).getByRole("link", { name: "Celeste" })).toHaveAttribute("href", "/jogo/celeste");
+    expect(within(screen.getByRole("list", { name: "Conquistas" })).getByText("Zerador")).toBeInTheDocument();
   });
 
-  it("sem posts: aviso; nome desatualizado redireciona; inexistente: não encontrado", async () => {
-    route(() => res({ enabled: true, profile: { ...PROFILE, reviews: [], topics: [] } }));
-    const { unmount } = render(<ProfileView handle="nome-velho-u1" />);
+  it("no próprio perfil, avisa que a lista está escondida", async () => {
+    route(() => res({ enabled: true, profile: { ...PROFILE, handle: "ana-s-u1" } }));
+    render(<ProfileView handle="ana-s-u1" />);
+    expect(await screen.findByText(/Sua lista está escondida/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mostrar minha lista" })).toHaveAttribute("href", "/conta");
+  });
+
+  it("sem posts: convite; nome desatualizado redireciona; inexistente: não encontrado", async () => {
+    route(() => res({ enabled: true, profile: { ...PROFILE, reviews: [], topics: [], replies: [], stats: { ...STATS, reviews: 0, topics: 0, replies: 0, averageStars: null } } }));
+    const { unmount } = render(<ProfileView handle="nome-velho-u9" />);
     expect(await screen.findByText("Ainda não participou da comunidade.")).toBeInTheDocument();
-    expect(replace).toHaveBeenCalledWith("/u/ana-s-u1");
+    expect(replace).toHaveBeenCalledWith("/u/pessoa-u9");
     unmount();
     route(() => res({ error: "não encontrado" }, 404));
     render(<ProfileView handle="x-zzzz" />);

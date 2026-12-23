@@ -68,3 +68,42 @@ describe("perfil público", () => {
     expect((await getProfile(db, "abcdefgh"))!.handle).toBe("maria-c-abcdefgh");
   });
 });
+
+describe("perfil: números, respostas e gêneros", () => {
+  it("conta avaliações, média, tópicos, respostas, votos recebidos e soluções dadas a outros", async () => {
+    await item("hades", "zerei");
+    const r = await upsertReview(db, "u1", { slug: "hades", gameName: "Hades", stars: 4, body: BODY });
+    await upsertReview(db, "u1", { slug: "celeste", gameName: "Celeste", stars: 5, body: BODY });
+    const { setHelpful } = await import("../util");
+    await setHelpful(db, "u2", "review", r.id, true);
+    const t = await topic("u2", "Dúvida de outra pessoa");
+    const rep = await createReply(db, "u1", t.id, { body: "Use o escudo no segundo ataque.", spoiler: true });
+    if (typeof rep === "string") throw new Error(rep);
+    await setHelpful(db, "u3", "reply", rep.id, true);
+    await setSolution(db, "u2", t.id, rep.id);
+    await topic("u1", "Meu tópico");
+
+    const p = (await getProfile(db, "u1"))!;
+    expect(p.stats).toEqual({ reviews: 2, averageStars: 4.5, topics: 1, replies: 1, helpfulReceived: 2, solutions: 1 });
+    expect(p.reviews.find((x) => x.slug === "hades")!.coverUrl).toBe("https://img/hades.jpg");
+    expect(p.reviews.find((x) => x.slug === "celeste")!.coverUrl).toBeNull();
+    expect(p.replies).toHaveLength(1);
+    expect(p.replies[0]).toMatchObject({ topicId: t.id, slug: "hades", gameName: "Hades", topicTitle: "Dúvida de outra pessoa", spoiler: true, helpful: 1, solution: true });
+  });
+
+  it("gêneros favoritos (até 3) só com a lista ligada", async () => {
+    const g = (slug: string, genres: string[]) =>
+      db.query(`insert into list_items (user_id, slug, status, added_at, game) values ('u1', $1, 'zerei', 1, $2)`, [slug, JSON.stringify({ name: slug, coverUrl: null, genres })]);
+    await g("a", ["RPG", "Ação"]);
+    await g("b", ["RPG"]);
+    await g("c", ["Ação", "Plataforma"]);
+    await g("d", ["RPG", "Indie"]);
+    expect((await getProfile(db, "u1"))!.list).toBeNull();
+    await setShowList(db, "u1", true);
+    expect((await getProfile(db, "u1"))!.list!.genres).toEqual([
+      { name: "RPG", count: 3 },
+      { name: "Ação", count: 2 },
+      { name: "Indie", count: 1 },
+    ]);
+  });
+});
