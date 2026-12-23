@@ -34,6 +34,13 @@ export default function PrivacidadePage() {
         ou perigoso. Você pode editar ou apagar sua avaliação quando quiser.
       </p>
 
+      <h2 className={H2}>Fórum</h2>
+      <p className={P}>
+        Tópicos e respostas do fórum ficam públicos, com seu primeiro nome, a inicial do sobrenome e sua foto. Antes de publicar, o
+        texto é enviado à OpenAI só para verificar se tem conteúdo ofensivo ou perigoso. Você pode editar ou apagar o que escreveu, e ao
+        excluir a conta suas respostas são apagadas e seus tópicos deixam de mostrar o que você escreveu.
+      </p>
+
       <h2 className={H2}>Apagar seus dados</h2>
       <p className={P}>
         Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e
