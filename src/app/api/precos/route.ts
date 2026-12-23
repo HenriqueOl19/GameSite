@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { getJogo } from "@/lib/catalog/catalog";
+import { rememberPrices } from "@/lib/precos/lembrar";
 import { getAssinaturas } from "@/lib/precos/assinaturas";
 import { getPrecos } from "@/lib/precos/precos";
 
@@ -10,6 +12,8 @@ export async function GET(request: Request) {
     const game = await getJogo(slug);
     if (!game) return Response.json({ error: "jogo não encontrado" }, { status: 404 });
     const [prices, subscriptions] = await Promise.all([getPrecos(game.storeIds), getAssinaturas(game.storeIds).catch(() => [])]);
+    // Histórico: a visita passa a acompanhar o jogo e grava o preço de hoje, depois da resposta.
+    if (prices.length > 0) after(() => rememberPrices({ slug: game.slug, name: game.name, storeIds: game.storeIds }, prices));
     // Tem loja mas nenhum preço veio: provavelmente as lojas falharam agora. Não guardar.
     const hasStores = Object.values(game.storeIds).some((v) => v !== null);
     if (prices.length === 0 && hasStores) return Response.json({ prices, subscriptions }, { headers: { "Cache-Control": "no-store" } });

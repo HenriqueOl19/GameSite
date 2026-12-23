@@ -8,6 +8,10 @@ vi.mock("@/lib/precos/precos", () => ({ getPrecos: (ids: unknown) => getPrecos(i
 const getAssinaturas = vi.fn();
 vi.mock("@/lib/precos/assinaturas", () => ({ getAssinaturas: (ids: unknown) => getAssinaturas(ids) }));
 
+const remember = vi.fn();
+vi.mock("@/lib/precos/lembrar", () => ({ rememberPrices: (...a: unknown[]) => remember(...a) }));
+vi.mock("next/server", () => ({ after: (fn: () => unknown) => void fn() }));
+
 import { GET } from "../precos/route";
 
 const call = (qs: string) => GET(new Request(`http://localhost/api/precos${qs}`));
@@ -18,6 +22,22 @@ beforeEach(() => {
   getPrecos.mockReset();
   getAssinaturas.mockReset();
   getAssinaturas.mockResolvedValue([]);
+  remember.mockReset();
+});
+
+describe("GET /api/precos guarda o preço do dia", () => {
+  it("com preço, registra para o histórico depois de responder", async () => {
+    getJogo.mockResolvedValue(FULL);
+    getPrecos.mockResolvedValue([STEAM]);
+    await call("?jogo=elden-ring");
+    expect(remember).toHaveBeenCalledWith({ slug: FULL.slug, name: FULL.name, storeIds: FULL.storeIds }, [STEAM]);
+  });
+  it("sem preço, não registra", async () => {
+    getJogo.mockResolvedValue(FULL);
+    getPrecos.mockResolvedValue([]);
+    await call("?jogo=elden-ring");
+    expect(remember).not.toHaveBeenCalled();
+  });
 });
 
 describe("GET /api/precos", () => {
