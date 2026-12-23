@@ -15,6 +15,7 @@ import { RecordView } from "@/components/RecordView";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
+import { PriceHistory } from "@/components/PriceHistory";
 import { VideoTabs } from "@/components/VideoTabs";
 import { GameRow } from "@/components/GameRow";
 import { GameReviews } from "@/components/GameReviews";
@@ -161,6 +162,7 @@ export default async function GamePage({ params }: Props) {
       </div>
 
       <StoreLinks stores={game.stores} officialLinks={game.officialLinks} slug={game.slug} />
+      <PriceHistory slug={game.slug} />
 
       <FichaCards
         portuguese={game.portuguese}

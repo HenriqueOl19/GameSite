@@ -120,3 +120,23 @@ create table if not exists profile_settings (
   user_id text primary key references "user"(id) on delete cascade,
   show_list boolean not null default false
 );
+
+-- Histórico de preços: jogos acompanhados e um preço por loja por dia (fuso de Brasília).
+create table if not exists price_watch (
+  slug text primary key,
+  name text not null,
+  store_ids jsonb not null,
+  last_seen_at timestamptz not null default now(),
+  last_checked_day date
+);
+create index if not exists price_watch_checked_idx on price_watch (last_checked_day nulls first);
+
+create table if not exists price_history (
+  slug text not null,
+  store text not null,
+  day date not null,
+  final integer not null,
+  initial integer not null,
+  primary key (slug, store, day)
+);
+create index if not exists price_history_slug_day_idx on price_history (slug, day);
