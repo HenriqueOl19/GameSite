@@ -20,7 +20,7 @@ try {
   console.log(`Login: tabelas novas: ${toBeCreated.map((t) => t.table).join(", ") || "nenhuma"}; tabelas com colunas novas: ${toBeAdded.length}.`);
   await runMigrations();
   await pool.query(readFileSync(new URL("./conta.sql", import.meta.url), "utf8"));
-  console.log("Tabelas da conta prontas (list_items, recent_views, reviews, review_reports, submission_log).");
+  console.log("Tabelas da conta prontas (list_items, recent_views, reviews, review_reports, submission_log, forum_topics, forum_replies, forum_reports).");
 } catch (err) {
   console.error("Falhou:", err instanceof Error ? err.message : err);
   process.exitCode = 1;

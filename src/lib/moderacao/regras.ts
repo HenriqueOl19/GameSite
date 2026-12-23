@@ -18,12 +18,15 @@ export function normalizeText(text: string): string {
     .trim();
 }
 
-export function checkRules(raw: string, { min = 20, max = 1000 }: { min?: number; max?: number } = {}): RuleResult {
+export type RuleOptions = { min?: number; max?: number; minWords?: number; singleLine?: boolean };
+
+export function checkRules(raw: string, { min = 20, max = 1000, minWords = 4, singleLine = false }: RuleOptions = {}): RuleResult {
   const text = normalizeText(raw);
   const length = Array.from(text).length;
+  if (singleLine && text.includes("\n")) return { ok: false, message: "Use uma linha só no título." };
   if (length < min) return { ok: false, message: `Escreva pelo menos ${min} caracteres.` };
   if (length > max) return { ok: false, message: `Use no máximo ${max.toLocaleString("pt-BR")} caracteres.` };
-  if (text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length < 4) return { ok: false, message: "Escreva pelo menos 4 palavras." };
+  if (text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length < minWords) return { ok: false, message: `Escreva pelo menos ${minWords} palavras.` };
   if (LINK.test(text) || EMAIL.test(text) || PHONE.test(text)) return { ok: false, message: "Não use links, e-mails ou telefones." };
   if (REPEAT.test(text)) return { ok: false, message: "Evite repetir o mesmo caractere tantas vezes." };
   const letters = text.match(/\p{L}/gu) ?? [];
