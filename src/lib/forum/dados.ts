@@ -1,6 +1,8 @@
 import { REPORTS_TO_HIDE } from "@/lib/avaliacoes/dados";
 import { shortName } from "@/lib/avaliacoes/nome";
 import type { Db } from "@/lib/conta/dados";
+import { profileHandle } from "@/lib/comunidade/handle";
+import { helpfulColumns } from "@/lib/comunidade/util";
 import type { ForumTag } from "./tags";
 
 export type TopicSummary = {
@@ -9,16 +11,21 @@ export type TopicSummary = {
   tag: ForumTag;
   spoiler: boolean;
   author: string | null;
+  authorHandle: string | null;
   image: string | null;
   replies: number;
+  solved: boolean;
   lastActivityAt: number;
   createdAt: number;
   mine: boolean;
   hidden: boolean;
   deleted: boolean;
 };
-export type Topic = TopicSummary & { slug: string; gameName: string; body: string; edited: boolean };
-export type Reply = { id: number; author: string; image: string | null; body: string; spoiler: boolean; createdAt: number; edited: boolean; mine: boolean; hidden: boolean };
+export type Topic = TopicSummary & { slug: string; gameName: string; body: string; edited: boolean; solutionId: number | null };
+export type Reply = {
+  id: number; author: string; authorHandle: string; image: string | null; body: string; spoiler: boolean; createdAt: number; edited: boolean;
+  mine: boolean; hidden: boolean; helpful: number; votedByMe: boolean; solution: boolean;
+};
 export type TopicInput = { slug: string; gameName: string; tag: ForumTag; title: string; body: string; spoiler: boolean };
 export type ReplyInput = { body: string; spoiler: boolean };
 export type ForumKind = "topic" | "reply";
@@ -29,13 +36,22 @@ export const REPLIES_PAGE = 50;
 
 type TopicRow = {
   id: string | number; slug: string; game_name: string; user_id: string | null; tag: ForumTag; title: string; body: string; spoiler: boolean;
-  status: string; deleted: boolean; edited: boolean; reply_count: number; last_activity_at: Date | string; created_at: Date | string; name: string | null; image: string | null;
+  status: string; deleted: boolean; edited: boolean; reply_count: number; last_activity_at: Date | string; created_at: Date | string; name: string | null; image: string | null; solution_id: string | number | null;
 };
-type ReplyRow = { id: string | number; user_id: string; body: string; spoiler: boolean; status: string; edited: boolean; created_at: Date | string; name: string | null; image: string | null };
+type ReplyRow = {
+  id: string | number; user_id: string; body: string; spoiler: boolean; status: string; edited: boolean; created_at: Date | string;
+  name: string | null; image: string | null; helpful: number; voted: boolean; solution: boolean;
+};
 
 const ms = (d: Date | string) => new Date(d).getTime();
-const TOPIC_SELECT = `select t.*, u.name, u.image from forum_topics t left join "user" u on u.id = t.user_id`;
-const REPLY_SELECT = `select r.*, u.name, u.image from forum_replies r join "user" u on u.id = r.user_id`;
+// A solução só conta enquanto a resposta estiver visível.
+const TOPIC_SELECT = `select t.*, u.name, u.image,
+  (select s.id from forum_replies s where s.id = t.solution_reply_id and s.status = 'visible') as solution_id
+  from forum_topics t left join "user" u on u.id = t.user_id`;
+/** viewerParam: placeholder ($n) com o id de quem lê, para saber se votou "Útil". */
+const replySelect = (viewerParam: string) => `select r.*, u.name, u.image, ${helpfulColumns("reply", "r", viewerParam)},
+  coalesce(t.solution_reply_id = r.id, false) as solution
+  from forum_replies r join "user" u on u.id = r.user_id join forum_topics t on t.id = r.topic_id`;
 
 function toTopic(row: TopicRow, viewerId: string | null): Topic {
   const mine = viewerId !== null && row.user_id === viewerId;
@@ -51,6 +67,7 @@ function toTopic(row: TopicRow, viewerId: string | null): Topic {
     tag: row.tag,
     spoiler: blank ? false : row.spoiler,
     author: row.deleted || !row.user_id ? null : shortName(row.name ?? ""),
+    authorHandle: row.deleted || !row.user_id ? null : profileHandle(row.name, row.user_id),
     image: row.deleted ? null : (row.image ?? null),
     replies: Number(row.reply_count),
     lastActivityAt: ms(row.last_activity_at),
@@ -59,18 +76,21 @@ function toTopic(row: TopicRow, viewerId: string | null): Topic {
     hidden,
     deleted: row.deleted,
     edited: row.edited,
+    solutionId: row.solution_id === null || row.solution_id === undefined ? null : Number(row.solution_id),
+    solved: row.solution_id !== null && row.solution_id !== undefined,
   };
 }
 
 const summary = (t: Topic): TopicSummary => ({
-  id: t.id, title: t.title, tag: t.tag, spoiler: t.spoiler, author: t.author, image: t.image, replies: t.replies,
-  lastActivityAt: t.lastActivityAt, createdAt: t.createdAt, mine: t.mine, hidden: t.hidden, deleted: t.deleted,
+  id: t.id, title: t.title, tag: t.tag, spoiler: t.spoiler, author: t.author, authorHandle: t.authorHandle, image: t.image, replies: t.replies,
+  solved: t.solved, lastActivityAt: t.lastActivityAt, createdAt: t.createdAt, mine: t.mine, hidden: t.hidden, deleted: t.deleted,
 });
 
 function toReply(row: ReplyRow, viewerId: string | null): Reply {
   return {
     id: Number(row.id),
     author: shortName(row.name ?? ""),
+    authorHandle: profileHandle(row.name, row.user_id),
     image: row.image ?? null,
     body: row.body,
     spoiler: row.spoiler,
@@ -78,6 +98,9 @@ function toReply(row: ReplyRow, viewerId: string | null): Reply {
     edited: row.edited,
     mine: viewerId !== null && row.user_id === viewerId,
     hidden: row.status === "hidden",
+    helpful: Number(row.helpful ?? 0),
+    votedByMe: Boolean(row.voted),
+    solution: Boolean(row.solution) && row.status === "visible",
   };
 }
 
@@ -113,7 +136,7 @@ export async function getTopic(db: Db, id: number, viewerId: string | null): Pro
 
 export async function listReplies(db: Db, topicId: number, viewerId: string | null, offset = 0): Promise<{ replies: Reply[]; hasMore: boolean }> {
   const { rows } = await db.query<ReplyRow>(
-    `${REPLY_SELECT} where r.topic_id = $1 and (r.status = 'visible' or r.user_id = $2) order by r.id limit $3 offset $4`,
+    `${replySelect("$2")} where r.topic_id = $1 and (r.status = 'visible' or r.user_id = $2) order by r.id limit $3 offset $4`,
     [topicId, viewerId, REPLIES_PAGE + 1, offset],
   );
   return { replies: rows.slice(0, REPLIES_PAGE).map((r) => toReply(r, viewerId)), hasMore: rows.length > REPLIES_PAGE };
@@ -159,7 +182,7 @@ export async function createReply(db: Db, userId: string, topicId: number, input
 }
 
 async function getReply(db: Db, id: number, viewerId: string | null): Promise<Reply | null> {
-  const { rows } = await db.query<ReplyRow>(`${REPLY_SELECT} where r.id = $1`, [id]);
+  const { rows } = await db.query<ReplyRow>(`${replySelect("$2")} where r.id = $1`, [id, viewerId]);
   return rows[0] ? toReply(rows[0], viewerId) : null;
 }
 
@@ -236,4 +259,21 @@ export async function adminDeleteForum(db: Db, kind: ForumKind, id: number): Pro
     [id],
   );
   if (kind === "reply" && rows[0]) await refreshTopic(db, Number(rows[0].topic_id));
+}
+
+/** Só o autor do tópico marca (ou desmarca, com null) a resposta que resolveu; a resposta tem de ser do tópico e estar visível. */
+export async function setSolution(db: Db, userId: string, topicId: number, replyId: number | null): Promise<"ok" | "forbidden" | "missing"> {
+  const { rows } = await db.query<{ user_id: string | null; status: string; deleted: boolean }>(
+    `select user_id, status, deleted from forum_topics where id = $1`,
+    [topicId],
+  );
+  const t = rows[0];
+  if (!t || t.deleted) return "missing";
+  if (t.user_id !== userId || t.status !== "visible") return "forbidden";
+  if (replyId !== null) {
+    const r = await db.query(`select 1 from forum_replies where id = $1 and topic_id = $2 and status = 'visible'`, [replyId, topicId]);
+    if (!r.rows.length) return "missing";
+  }
+  await db.query(`update forum_topics set solution_reply_id = $2 where id = $1`, [topicId, replyId]);
+  return "ok";
 }

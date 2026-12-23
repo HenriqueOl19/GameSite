@@ -49,12 +49,13 @@ describe("avaliações no banco", () => {
     expect(await listReviews(db, "celeste", null)).toMatchObject({ average: null, count: 0, reviews: [], next: null });
   });
 
-  it("páginas de 10, mais novas primeiro", async () => {
+  it("páginas de 10 por posição, mais novas primeiro no empate", async () => {
     for (let i = 1; i <= 12; i++) await upsertReview(db, `u${i}`, input("hades", 3));
     const p1 = await listReviews(db, "hades", null);
     expect(p1.reviews).toHaveLength(10);
     expect(p1.reviews[0].author).toBe("Pessoa N.");
     expect(p1.next).not.toBeNull();
+    expect(p1.next).toBe(10);
     const p2 = await listReviews(db, "hades", null, p1.next!);
     expect(p2.reviews).toHaveLength(2);
     expect(p2.next).toBeNull();

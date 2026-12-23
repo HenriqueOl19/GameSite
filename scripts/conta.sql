@@ -103,3 +103,20 @@ end;
 $$;
 drop trigger if exists forum_user_cleanup on "user";
 create trigger forum_user_cleanup before delete on "user" for each row execute function forum_user_cleanup();
+
+-- Comunidade: votos "Útil" (avaliações e respostas), resposta que resolveu e opções do perfil público.
+create table if not exists helpful_votes (
+  kind text not null check (kind in ('review', 'reply')),
+  target_id bigint not null,
+  user_id text not null references "user"(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (kind, target_id, user_id)
+);
+create index if not exists helpful_votes_target_idx on helpful_votes (kind, target_id);
+
+alter table forum_topics add column if not exists solution_reply_id bigint references forum_replies(id) on delete set null;
+
+create table if not exists profile_settings (
+  user_id text primary key references "user"(id) on delete cascade,
+  show_list boolean not null default false
+);
