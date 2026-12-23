@@ -6,6 +6,7 @@ vi.mock("@/lib/browser/authClient", () => ({ signInWith: (p: string) => signInWi
 
 import { contaStore } from "@/lib/browser/conta";
 import { removeFromList, saveToList } from "@/lib/browser/lista";
+import { CommunityPill } from "../CommunityPill";
 import { GameReviews } from "../GameReviews";
 
 const GAME = { id: 1, slug: "hades", name: "Hades", coverUrl: null, year: 2020, rating: 90, genres: [], platformFamilies: [] };
@@ -156,5 +157,42 @@ describe("Avaliações da comunidade", () => {
     const { container } = render(<GameReviews slug="hades" game={GAME} />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("média depois de publicar", () => {
+  it("publicar atualiza a média, a contagem e a pílula", async () => {
+    contaStore.set(USER);
+    let saved = false;
+    route((url, init) => {
+      if (init?.method === "PUT") {
+        saved = true;
+        return reply({ review: rev(9, { author: "Ana", stars: 5, body: BODY, mine: true }) });
+      }
+      return saved
+        ? reply(page({ average: 5, count: 1, reviews: [rev(9, { author: "Ana", stars: 5, body: BODY, mine: true })], me: { canReview: true, review: rev(9, { mine: true }) } }))
+        : reply(page({ average: null, count: 0, reviews: [], me: { canReview: true, review: null } }));
+    });
+    render(
+      <>
+        <ul>
+          <CommunityPill slug="hades" />
+        </ul>
+        <GameReviews slug="hades" game={GAME} />
+      </>,
+    );
+    expect(await screen.findByText("Ninguém avaliou ainda.")).toBeInTheDocument();
+    expect(screen.queryByText("Comunidade")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "5 estrelas" }));
+    fireEvent.change(screen.getByLabelText("Por que essa nota?"), { target: { value: BODY } });
+    fireEvent.click(screen.getByRole("button", { name: "Publicar avaliação" }));
+    expect(await screen.findByText("1 avaliação")).toBeInTheDocument();
+    expect(screen.getAllByText("5,0")).toHaveLength(2);
+    const pill = screen.getByRole("link", { name: /Comunidade/ });
+    expect(pill).toHaveAttribute("href", "#avaliacoes");
+    expect(pill).toHaveTextContent("5,0");
+    expect(pill).toHaveTextContent("1 avaliação");
+    // o seu cartão continua sendo o que acabou de salvar
+    expect(within(screen.getByRole("article", { name: "Sua avaliação" })).getByText(BODY)).toBeInTheDocument();
   });
 });

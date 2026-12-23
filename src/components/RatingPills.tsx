@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatCount } from "@/lib/catalog/detalhes";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { RatingScore, Ratings } from "@/lib/catalog/types";
@@ -43,12 +44,13 @@ function Pill({ label, value, unit, href }: { label: string; value: RatingScore;
 }
 
 /** Nota da crítica e nota dos jogadores; com links, cada uma leva à sua página. */
-export function RatingPills({ ratings, links }: { ratings: Ratings; links?: { critics: string; players: string } }) {
-  if (!ratings.critics && !ratings.players) return null;
+export function RatingPills({ ratings, links, extra }: { ratings: Ratings; links?: { critics: string; players: string }; extra?: ReactNode }) {
+  if (!ratings.critics && !ratings.players && !extra) return null;
   return (
     <ul className="mt-3 flex flex-wrap gap-2" aria-label="Notas">
       {ratings.critics && <Pill label="Crítica" value={ratings.critics} unit={["análise", "análises"]} href={links?.critics} />}
       {ratings.players && <Pill label="Jogadores" value={ratings.players} unit={["avaliação", "avaliações"]} href={links?.players} />}
+      {extra}
     </ul>
   );
 }
