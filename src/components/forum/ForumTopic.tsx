@@ -14,9 +14,12 @@ import {
   type Reply,
   type TopicPage,
 } from "@/lib/browser/forum";
+import { markSolution } from "@/lib/browser/comunidade";
 import { timeAgo } from "@/lib/browser/tempo";
 import { FORUM_TAG_LABEL } from "@/lib/forum/tags";
+import { AuthorName } from "../AuthorName";
 import { Avatar } from "../Avatar";
+import { HelpfulButton } from "../HelpfulButton";
 import { ReplyForm } from "./ReplyForm";
 import { SignInPrompt } from "./SignInPrompt";
 import { Spoiler } from "./Spoiler";
@@ -29,12 +32,12 @@ const notice = "rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-100";
 
 type State = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ok"; page: TopicPage };
 
-function Byline({ author, image, createdAt, edited }: { author: string | null; image: string | null; createdAt: number; edited: boolean }) {
+function Byline({ author, handle, image, createdAt, edited }: { author: string | null; handle: string | null; image: string | null; createdAt: number; edited: boolean }) {
   return (
     <div className="flex items-center gap-3">
       {author && <Avatar name={author} image={image} />}
       <p className="text-xs text-zinc-500">
-        {author && <span className="mr-2 text-sm font-semibold text-white">{author}</span>}
+        {author && <AuthorName name={author} handle={handle} className="mr-2 text-sm font-semibold text-white" />}
         {timeAgo(createdAt)}
         {edited && <span className="ml-1">(editado)</span>}
       </p>
@@ -111,6 +114,17 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
   };
 
   const closed = topic.deleted || topic.hidden;
+  const canMark = topic.mine && !closed && page.enabled && signedIn;
+  const setSolution = async (r: Reply | null) => {
+    if (!(await markSolution(topic.id, r?.id ?? null))) return;
+    update((p) => ({
+      ...p,
+      topic: { ...p.topic, solutionId: r?.id ?? null, solved: r !== null },
+      solution: r ? { ...r, solution: true } : null,
+      replies: p.replies.map((x) => ({ ...x, solution: x.id === r?.id })),
+    }));
+  };
+  const solutionBadge = <span className={`${badge} bg-emerald-500/20 text-emerald-100`}>✓ Resolveu</span>;
 
   return (
     <div className="mt-6 space-y-4">
@@ -134,7 +148,7 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
           </div>
           <h1 className={`mt-2 font-display text-2xl font-bold sm:text-3xl ${topic.deleted ? "italic text-zinc-400" : "text-white"}`}>{topic.deleted ? DELETED_TITLE : topic.title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Byline author={topic.author} image={topic.image} createdAt={topic.createdAt} edited={topic.edited} />
+            <Byline author={topic.author} handle={topic.authorHandle} image={topic.image} createdAt={topic.createdAt} edited={topic.edited} />
             <div className="ml-auto flex gap-2">
               {topic.mine && !topic.deleted && page.enabled && (
                 <>
@@ -156,6 +170,18 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
             </Spoiler>
           )}
         </article>
+      )}
+
+      {page.solution && (
+        <section aria-label="Resposta que resolveu" className={`${box} border-emerald-400/40 bg-emerald-500/[0.06]`}>
+          <div className="flex flex-wrap items-center gap-3">
+            {solutionBadge}
+            <Byline author={page.solution.author} handle={page.solution.authorHandle} image={page.solution.image} createdAt={page.solution.createdAt} edited={page.solution.edited} />
+          </div>
+          <Spoiler spoiler={page.solution.spoiler}>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-200">{page.solution.body}</p>
+          </Spoiler>
+        </section>
       )}
 
       <h2 className="pt-2 font-display text-lg font-bold text-white">
@@ -180,8 +206,19 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
             ) : (
               <article aria-label={`Resposta de ${r.author}`} className={box}>
                 <div className="flex flex-wrap items-center gap-3">
-                  <Byline author={r.author} image={r.image} createdAt={r.createdAt} edited={r.edited} />
-                  <div className="ml-auto flex gap-2">
+                  <Byline author={r.author} handle={r.authorHandle} image={r.image} createdAt={r.createdAt} edited={r.edited} />
+                  {r.solution && solutionBadge}
+                  <div className="ml-auto flex flex-wrap gap-2">
+                    {canMark && !r.hidden &&
+                      (r.solution ? (
+                        <button type="button" onClick={() => void setSolution(null)} className={smallBtn}>
+                          Desmarcar
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => void setSolution(r)} className={`${smallBtn} border-emerald-400/40 text-emerald-100`}>
+                          Marcar como solução
+                        </button>
+                      ))}
                     {r.mine && page.enabled && (
                       <>
                         <button type="button" onClick={() => setEditingReply(r.id)} className={smallBtn}>
@@ -199,6 +236,11 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
                 <Spoiler spoiler={r.spoiler}>
                   <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-200">{r.body}</p>
                 </Spoiler>
+                {!r.hidden && (
+                  <div className="mt-3">
+                    <HelpfulButton kind="reply" id={r.id} count={r.helpful} voted={r.votedByMe} canVote={signedIn && !r.mine} />
+                  </div>
+                )}
               </article>
             )}
           </li>

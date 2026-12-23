@@ -7,7 +7,7 @@ import { listStore, setListFromCloud } from "./lista";
 import { setCloudUser } from "./nuvem";
 import { recentStore, setRecentFromCloud } from "./vistos";
 
-export type ContaUser = { name: string; email: string; image: string | null };
+export type ContaUser = { name: string; email: string; image: string | null; handle?: string };
 export type ContaState =
   | { status: "loading" }
   | { status: "off" }
@@ -71,7 +71,12 @@ export async function loadConta(): Promise<void> {
     contaStore.set({ status: "anon", providers });
     return;
   }
-  const user: ContaUser = { name: String(u.name ?? ""), email: u.email, image: typeof u.image === "string" ? u.image : null };
+  const user: ContaUser = {
+    name: String(u.name ?? ""),
+    email: u.email,
+    image: typeof u.image === "string" ? u.image : null,
+    ...(typeof u.handle === "string" ? { handle: u.handle } : {}),
+  };
   try {
     if (storage()?.getItem(SYNC_KEY) !== user.email) {
       const res = await fetch("/api/conta/sincronizar", {

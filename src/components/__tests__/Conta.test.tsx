@@ -102,9 +102,11 @@ describe("privacidade", () => {
     render(<PrivacidadePage />);
     expect(screen.getByRole("heading", { level: 1, name: "Privacidade" })).toBeInTheDocument();
     expect(screen.getByText(/nome, e-mail e foto/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Minha conta" })).toHaveAttribute("href", "/conta");
+    for (const l of screen.getAllByRole("link", { name: "Minha conta" })) expect(l).toHaveAttribute("href", "/conta");
     expect(screen.getByRole("heading", { name: "Avaliações" })).toBeInTheDocument();
     expect(screen.getAllByText(/enviado à OpenAI/)).toHaveLength(2);
     expect(screen.getByRole("heading", { name: "Fórum" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Perfil público" })).toBeInTheDocument();
+    expect(screen.getByText(/só aparece no perfil se você ligar/)).toBeInTheDocument();
   });
 });

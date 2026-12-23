@@ -41,6 +41,14 @@ export default function PrivacidadePage() {
         excluir a conta suas respostas são apagadas e seus tópicos deixam de mostrar o que você escreveu.
       </p>
 
+      <h2 className={H2}>Perfil público</h2>
+      <p className={P}>
+        Quem tem conta ganha uma página de perfil com o primeiro nome, a inicial do sobrenome, a foto, o mês em que entrou, as avaliações
+        e os tópicos do fórum, ou seja, só o que já é público. Sua lista de jogos só aparece no perfil se você ligar “Mostrar minha
+        lista no perfil público” em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>; vem desligado. Os votos
+        “Útil” aparecem só como número, sem dizer quem votou. Perfis não são enviados para buscadores.
+      </p>
+
       <h2 className={H2}>Apagar seus dados</h2>
       <p className={P}>
         Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e
