@@ -8,7 +8,7 @@ export type HiddenReview = { id: number; slug: string; gameName: string; stars: 
 
 export const REPORTS_TO_HIDE = 3;
 export const PAGE_SIZE = 10;
-export const MAX_PER_HOUR = 10;
+export const MAX_PER_HOUR = 20;
 
 type Row = { id: string | number; user_id: string; name: string | null; image: string | null; stars: number; body: string; status: string; created_at: Date | string };
 
