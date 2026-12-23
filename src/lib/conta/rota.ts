@@ -33,6 +33,16 @@ export async function withUser(request: Request, fn: (user: User, db: Db) => Pro
   }
 }
 
+/** Quem está conectado, se houver (para leituras públicas): null com conta desligada, sem sessão ou erro. */
+export async function optionalUser(request: Request): Promise<User | null> {
+  if (!getAuth()) return null;
+  try {
+    return await getSessionUser(request);
+  } catch {
+    return null;
+  }
+}
+
 export async function readJson(request: Request): Promise<unknown> {
   try {
     return await request.json();
