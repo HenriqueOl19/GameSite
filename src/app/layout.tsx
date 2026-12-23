@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Space_Grotesk } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
+import { LoginErrorToast } from "@/components/LoginErrorToast";
 import { CompareBar } from "@/components/CompareBar";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <CompareBar />
         <AccountSync />
+        <LoginErrorToast />
       </body>
     </html>
   );
