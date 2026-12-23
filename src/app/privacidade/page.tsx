@@ -27,6 +27,13 @@ export default function PrivacidadePage() {
       </p>
       <p className={P}>Um cookie de sessão mantém você conectado. Ao sair, a cópia da lista neste navegador é apagada.</p>
 
+      <h2 className={H2}>Avaliações</h2>
+      <p className={P}>
+        Quem zerou um jogo pode avaliá-lo. A nota, o texto, seu primeiro nome com a inicial do sobrenome e sua foto ficam públicos na
+        página do jogo; o e-mail nunca aparece. Antes de publicar, o texto é enviado à OpenAI só para verificar se tem conteúdo ofensivo
+        ou perigoso. Você pode editar ou apagar sua avaliação quando quiser.
+      </p>
+
       <h2 className={H2}>Apagar seus dados</h2>
       <p className={P}>
         Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e

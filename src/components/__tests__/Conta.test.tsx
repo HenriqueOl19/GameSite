@@ -103,5 +103,7 @@ describe("privacidade", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Privacidade" })).toBeInTheDocument();
     expect(screen.getByText(/nome, e-mail e foto/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Minha conta" })).toHaveAttribute("href", "/conta");
+    expect(screen.getByRole("heading", { name: "Avaliações" })).toBeInTheDocument();
+    expect(screen.getByText(/enviado à OpenAI/)).toBeInTheDocument();
   });
 });
