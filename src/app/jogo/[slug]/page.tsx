@@ -16,6 +16,7 @@ import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
 import { VideoTabs } from "@/components/VideoTabs";
 import { GameRow } from "@/components/GameRow";
+import { GameReviews } from "@/components/GameReviews";
 import { getJogo } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
@@ -166,6 +167,8 @@ export default async function GamePage({ params }: Props) {
         gameModes={game.gameModes}
         friends={game.friends}
       />
+
+      <GameReviews slug={game.slug} game={summary} />
 
       {hasMedia && (
         <section className="mt-12">
