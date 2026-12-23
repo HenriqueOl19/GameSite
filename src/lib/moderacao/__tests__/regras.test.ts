@@ -51,4 +51,11 @@ describe("checkRules", () => {
   it("limites configuráveis", () => {
     expect(checkRules("Dica: use o escudo no chefe", { min: 10, max: 30 }).ok).toBe(true);
   });
+
+  it("mínimo de palavras e linha única (fórum)", () => {
+    expect(checkRules("Valeu, funcionou!", { min: 10, max: 2000, minWords: 2 })).toEqual({ ok: true, text: "Valeu, funcionou!" });
+    expect(checkRules("Valeuuuu!!!", { min: 10, minWords: 2 })).toEqual({ ok: false, message: "Escreva pelo menos 2 palavras." });
+    expect(checkRules("Platina difícil\ndemais", { min: 10, max: 120, minWords: 2, singleLine: true })).toEqual({ ok: false, message: "Use uma linha só no título." });
+    expect(checkRules("Platina impossível?", { min: 10, max: 120, minWords: 2, singleLine: true }).ok).toBe(true);
+  });
 });

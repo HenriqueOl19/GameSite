@@ -46,3 +46,60 @@ create table if not exists submission_log (
   created_at timestamptz not null default now()
 );
 create index if not exists submission_log_idx on submission_log (user_id, created_at);
+
+-- Fórum por jogo: tópicos e respostas (moderados antes de salvar).
+create table if not exists forum_topics (
+  id bigserial primary key,
+  slug text not null,
+  game_name text not null,
+  user_id text references "user"(id) on delete set null,
+  tag text not null check (tag in ('dicas', 'platina', 'bugs', 'geral')),
+  title text not null,
+  body text not null,
+  spoiler boolean not null default false,
+  status text not null default 'visible' check (status in ('visible', 'hidden')),
+  deleted boolean not null default false,
+  edited boolean not null default false,
+  reply_count integer not null default 0,
+  last_activity_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists forum_topics_slug_idx on forum_topics (slug, status, last_activity_at desc);
+
+create table if not exists forum_replies (
+  id bigserial primary key,
+  topic_id bigint not null references forum_topics(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
+  body text not null,
+  spoiler boolean not null default false,
+  status text not null default 'visible' check (status in ('visible', 'hidden')),
+  edited boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists forum_replies_topic_idx on forum_replies (topic_id, id);
+
+create table if not exists forum_reports (
+  kind text not null check (kind in ('topic', 'reply')),
+  target_id bigint not null,
+  user_id text not null references "user"(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (kind, target_id, user_id)
+);
+
+-- Excluir a conta: respostas da pessoa somem; tópicos dela somem (sem respostas de outros) ou viram "apagado".
+create or replace function forum_user_cleanup() returns trigger language plpgsql as $$
+begin
+  update forum_topics t set
+    reply_count = (select count(*) from forum_replies r where r.topic_id = t.id and r.status = 'visible' and r.user_id <> old.id),
+    last_activity_at = greatest(t.created_at, coalesce((select max(r.created_at) from forum_replies r where r.topic_id = t.id and r.status = 'visible' and r.user_id <> old.id), t.created_at))
+  where t.id in (select topic_id from forum_replies where user_id = old.id);
+  delete from forum_replies where user_id = old.id;
+  delete from forum_topics t where t.user_id = old.id and not exists (select 1 from forum_replies r where r.topic_id = t.id);
+  update forum_topics set deleted = true, title = '', body = '', spoiler = false, user_id = null where user_id = old.id;
+  return old;
+end;
+$$;
+drop trigger if exists forum_user_cleanup on "user";
+create trigger forum_user_cleanup before delete on "user" for each row execute function forum_user_cleanup();
