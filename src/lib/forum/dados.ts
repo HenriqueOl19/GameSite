@@ -181,7 +181,7 @@ export async function createReply(db: Db, userId: string, topicId: number, input
   return (await getReply(db, Number(ins.rows[0].id), userId))!;
 }
 
-async function getReply(db: Db, id: number, viewerId: string | null): Promise<Reply | null> {
+export async function getReply(db: Db, id: number, viewerId: string | null): Promise<Reply | null> {
   const { rows } = await db.query<ReplyRow>(`${replySelect("$2")} where r.id = $1`, [id, viewerId]);
   return rows[0] ? toReply(rows[0], viewerId) : null;
 }

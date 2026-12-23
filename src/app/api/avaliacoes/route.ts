@@ -20,17 +20,17 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const validSlug = (s: unknown): s is string => typeof s === "string" && SLUG.test(s) && s.length <= 120;
 const EMPTY = { enabled: false, average: null, count: 0, reviews: [], next: null, me: null };
 
-/** Avaliações do jogo (?jogo=slug&antes=id), abertas a todos; conectado, também a sua e se pode avaliar. */
+/** Avaliações do jogo (?jogo=slug&desde=posição), abertas a todos; conectado, também a sua e se pode avaliar. */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const slug = params.get("jogo");
   if (!validSlug(slug)) return json({ error: "jogo inválido" }, 400);
-  const before = Number(params.get("antes"));
+  const desde = Number(params.get("desde"));
   if (!getAuth()) return json(EMPTY);
   try {
     const db = getPool() as unknown as Db;
     const user = await optionalUser(request);
-    const page = await listReviews(db, slug, user?.id ?? null, Number.isInteger(before) && before > 0 ? before : undefined);
+    const page = await listReviews(db, slug, user?.id ?? null, Number.isInteger(desde) && desde > 0 ? desde : 0);
     let me = null;
     if (user) {
       const [canReview, review] = await Promise.all([hasFinished(db, user.id, slug), getMyReview(db, user.id, slug)]);
