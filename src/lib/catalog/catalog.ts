@@ -378,18 +378,19 @@ async function idFiltersWhere(f: SearchFilters): Promise<string | null> {
   return parts.join(" & ");
 }
 
-/** Tempo da história principal (ou o normal, quando falta) de vários jogos, em segundos, por id. */
+/** Tempo da história principal (ou extras, ou 100%, quando faltam) de vários jogos, em segundos, por id; tempos em ordem como no cartão. */
 export async function getTemposParaZerar(ids: number[]): Promise<Record<number, number>> {
   const list = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, MAX_LIMIT);
   if (list.length === 0) return {};
-  const raw = await igdbQuery<{ game_id?: unknown; hastily?: unknown; normally?: unknown }>(
+  const raw = await igdbQuery<{ game_id?: unknown; hastily?: unknown; normally?: unknown; completely?: unknown }>(
     "game_time_to_beats",
-    `fields game_id,hastily,normally; where game_id = (${list.join(",")}); limit ${MAX_LIMIT};`,
+    `fields game_id,hastily,normally,completely; where game_id = (${list.join(",")}); limit ${MAX_LIMIT};`,
     { revalidate: REVALIDATE.game },
   );
   const out: Record<number, number> = {};
   for (const r of raw) {
-    const time = [r.hastily, r.normally].find((v): v is number => typeof v === "number" && v > 0);
+    const t = mapTimeToBeat(r);
+    const time = t ? (t.hastily ?? t.normally ?? t.completely) : null;
     if (typeof r.game_id === "number" && time) out[r.game_id] = time;
   }
   return out;

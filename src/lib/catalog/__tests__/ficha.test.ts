@@ -80,6 +80,20 @@ describe("mapTimeToBeat", () => {
     expect(mapTimeToBeat({ hastily: 0, normally: null })).toBeNull();
     expect(mapTimeToBeat(undefined)).toBeNull();
   });
+
+  it("os tempos ficam em ordem: principal ≤ extras ≤ 100%", () => {
+    const H = 3600;
+    // Ruído pequeno (até 1,5×): o maior desce para o da categoria de cima.
+    expect(mapTimeToBeat({ hastily: 13 * H, normally: 12 * H, completely: 25 * H, count: 25 })).toMatchObject({ hastily: 12 * H, normally: 12 * H, completely: 25 * H });
+    // Diferença grande: o número errado some (GTA VI: 837 h / 3678 h / 180 h).
+    expect(mapTimeToBeat({ hastily: 837 * H, normally: 3678 * H, completely: 180 * H, count: 12 })).toMatchObject({ hastily: null, normally: null, completely: 180 * H });
+    // Só a principal fora: extras e 100% ficam.
+    expect(mapTimeToBeat({ hastily: 455 * H, normally: 124 * H, completely: 161 * H })).toMatchObject({ hastily: null, normally: 124 * H, completely: 161 * H });
+    // Extras acima do 100%, principal certa.
+    expect(mapTimeToBeat({ hastily: 3 * H, normally: 182 * H, completely: 65 * H })).toMatchObject({ hastily: 3 * H, normally: null, completely: 65 * H });
+    // Sem 100%: compara principal com extras.
+    expect(mapTimeToBeat({ hastily: 21 * H, normally: 3 * H, completely: null })).toMatchObject({ hastily: null, normally: 3 * H });
+  });
 });
 
 describe("formatHours", () => {
