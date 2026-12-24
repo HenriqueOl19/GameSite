@@ -19,6 +19,8 @@ import type { StorePrice } from "@/lib/precos/types";
 import { GameCard } from "./GameCard";
 import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
+import { SteamImport } from "./SteamImport";
+import { formatSteamTime } from "@/lib/browser/steam";
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
@@ -158,6 +160,7 @@ function ListEntry({ item, wish, slot }: { item: ListItem; wish?: Wish; slot?: B
   return (
     <li>
       <GameCard game={item} hideSave />
+      {item.steamMinutes !== undefined && item.steamMinutes > 0 && <p className="mt-1 text-xs text-zinc-500">{formatSteamTime(item.steamMinutes)}</p>}
       {slot && <BacklogBar item={item} slot={slot} />}
       {wish && (
         <>
@@ -352,7 +355,10 @@ export function MyList() {
     return (
       <>
         <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
-          <p className="text-zinc-300">Sua lista está vazia. Use o ♡ nos jogos para salvar.</p>
+          <p className="text-zinc-300">Sua lista está vazia. Use o ♡ nos jogos para salvar, ou traga sua biblioteca da Steam.</p>
+          <div className="mt-4 flex justify-center">
+            <SteamImport />
+          </div>
           <Link
             href="/em-alta"
             className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
@@ -378,6 +384,7 @@ export function MyList() {
           >
             Minha retrospectiva
           </Link>
+          <SteamImport />
           <ShareListButton items={items} />
         </div>
       </div>

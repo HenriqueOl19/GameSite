@@ -13,6 +13,7 @@ create table if not exists list_items (
 -- Rodada 4: quando zerou (retrospectiva) e a ordem no "Quero jogar".
 alter table list_items add column if not exists finished_at bigint;
 alter table list_items add column if not exists position bigint;
+alter table list_items add column if not exists steam_minutes bigint;
 
 create table if not exists recent_views (
   user_id text not null references "user"(id) on delete cascade,

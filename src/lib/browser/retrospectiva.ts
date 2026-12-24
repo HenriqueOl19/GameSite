@@ -6,10 +6,12 @@ export type Recap = {
   year: number;
   /** Zerados no ano, do mais recente ao mais antigo. */
   games: ListItem[];
-  /** Soma do tempo médio para zerar (h), sem os jogos sem fim definido. */
+  /** Horas: as da Steam quando há; senão o tempo médio para zerar (sem os jogos sem fim definido). */
   hours: number;
   /** Quantos jogos entraram na soma de horas. */
   withTime: number;
+  /** Quantos desses usaram as horas reais da Steam. */
+  steamCount: number;
   topGenres: { name: string; count: number }[];
   topPlatforms: { family: PlatformFamily; count: number }[];
   /** Jogos zerados por mês (0 = janeiro). */
@@ -36,10 +38,15 @@ export function buildRecap(items: ListItem[], year: number, times: Record<number
     .sort((a, b) => finishedTime(b) - finishedTime(a));
   let seconds = 0;
   let withTime = 0;
+  let steamCount = 0;
   const months = Array.from({ length: 12 }, () => 0);
   for (const g of games) {
     const t = times[g.id];
-    if (t && t > 0 && !isEndless(t)) {
+    if (g.steamMinutes && g.steamMinutes > 0) {
+      seconds += g.steamMinutes * 60;
+      withTime++;
+      steamCount++;
+    } else if (t && t > 0 && !isEndless(t)) {
       seconds += t;
       withTime++;
     }
@@ -51,6 +58,7 @@ export function buildRecap(items: ListItem[], year: number, times: Record<number
     games,
     hours: Math.round(seconds / 3600),
     withTime,
+    steamCount,
     topGenres: top(games.flatMap((g) => g.genres), 5).map(({ key, count }) => ({ name: key, count })),
     topPlatforms: top(games.flatMap((g) => g.platformFamilies), 5).map(({ key, count }) => ({ family: key, count })),
     months,

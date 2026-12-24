@@ -56,6 +56,17 @@ describe("dados da conta no banco", () => {
     expect(lista.find((i) => i.slug === "tunic")).toEqual({ ...item("tunic", "quero", 30), position: 8 });
   });
 
+  it("horas da Steam: guarda, valida e a importação atualiza sem mudar a seção", async () => {
+    expect(parseContaItem({ ...item("hades", "quero"), steamMinutes: 120 })).toEqual({ ...item("hades", "quero"), steamMinutes: 120 });
+    expect(parseContaItem({ ...item("hades", "quero"), steamMinutes: -3 })).toEqual(item("hades", "quero"));
+    await saveItemDb(db, "u1", { ...item("hades", "zerei", 10), steamMinutes: 60 });
+    await mergeDados(db, "u1", { lista: [{ ...item("hades", "quero", 50), steamMinutes: 600 }, { ...item("tunic", "jogando", 40), steamMinutes: 5 }], vistos: [] });
+    await mergeDados(db, "u1", { lista: [item("tunic", "jogando", 40)], vistos: [] });
+    const lista = (await getDados(db, "u1")).lista;
+    expect(lista.find((i) => i.slug === "hades")).toEqual({ ...item("hades", "zerei", 10), steamMinutes: 600 });
+    expect(lista.find((i) => i.slug === "tunic")).toEqual({ ...item("tunic", "jogando", 40), steamMinutes: 5 });
+  });
+
   it("vistos: mais recentes primeiro, sem repetir, no máximo 12", async () => {
     for (let i = 1; i <= 14; i++) await recordRecentDb(db, "u1", visto(`j${i}`, i));
     await recordRecentDb(db, "u1", visto("j3", 100));

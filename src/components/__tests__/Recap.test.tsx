@@ -62,3 +62,13 @@ describe("link na Minha lista", () => {
     expect(screen.getByRole("link", { name: "Minha retrospectiva" })).toHaveAttribute("href", "/minha-lista/retrospectiva");
   });
 });
+
+describe("horas da Steam na retrospectiva", () => {
+  it("com horas da Steam, mostra Horas jogadas e de onde vêm", async () => {
+    listStore.set({ a: item(1, "a", at(2026, 3), { steamMinutes: 1200 }), b: item(2, "b", at(2026, 4)) });
+    render(<Recap currentYear={2026} />);
+    expect(screen.getByText("Horas jogadas")).toBeInTheDocument();
+    expect(await screen.findByText("~25 h")).toBeInTheDocument();
+    expect(screen.getByText("1 pela Steam, 1 pelo tempo médio")).toBeInTheDocument();
+  });
+});

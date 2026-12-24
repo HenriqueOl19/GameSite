@@ -6,7 +6,7 @@ export type Db = { query: <T = Record<string, unknown>>(text: string, params?: u
 
 type ItemRow = {
   slug: string; status: ContaStatus; added_at: string | number; target: number | null; game: GameSummary;
-  finished_at: string | number | null; position: string | number | null;
+  finished_at: string | number | null; position: string | number | null; steam_minutes: string | number | null;
 };
 type VistoRow = { slug: string; viewed_at: string | number; game: GameSummary };
 
@@ -23,7 +23,7 @@ const summary = (i: GameSummary): GameSummary => ({
 
 export async function getDados(db: Db, userId: string): Promise<ContaDados> {
   const [lista, vistos] = await Promise.all([
-    db.query<ItemRow>(`select slug, status, added_at, target, game, finished_at, position from list_items where user_id = $1 order by added_at desc, slug`, [userId]),
+    db.query<ItemRow>(`select slug, status, added_at, target, game, finished_at, position, steam_minutes from list_items where user_id = $1 order by added_at desc, slug`, [userId]),
     db.query<VistoRow>(`select slug, viewed_at, game from recent_views where user_id = $1 order by viewed_at desc limit ${MAX_CONTA_VISTOS}`, [userId]),
   ]);
   return {
@@ -34,6 +34,7 @@ export async function getDados(db: Db, userId: string): Promise<ContaDados> {
       ...(r.target ? { target: r.target } : {}),
       ...(r.finished_at !== null && r.finished_at !== undefined ? { finishedAt: Number(r.finished_at) } : {}),
       ...(r.position !== null && r.position !== undefined ? { position: Number(r.position) } : {}),
+      ...(r.steam_minutes !== null && r.steam_minutes !== undefined ? { steamMinutes: Number(r.steam_minutes) } : {}),
     })),
     vistos: vistos.rows.map((r) => ({ ...summary({ ...r.game, slug: r.slug }), viewedAt: Number(r.viewed_at) })),
   };
@@ -41,10 +42,11 @@ export async function getDados(db: Db, userId: string): Promise<ContaDados> {
 
 export async function saveItemDb(db: Db, userId: string, item: ContaItem): Promise<void> {
   await db.query(
-    `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position) values ($1, $2, $3, $4, $5, $6, $7, $8)
+    `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position, steam_minutes) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      on conflict (user_id, slug) do update set status = excluded.status, target = excluded.target, game = excluded.game,
-       finished_at = excluded.finished_at, position = excluded.position, updated_at = now()`,
-    [userId, item.slug, item.status, item.addedAt, item.target ?? null, JSON.stringify(summary(item)), item.finishedAt ?? null, item.position ?? null],
+       finished_at = excluded.finished_at, position = excluded.position,
+       steam_minutes = coalesce(excluded.steam_minutes, list_items.steam_minutes), updated_at = now()`,
+    [userId, item.slug, item.status, item.addedAt, item.target ?? null, JSON.stringify(summary(item)), item.finishedAt ?? null, item.position ?? null, item.steamMinutes ?? null],
   );
 }
 
@@ -86,13 +88,15 @@ export async function mergeDados(db: Db, userId: string, local: ContaDados): Pro
     game: summary(i),
     finished_at: i.finishedAt ?? null,
     position: i.position ?? null,
+    steam_minutes: i.steamMinutes ?? null,
   }));
   if (lista.length > 0) {
     await db.query(
-      `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position)
-       select $1, x.slug, x.status, x.added_at, x.target, x.game, x.finished_at, x.position
-       from jsonb_to_recordset($2::jsonb) as x(slug text, status text, added_at bigint, target integer, game jsonb, finished_at bigint, position bigint)
-       on conflict (user_id, slug) do update set target = coalesce(list_items.target, excluded.target)`,
+      `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position, steam_minutes)
+       select $1, x.slug, x.status, x.added_at, x.target, x.game, x.finished_at, x.position, x.steam_minutes
+       from jsonb_to_recordset($2::jsonb) as x(slug text, status text, added_at bigint, target integer, game jsonb, finished_at bigint, position bigint, steam_minutes bigint)
+       on conflict (user_id, slug) do update set target = coalesce(list_items.target, excluded.target),
+         steam_minutes = coalesce(excluded.steam_minutes, list_items.steam_minutes)`,
       [userId, JSON.stringify(lista)],
     );
   }
