@@ -129,6 +129,31 @@ function Badges({ p }: { p: Profile }) {
           </li>
         ))}
       </ul>
+      {p.goal && (
+        <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+          <p className="text-sm font-semibold text-white">
+            Meta de {p.goal.year}: {p.goal.done} de {p.goal.target} zerados
+          </p>
+          <div aria-hidden="true" className="mt-2 h-1.5 rounded-full bg-white/5">
+            <div className="bg-brand-gradient h-full rounded-full" style={{ width: `${Math.min(100, (p.goal.done / p.goal.target) * 100)}%` }} />
+          </div>
+        </div>
+      )}
+      {p.gameBadges && p.gameBadges.length > 0 && (
+        <>
+          <h3 className="mt-5 text-sm font-semibold text-zinc-300">Selos de jogo</h3>
+          <ul aria-label="Selos de jogo" className="mt-2 flex flex-wrap gap-2">
+            {p.gameBadges.map((b) => (
+              <li key={b.id} title={b.hint} className="flex items-center gap-2 rounded-full border border-violet-400/40 bg-gradient-to-br from-violet-500/15 to-cyan-400/10 py-1 pl-1.5 pr-3 text-sm text-white">
+                <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-white/10">
+                  {b.icon}
+                </span>
+                {b.label}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }

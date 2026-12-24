@@ -2,6 +2,7 @@ import { shortName } from "@/lib/avaliacoes/nome";
 import type { Db } from "@/lib/conta/dados";
 import type { ForumTag } from "@/lib/forum/tags";
 import { profileHandle } from "./handle";
+import { finishedTime, gameBadges, type Badge, type MotorItem } from "@/lib/conquistas/motor";
 
 export type ProfileReview = { id: number; slug: string; gameName: string; stars: number; body: string; createdAt: number; helpful: number; coverUrl: string | null };
 export type ProfileReply = { id: number; topicId: number; slug: string; gameName: string; topicTitle: string; body: string; spoiler: boolean; createdAt: number; helpful: number; solution: boolean };
@@ -20,9 +21,33 @@ export type Profile = {
   stats: ProfileStats;
   /** null quando a pessoa não ligou "Mostrar minha lista no perfil público". */
   list: ProfileList | null;
+  /** Selos de jogo conquistados; null com a lista escondida. */
+  gameBadges: Badge[] | null;
+  /** Meta do ano atual; null se a pessoa não ligou "Mostrar minha meta" ou não tem meta. */
+  goal: { year: number; target: number; done: number } | null;
 };
 
 const LIMIT = 50;
+
+type ItemRow = {
+  slug: string; status: ListStatus; added_at: string | number; finished_at: string | number | null; steam_minutes: string | number | null;
+  game: { id?: unknown; name?: string; coverUrl?: string | null; genres?: unknown; platformFamilies?: unknown; year?: unknown };
+};
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
+function toMotorItem(r: ItemRow): MotorItem {
+  return {
+    id: typeof r.game?.id === "number" ? r.game.id : 0,
+    slug: r.slug,
+    status: r.status,
+    addedAt: Number(r.added_at),
+    ...(r.finished_at !== null ? { finishedAt: Number(r.finished_at) } : {}),
+    ...(r.steam_minutes !== null ? { steamMinutes: Number(r.steam_minutes) } : {}),
+    genres: strings(r.game?.genres),
+    platformFamilies: strings(r.game?.platformFamilies) as MotorItem["platformFamilies"],
+    year: typeof r.game?.year === "number" ? r.game.year : null,
+  };
+}
 const ms = (d: Date | string) => new Date(d).getTime();
 
 export async function getShowList(db: Db, userId: string): Promise<boolean> {
@@ -39,8 +64,8 @@ export async function setShowList(db: Db, userId: string, on: boolean): Promise<
 
 /** Perfil público pelo código do handle: só o que já é público (avaliações e tópicos visíveis) e a lista se a pessoa ligou. */
 export async function getProfile(db: Db, code: string): Promise<Profile | null> {
-  const users = await db.query<{ id: string; name: string | null; image: string | null; created: Date | string; show_list: boolean | null }>(
-    `select u.id, u.name, u.image, u."createdAt" as created, p.show_list
+  const users = await db.query<{ id: string; name: string | null; image: string | null; created: Date | string; show_list: boolean | null; show_goal: boolean | null }>(
+    `select u.id, u.name, u.image, u."createdAt" as created, p.show_list, p.show_goal
      from "user" u left join profile_settings p on p.user_id = u.id
      where lower(left(u.id, 8)) = $1 order by u."createdAt" limit 1`,
     [code],
@@ -87,11 +112,28 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
   ]);
 
   let list: ProfileList | null = null;
+  let badges: Badge[] | null = null;
+  let goal: Profile["goal"] = null;
+  const needItems = Boolean(u.show_list || u.show_goal);
+  const items = needItems
+    ? await db.query<ItemRow>(`select slug, status, added_at, finished_at, steam_minutes, game from list_items where user_id = $1 order by added_at desc`, [u.id])
+    : { rows: [] as ItemRow[] };
+  const motorItems = items.rows.map(toMotorItem);
+  const now = Date.now();
+  const year = new Date(now).getFullYear();
+  const goalRows = needItems ? await db.query<{ year: number; target: number }>(`select year, target from user_goals where user_id = $1`, [u.id]) : { rows: [] };
+  const goals: Record<number, number> = {};
+  for (const r of goalRows.rows) goals[Number(r.year)] = Number(r.target);
+  if (u.show_goal && goals[year]) {
+    const done = motorItems.filter((i) => i.status === "zerei" && new Date(finishedTime(i)).getFullYear() === year).length;
+    goal = { year, target: goals[year], done };
+  }
   if (u.show_list) {
-    const items = await db.query<{ slug: string; status: ListStatus; game: { name?: string; coverUrl?: string | null; genres?: unknown } }>(
-      `select slug, status, game from list_items where user_id = $1 order by added_at desc`,
+    const likes = await db.query<{ max: number | null }>(
+      `select max(likes)::int as max from community_lists where user_id = $1 and is_public and status = 'visible'`,
       [u.id],
     );
+    badges = gameBadges(motorItems, { now, goals, maxListLikes: likes.rows[0]?.max ?? 0 }).filter((b) => b.earned);
     const counts: Record<ListStatus, number> = { zerei: 0, jogando: 0, desejo: 0, quero: 0 };
     for (const i of items.rows) if (i.status in counts) counts[i.status]++;
     const finished = items.rows
@@ -133,5 +175,7 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
     },
     topics: topics.rows.map((t) => ({ id: Number(t.id), slug: t.slug, gameName: t.game_name, title: t.title, tag: t.tag, replies: Number(t.reply_count), solved: Boolean(t.solved), createdAt: ms(t.created_at) })),
     list,
+    gameBadges: badges,
+    goal,
   };
 }
