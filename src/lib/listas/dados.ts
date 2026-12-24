@@ -197,3 +197,9 @@ export async function restoreList(db: Db, id: number): Promise<void> {
 export async function adminDeleteList(db: Db, id: number): Promise<void> {
   await db.query(`delete from community_lists where id = $1`, [id]);
 }
+
+/** Dono do perfil pelo código do handle (8 primeiros caracteres do id). */
+export async function userIdByCode(db: Db, code: string): Promise<string | null> {
+  const r = await db.query<{ id: string }>(`select id from "user" where lower(left(id, 8)) = $1 order by id limit 1`, [code]);
+  return r.rows[0]?.id ?? null;
+}
