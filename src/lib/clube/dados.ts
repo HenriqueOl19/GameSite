@@ -1,7 +1,7 @@
 import type { GameSummary } from "@/lib/catalog/types";
 import type { Db } from "@/lib/conta/dados";
 import { notifyMany } from "@/lib/avisos/dados";
-import { clubMonth, clubWeek, monthBounds, monthName, nextMonth, prevMonth, votingOpen, weekStart, WEEKS } from "./datas";
+import { clubMonth, clubWeek, monthBounds, monthName, nextMonth, votingOpen, weekStart, WEEKS } from "./datas";
 import { pickCandidates } from "./escolha";
 
 export type ClubTopic = { week: number; id: number; title: string; replies: number };

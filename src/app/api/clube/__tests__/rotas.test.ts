@@ -73,7 +73,7 @@ describe("rotas do clube", () => {
   it("histórico é público", async () => {
     m.getSessionUser.mockResolvedValue(null);
     m.clubHistory.mockResolvedValue([{ month: "2027-01", slug: "celeste" }]);
-    expect(await (await historico(req("/api/clube/historico"))).json()).toEqual({ games: [{ month: "2027-01", slug: "celeste" }] });
+    expect(await (await historico()).json()).toEqual({ games: [{ month: "2027-01", slug: "celeste" }] });
   });
 
   it("admin: vê os candidatos e troca um", async () => {

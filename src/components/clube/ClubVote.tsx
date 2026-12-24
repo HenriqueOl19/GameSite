@@ -33,7 +33,7 @@ export function ClubVote({ month, candidates }: { month: string; candidates: Gam
 
   return (
     <div>
-      <ul aria-label={`Candidatos de ${monthName(month)}`} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul aria-label={`Candidatos de ${monthName(month)}`} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {candidates.map((c) => {
           const mine = me?.vote === c.slug;
           const pct = results && total > 0 ? Math.round(((results[c.slug] ?? 0) / total) * 100) : null;
@@ -41,7 +41,7 @@ export function ClubVote({ month, candidates }: { month: string; candidates: Gam
             <li key={c.slug} className={`overflow-hidden rounded-2xl border ${mine ? "border-cyan-300/70" : "border-white/10"} bg-white/[0.03]`}>
               <div className="relative aspect-[3/4] bg-zinc-800">
                 {c.coverUrl ? (
-                  <Image src={c.coverUrl} alt="" fill sizes="(max-width: 640px) 90vw, 240px" className="object-cover" />
+                  <Image src={c.coverUrl} alt="" fill sizes="(max-width: 1024px) 45vw, 240px" className="object-cover" />
                 ) : (
                   <span className="flex h-full items-end bg-gradient-to-br from-violet-900/60 via-zinc-800 to-zinc-900 p-3 text-sm text-zinc-200">{c.name}</span>
                 )}
