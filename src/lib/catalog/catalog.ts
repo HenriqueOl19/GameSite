@@ -1,4 +1,5 @@
 import "server-only";
+import { nameContainsQuery, POPULARITY_FIELD, rankTextResults, type TextRow } from "./buscaTexto";
 import { igdbQuery } from "@/lib/igdb/client";
 import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
 import { escapeApicalypse } from "@/lib/igdb/escape";
@@ -322,7 +323,7 @@ async function getTempoParaZerar(gameId: number): Promise<TimeToBeat | null> {
 
 const EXPLORE_PAGE = 30;
 
-/** Busca com filtros combinados. Com texto, o IGDB ordena por relevância (search não aceita sort). */
+/** Busca com filtros combinados. Com texto, junta a busca do IGDB com "nome contém" (ver buscaTexto.ts). */
 const MICROSOFT_SOURCE = 11;
 
 /** Ids do IGDB dos jogos do Game Pass (pelo id da Microsoft Store). */
@@ -427,11 +428,17 @@ export async function explorarJogos(
     }
   }
   const term = escapeApicalypse(f.q);
-  const search = term ? `search "${term}"; ` : "";
   const conditions = [...where.filter(Boolean), baseFilters()].join(" & ");
+  if (term) {
+    // Com texto: as duas consultas juntas, ordenadas aqui, e a página recortada da lista juntada.
+    const ranked = await textSearch(term, conditions, TEXT_SEARCH_LIMIT);
+    const start = EXPLORE_PAGE * (f.page - 1);
+    const games = ranked.slice(start, start + EXPLORE_PAGE).map(mapGameSummary).filter((g) => g.slug !== "");
+    return { games, hasMore: ranked.length > start + EXPLORE_PAGE };
+  }
   const raw = await igdbQuery<unknown>(
     "games",
-    `${search}fields ${GAME_SUMMARY_FIELDS}; where ${conditions}; ${sort}limit ${EXPLORE_PAGE + 1}; offset ${EXPLORE_PAGE * (f.page - 1)};`,
+    `fields ${GAME_SUMMARY_FIELDS}; where ${conditions}; ${sort}limit ${EXPLORE_PAGE + 1}; offset ${EXPLORE_PAGE * (f.page - 1)};`,
     { revalidate: REVALIDATE.search },
   );
   const games = raw.map(mapGameSummary).filter((g) => g.slug !== "");
@@ -565,12 +572,22 @@ export async function getJogosPorSlugs(slugs: string[]): Promise<GameSummary[]> 
 export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> {
   const term = escapeApicalypse(q);
   if (term.length < 2) return [];
-  const raw = await igdbQuery<unknown>(
-    "games",
-    `search "${term}"; fields ${GAME_SUMMARY_FIELDS}; where ${baseFilters()}; limit ${limit};`,
-    { revalidate: REVALIDATE.search },
-  );
-  return raw.map(mapGameSummary);
+  const ranked = await textSearch(term, baseFilters(), 50);
+  return ranked.slice(0, limit).map(mapGameSummary);
+}
+
+/** Até quantos jogos cada consulta de texto traz (a página /busca recorta daí). */
+const TEXT_SEARCH_LIMIT = 150;
+
+/** Busca do IGDB (palavras inteiras, apelidos) + "nome contém" (pedaços), juntas; se uma falhar, fica a outra. */
+async function textSearch(term: string, where: string, limit: number): Promise<TextRow[]> {
+  const fields = `${GAME_SUMMARY_FIELDS},${POPULARITY_FIELD}`;
+  const [bySearch, byName] = await Promise.allSettled([
+    igdbQuery<TextRow>("games", `search "${term}"; fields ${fields}; where ${where}; limit ${limit};`, { revalidate: REVALIDATE.search }),
+    igdbQuery<TextRow>("games", nameContainsQuery(term, GAME_SUMMARY_FIELDS, where, limit), { revalidate: REVALIDATE.search }),
+  ]);
+  if (bySearch.status === "rejected" && byName.status === "rejected") throw bySearch.reason;
+  return rankTextResults(term, bySearch.status === "fulfilled" ? bySearch.value : [], byName.status === "fulfilled" ? byName.value : []);
 }
 
 const STEAM_IMPORT_MAX = 2000;
