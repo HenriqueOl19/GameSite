@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { FollowButton } from "./FollowButton";
 import { fetchProfile, type Profile, type ProfileResult } from "@/lib/browser/comunidade";
 import { useConta } from "@/lib/browser/conta";
 import { timeAgo } from "@/lib/browser/tempo";
@@ -34,7 +35,7 @@ function shelfCovers(p: Profile): string[] {
 }
 
 /** Topo: estante de capas inclinada atrás da foto e do nome. Sem capas, só o brilho nas cores do logo. */
-function Hero({ p }: { p: Profile }) {
+function Hero({ p, mine }: { p: Profile; mine: boolean }) {
   const covers = shelfCovers(p);
   return (
     <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950">
@@ -61,6 +62,9 @@ function Hero({ p }: { p: Profile }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{p.name}</h1>
           <p className="mt-1 text-sm text-zinc-300">Membro desde {since(p.memberSince)}</p>
+          <div className="mt-3">
+            <FollowButton handle={p.handle} mine={mine} />
+          </div>
         </div>
         <ShareButton title={`Perfil de ${p.name} no SavePoint`} label="Compartilhar perfil" />
       </div>
@@ -343,7 +347,7 @@ export function ProfileView({ handle }: { handle: string }) {
 
   return (
     <div className="space-y-6">
-      <Hero p={p} />
+      <Hero p={p} mine={mine} />
       <Stats p={p} />
       <Badges p={p} />
       <div className={aside ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]" : ""}>

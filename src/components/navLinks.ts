@@ -23,6 +23,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/listas", label: "Listas", description: "Seleções de jogos feitas pela comunidade", icon: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" },
       { href: "/clube", label: "Clube do mês", description: "Joguem o mesmo jogo e votem no próximo", icon: "M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20a6 6 0 0 1 12 0M10 20a6 6 0 0 1 12 0" },
+      { href: "/seguindo", label: "Seguindo", description: "O que as pessoas que você segue andam jogando", icon: "M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6" },
     ],
   },
 ];

@@ -37,7 +37,7 @@ describe("MainNav", () => {
     expect(within(panel).getByText("O que mais estão jogando agora")).toBeInTheDocument();
   });
 
-  it("Comunidade abre com Listas e Clube; abrir um menu fecha o outro", () => {
+  it("Comunidade abre com Listas, Clube e Seguindo; abrir um menu fecha o outro", () => {
     render(<MainNav />);
     const disc = screen.getByRole("button", { name: "Descobrir" });
     fireEvent.click(disc);
@@ -45,7 +45,7 @@ describe("MainNav", () => {
     fireEvent.click(button);
     expect(disc).toHaveAttribute("aria-expanded", "false");
     const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
-    expect(within(panel).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/listas", "/clube"]);
+    expect(within(panel).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/listas", "/clube", "/seguindo"]);
   });
 
   it("marca o grupo e a página atual", () => {
