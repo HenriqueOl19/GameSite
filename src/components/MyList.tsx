@@ -17,6 +17,7 @@ import { useLowestNow } from "@/lib/browser/historicoPrecos";
 import { formatBRL, parseBRL } from "@/lib/precos/formato";
 import type { StorePrice } from "@/lib/precos/types";
 import { GameCard } from "./GameCard";
+import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
@@ -397,6 +398,7 @@ export function MyList() {
           <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals, lowest } : undefined} />
         ))}
       </div>
+      <Recommendations slugs={items.map((i) => i.slug)} />
       {note}
     </>
   );

@@ -438,6 +438,19 @@ export async function explorarJogos(
   return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
 }
 
+/** Recomendados num estilo (gênero do IGDB): bem avaliados, fora da lista (até 200 slugs excluídos), mais conhecidos primeiro. */
+export async function getRecomendados(genreId: number, exclude: string[], limit = 12): Promise<GameSummary[]> {
+  const out = exclude.map(escapeApicalypse).filter(Boolean).slice(0, 200);
+  const notIn = out.length > 0 ? ` & slug != (${out.map((s) => `"${s}"`).join(",")})` : "";
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where genres = (${genreId}) & total_rating >= 75 & total_rating_count >= 20${notIn} & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit ${limit};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
 /** Gosto da pessoa: estilos (genres do IGDB) mais comuns nos jogos dela e os jogos a não sortear. */
 export type Taste = { genreIds: number[]; exclude: string[] };
 
