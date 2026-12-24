@@ -371,7 +371,15 @@ export function MyList() {
     <>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-zinc-400">{plural(items.length)} salvos</p>
-        <ShareListButton items={items} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/minha-lista/retrospectiva"
+            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            Minha retrospectiva
+          </Link>
+          <ShareListButton items={items} />
+        </div>
       </div>
       <nav aria-label="Resumo da lista" className="mt-5">
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
