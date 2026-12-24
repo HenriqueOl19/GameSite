@@ -7,7 +7,7 @@ const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/lib/browser/authClient", () => ({ signInWith: vi.fn(), signOutAuth: vi.fn(), deleteAuthUser: vi.fn() }));
 
-const g = (id: number, slug: string, name: string) => ({ id, slug, name, coverUrl: null, year: 2020, rating: 80, genres: [], platformFamilies: ["pc"] });
+const g = (id: number, slug: string, name: string) => ({ id, slug, name, coverUrl: null, year: 2020, rating: 80, genres: [], platformFamilies: ["pc" as const] });
 const SEARCH = { games: [g(1, "hades", "Hades"), g(2, "celeste", "Celeste")], styles: [] };
 
 let posted: { url: string; method: string; body: Record<string, unknown> } | null;
