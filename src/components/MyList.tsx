@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
-import { LIST_STATUS_LABEL, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import { backlogOrder, LIST_STATUS_LABEL, moveInBacklog, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import { useTimesToBeat } from "@/lib/browser/tempos";
+import { ENDLESS_HOURS, formatHours, isEndless } from "@/lib/catalog/ficha";
 import {
   lowestPrice,
   useWishlistDeals,
@@ -115,11 +117,47 @@ function TargetField({ item }: { item: ListItem }) {
   );
 }
 
-function ListEntry({ item, wish }: { item: ListItem; wish?: Wish }) {
+/** Posição no "Quero jogar" (minha ordem): setas e selo "Próximo". */
+type BacklogSlot = { index: number; total: number; manual: boolean; time?: number };
+
+function BacklogBar({ item, slot }: { item: ListItem; slot: BacklogSlot }) {
+  const arrow =
+    "grid h-7 w-7 place-items-center rounded-lg border border-white/10 text-zinc-300 hover:border-white/30 hover:text-white disabled:opacity-30 disabled:hover:border-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
+  return (
+    <div className="mt-2 flex items-center gap-1.5">
+      {slot.manual && slot.index === 0 && (
+        <span className="bg-brand-gradient rounded-full px-2 py-0.5 text-[11px] font-bold text-white">Próximo</span>
+      )}
+      {slot.time !== undefined &&
+        (isEndless(slot.time) ? (
+          <span aria-label={`Tempo para zerar: mais de ${ENDLESS_HOURS} horas`} title={`Mais de ${ENDLESS_HOURS} horas`} className="text-brand-gradient text-base font-bold leading-none">
+            ∞
+          </span>
+        ) : (
+          <span title="Tempo médio para zerar a história" className="text-xs font-semibold text-zinc-300">
+            ~{formatHours(slot.time)}
+          </span>
+        ))}
+      {slot.manual && (
+        <span className="ml-auto flex gap-1">
+          <button type="button" aria-label={`Subir ${item.name}`} disabled={slot.index === 0} onClick={() => moveInBacklog(item.slug, -1)} className={arrow}>
+            <span aria-hidden="true">↑</span>
+          </button>
+          <button type="button" aria-label={`Descer ${item.name}`} disabled={slot.index === slot.total - 1} onClick={() => moveInBacklog(item.slug, 1)} className={arrow}>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </span>
+      )}
+    </div>
+  );
+}
+
+function ListEntry({ item, wish, slot }: { item: ListItem; wish?: Wish; slot?: BacklogSlot }) {
   const selectId = useId();
   return (
     <li>
       <GameCard game={item} hideSave />
+      {slot && <BacklogBar item={item} slot={slot} />}
       {wish && (
         <>
           <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
@@ -224,9 +262,24 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
 const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
-function ListSection({ status, items, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
+type BacklogSort = "minha" | "curtos" | "nota";
+const BACKLOG_SORT_LABEL: Record<BacklogSort, string> = { minha: "Minha ordem", curtos: "Mais curtos primeiro", nota: "Mais bem avaliados" };
+
+/** O "Quero jogar" na ordem escolhida: a da pessoa, mais curtos (sem tempo no fim) ou nota. */
+function sortBacklog(items: ListItem[], sort: BacklogSort, times: Record<number, number>): ListItem[] {
+  const ordered = backlogOrder(items);
+  if (sort === "curtos") return [...ordered].sort((a, b) => (times[a.id] ?? Infinity) - (times[b.id] ?? Infinity));
+  if (sort === "nota") return [...ordered].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
+  return ordered;
+}
+
+function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
+  const backlog = status === "quero";
+  const [sort, setSort] = useState<BacklogSort>("minha");
+  const times = useTimesToBeat(backlog ? raw.map((i) => i.id) : []);
+  const items = backlog ? sortBacklog(raw, sort, times) : raw;
   return (
     <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
       <div className="flex items-center gap-3">
@@ -240,14 +293,38 @@ function ListSection({ status, items, baseId, wish }: { status: ListStatus; item
           </div>
           <p className="text-sm text-zinc-500">{s.subtitle}</p>
         </div>
+        {backlog && raw.length > 1 && (
+          <div className="ml-auto">
+            <label htmlFor={`${baseId}-ordem`} className="sr-only">
+              Ordenar Quero jogar
+            </label>
+            <select
+              id={`${baseId}-ordem`}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as BacklogSort)}
+              className="rounded-lg border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs font-semibold text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+              {(Object.keys(BACKLOG_SORT_LABEL) as BacklogSort[]).map((k) => (
+                <option key={k} value={k}>
+                  {BACKLOG_SORT_LABEL[k]}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
       <div aria-hidden="true" className={`mt-4 h-px bg-gradient-to-r ${s.bar} opacity-40`} />
       {items.length === 0 ? (
         <p className="mt-5 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-sm text-zinc-500">{s.empty}</p>
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-          {items.map((item) => (
-            <ListEntry key={item.slug} item={item} wish={wish} />
+          {items.map((item, index) => (
+            <ListEntry
+              key={item.slug}
+              item={item}
+              wish={wish}
+              slot={backlog ? { index, total: items.length, manual: sort === "minha", time: times[item.id] } : undefined}
+            />
           ))}
         </ul>
       )}
