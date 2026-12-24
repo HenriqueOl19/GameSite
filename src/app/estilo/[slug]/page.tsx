@@ -30,9 +30,9 @@ function parsePage(v: string | undefined): number {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const style = getStyle((await params).slug);
-  if (!style) return { title: "Estilo não encontrado — GameSite" };
+  if (!style) return { title: "Estilo não encontrado — SavePoint" };
   return {
-    title: `Melhores jogos de ${style.name} — GameSite`,
+    title: `Melhores jogos de ${style.name} — SavePoint`,
     description: `Os jogos de ${style.name} mais bem avaliados e em alta, com filtros por plataforma, nota, ano, preço e duração.`,
   };
 }

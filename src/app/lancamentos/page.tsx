@@ -9,7 +9,7 @@ import { parsePlatform } from "@/lib/catalog/platforms";
 import type { GameSummary } from "@/lib/catalog/types";
 
 export const revalidate = 21600;
-export const metadata: Metadata = { title: "Lançamentos — GameSite" };
+export const metadata: Metadata = { title: "Lançamentos — SavePoint" };
 
 type Item = { game: GameSummary; subtitle?: string; badge?: string };
 

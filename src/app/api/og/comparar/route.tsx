@@ -36,7 +36,7 @@ export async function GET(request: Request) {
           )}
         </div>
         <div style={{ display: "flex", maxWidth: 1080, fontSize: 52, fontWeight: 800, textAlign: "center" }}>{title}</div>
-        <div style={{ display: "flex", fontSize: 28, color: "#67e8f9" }}>Comparação no GameSite</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#67e8f9" }}>Comparação no SavePoint</div>
       </div>
     ),
     { width: 1200, height: 630, headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } },

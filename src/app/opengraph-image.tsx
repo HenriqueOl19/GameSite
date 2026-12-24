@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { DefaultOgCard, OG_SIZE } from "@/lib/ogDefault";
 
-export const alt = "GameSite — jogos em alta, notas e onde comprar";
+export const alt = "SavePoint — jogos em alta, notas e onde comprar";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 

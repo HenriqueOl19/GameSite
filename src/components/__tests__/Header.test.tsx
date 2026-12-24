@@ -8,7 +8,7 @@ import { Header } from "../Header";
 describe("Header", () => {
   it("o logo leva para a página inicial e tem um ícone decorativo", () => {
     render(<Header />);
-    const logo = screen.getByRole("link", { name: "GameSite" });
+    const logo = screen.getByRole("link", { name: "SavePoint" });
     expect(logo).toHaveAttribute("href", "/");
     expect(logo.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });

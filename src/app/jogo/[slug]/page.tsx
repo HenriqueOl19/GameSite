@@ -42,8 +42,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const game = await getJogo((await params).slug);
-    if (!game) return { title: "Jogo não encontrado — GameSite" };
-    const title = `${game.name}: tempo para zerar, preço e jogos parecidos — GameSite`;
+    if (!game) return { title: "Jogo não encontrado — SavePoint" };
+    const title = `${game.name}: tempo para zerar, preço e jogos parecidos — SavePoint`;
     // Mesma tradução (e mesmo cache) que a página usa no resumo.
     const summary = game.summary ? (await traduzirResumo(game.summary)).text : null;
     const description = previewDescription(summary, game.name);
@@ -51,11 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       // Sem "images": a prévia vem de ./opengraph-image (uma chave images, mesmo vazia, sobreporia o arquivo).
-      openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "GameSite" },
+      openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "SavePoint" },
       twitter: { card: "summary_large_image", title, description },
     };
   } catch {
-    return { title: "GameSite" };
+    return { title: "SavePoint" };
   }
 }
 

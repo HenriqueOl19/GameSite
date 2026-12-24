@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { enabledProviders, providerNames } from "@/lib/conta/config";
 
-export const metadata: Metadata = { title: "Privacidade — GameSite" };
+export const metadata: Metadata = { title: "Privacidade — SavePoint" };
 
 const P = "mt-3 text-zinc-300";
 const H2 = "mt-8 font-display text-xl font-bold text-white";
@@ -12,7 +12,7 @@ export default function PrivacidadePage() {
   return (
     <article className="max-w-3xl pt-8">
       <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Privacidade</h1>
-      <p className={P}>O GameSite é um projeto sem fins lucrativos. Não tem anúncios e não vende nem compartilha dados.</p>
+      <p className={P}>O SavePoint é um projeto sem fins lucrativos. Não tem anúncios e não vende nem compartilha dados.</p>
 
       <h2 className={H2}>Sem conta</h2>
       <p className={P}>

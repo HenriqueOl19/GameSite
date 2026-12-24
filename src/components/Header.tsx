@@ -35,7 +35,7 @@ export function Header() {
         >
           <LogoIcon />
           <span>
-            Game<span className="text-brand-gradient">Site</span>
+            Save<span className="text-brand-gradient">Point</span>
           </span>
         </Link>
         <MainNav />

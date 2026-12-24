@@ -17,6 +17,6 @@ describe("previewDescription", () => {
   });
 
   it("sem resumo, usa a frase padrão", () => {
-    expect(previewDescription(null, "Elden Ring")).toBe("Veja notas, plataformas e onde jogar Elden Ring no GameSite.");
+    expect(previewDescription(null, "Elden Ring")).toBe("Veja notas, plataformas e onde jogar Elden Ring no SavePoint.");
   });
 });

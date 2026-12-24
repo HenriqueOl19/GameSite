@@ -14,9 +14,9 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const game = await getJogo((await params).slug);
-    return { title: game ? `${ratingPageTitle("critica", game.name)} — GameSite` : "Jogo não encontrado — GameSite" };
+    return { title: game ? `${ratingPageTitle("critica", game.name)} — SavePoint` : "Jogo não encontrado — SavePoint" };
   } catch {
-    return { title: "GameSite" };
+    return { title: "SavePoint" };
   }
 }
 

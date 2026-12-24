@@ -25,7 +25,7 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
-  title: "GameSite: jogos em alta, lançamentos, promoções e jogos parecidos",
+  title: "SavePoint: jogos em alta, lançamentos, promoções e jogos parecidos",
   description:
     "Descubra os jogos em alta, os lançamentos e as promoções da semana, veja quanto tempo leva para zerar e encontre jogos parecidos com os que você curte.",
   // Google Search Console: valor da meta tag de verificação (variável na Vercel).

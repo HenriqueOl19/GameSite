@@ -13,7 +13,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = parseFilters(await searchParams);
-  return { title: q ? `Busca: ${q} — GameSite` : "Buscar jogos — GameSite" };
+  return { title: q ? `Busca: ${q} — SavePoint` : "Buscar jogos — SavePoint" };
 }
 
 const href = (f: SearchFilters, overrides: Partial<SearchFilters> = {}) => {

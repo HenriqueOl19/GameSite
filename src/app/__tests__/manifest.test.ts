@@ -3,11 +3,11 @@ import manifest from "../manifest";
 import { isAppIconSize } from "../app-icon/[size]/route";
 
 describe("manifest do app", () => {
-  it("instala como GameSite em tela cheia, com fundo escuro", () => {
+  it("instala como SavePoint em tela cheia, com fundo escuro", () => {
     const m = manifest();
     expect(m).toMatchObject({
-      name: "GameSite",
-      short_name: "GameSite",
+      name: "SavePoint",
+      short_name: "SavePoint",
       display: "standalone",
       start_url: "/",
       lang: "pt-BR",

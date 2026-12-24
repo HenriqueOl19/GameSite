@@ -4,7 +4,7 @@ import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
 
 export const revalidate = 21600;
-export const metadata: Metadata = { title: "Todos os estilos — GameSite" };
+export const metadata: Metadata = { title: "Todos os estilos — SavePoint" };
 
 const GROUPS: { source: StyleSource; title: string; type: string }[] = [
   { source: "genre", title: "Gêneros", type: "Gênero" },

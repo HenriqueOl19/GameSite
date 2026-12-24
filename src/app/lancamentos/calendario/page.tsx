@@ -10,7 +10,7 @@ import { parsePlatform, PLATFORM_LABEL } from "@/lib/catalog/platforms";
 
 export const revalidate = 21600;
 export const metadata: Metadata = {
-  title: "Calendário de lançamentos — GameSite",
+  title: "Calendário de lançamentos — SavePoint",
   description: "Os jogos que chegam nos próximos 6 meses, dia a dia. Peça para ser avisado no lançamento.",
 };
 
