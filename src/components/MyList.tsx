@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlayNow } from "./PlayNow";
 import { useId, useState, type ReactNode } from "react";
 import { backlogOrder, LIST_STATUS_LABEL, moveInBacklog, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { useTimesToBeat } from "@/lib/browser/tempos";
@@ -414,6 +415,7 @@ export function MyList() {
           })}
         </ul>
       </nav>
+      <PlayNow items={items} />
       <div className="mt-10 space-y-12">
         {SECTION_ORDER.map((st) => (
           <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals, lowest } : undefined} />
