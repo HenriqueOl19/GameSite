@@ -3,7 +3,7 @@ import { shortName } from "@/lib/avaliacoes/nome";
 import type { Db } from "@/lib/conta/dados";
 import { profileHandle } from "@/lib/comunidade/handle";
 import { helpfulColumns } from "@/lib/comunidade/util";
-import type { ForumTag } from "./tags";
+import { CLUB_AUTHOR, type ForumTag } from "./tags";
 
 export type TopicSummary = {
   id: number;
@@ -66,7 +66,7 @@ function toTopic(row: TopicRow, viewerId: string | null): Topic {
     body: blank ? "" : row.body,
     tag: row.tag,
     spoiler: blank ? false : row.spoiler,
-    author: row.deleted || !row.user_id ? null : shortName(row.name ?? ""),
+    author: row.deleted ? null : row.user_id ? shortName(row.name ?? "") : row.tag === "clube" ? CLUB_AUTHOR : null,
     authorHandle: row.deleted || !row.user_id ? null : profileHandle(row.name, row.user_id),
     image: row.deleted ? null : (row.image ?? null),
     replies: Number(row.reply_count),

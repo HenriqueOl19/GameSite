@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contaStore } from "@/lib/browser/conta";
 import { listStore, type ListItem } from "@/lib/browser/lista";
@@ -56,6 +56,14 @@ describe("Conquistas", () => {
     const ten = within(badges).getByText("Dez na conta").closest("li")!;
     expect(ten).toHaveAttribute("data-earned", "false");
     expect(within(ten).getByText("3 de 10")).toBeInTheDocument();
+  });
+
+  it("selo Membro do clube com o histórico do clube", async () => {
+    listStore.set({ j1: item(1, at(2026, 5, 10)) });
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(url.startsWith("/api/clube/historico") ? { games: [{ month: "2026-05", slug: "j1" }] } : { tempos: {} })));
+    render(<Conquistas now={NOW} />);
+    const badges = screen.getByRole("list", { name: "Selos" });
+    await waitFor(() => expect(within(badges).getByText("Membro do clube").closest("li")).toHaveAttribute("data-earned", "true"));
   });
 
   it("lista vazia: convida a marcar jogos como Zerei", () => {

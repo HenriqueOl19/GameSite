@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/conta/dados";
 
-export type NoticeKind = "alvo" | "resposta" | "solucao" | "topico" | "lancamento";
+export type NoticeKind = "alvo" | "resposta" | "solucao" | "topico" | "lancamento" | "clube";
 /** `key` evita repetir o mesmo aviso para a mesma pessoa (ex.: "resposta:12"). */
 export type NoticeInput = { kind: NoticeKind; key: string; text: string; href: string; image?: string | null };
 export type Notice = { id: number; kind: NoticeKind; text: string; href: string; image: string | null; createdAt: number; read: boolean };

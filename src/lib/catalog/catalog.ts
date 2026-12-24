@@ -396,6 +396,19 @@ export async function getTemposParaZerar(ids: number[]): Promise<Record<number, 
   return out;
 }
 
+/** Candidatos do Clube do jogo do mês: dá para zerar no mês (até 15 h), nota 80+ e conhecidos (50+ avaliações). */
+export async function getCandidatosClube(): Promise<GameSummary[]> {
+  const ids = await getShortGameIds(15);
+  if (ids.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where id = (${ids.join(",")}) & total_rating >= 80 & total_rating_count >= 50 & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit 200;`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
 /** "Curtinhos e bem avaliados": história principal até 10 h, nota 80+ com pelo menos 20 avaliações. */
 export async function getCurtosBemAvaliados(limit = 20): Promise<GameSummary[]> {
   const ids = await getShortGameIds(10);

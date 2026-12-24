@@ -9,8 +9,8 @@ import { takeNewBadges } from "@/lib/browser/selosVistos";
 import { gameBadges, type MotorItem } from "@/lib/conquistas/motor";
 
 const HIDE_AFTER_MS = 8000;
-/** Dependem de dados de fora da lista (tempos, curtidas): ficam só na página de conquistas. */
-const SKIP = new Set(["curtinhos", "curador"]);
+/** Dependem de dados de fora da lista (tempos, curtidas, histórico do clube): ficam só na página de conquistas. */
+const SKIP = new Set(["curtinhos", "curador", "membro-clube", "clube-fiel"]);
 
 /** "Selo desbloqueado: X" quando a lista ganha um selo novo. Espera a conta carregar para não avisar a lista inteira da conta. */
 export function BadgeToast() {

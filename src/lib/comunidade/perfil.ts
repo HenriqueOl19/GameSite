@@ -133,7 +133,8 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
       `select max(likes)::int as max from community_lists where user_id = $1 and is_public and status = 'visible'`,
       [u.id],
     );
-    badges = gameBadges(motorItems, { now, goals, maxListLikes: likes.rows[0]?.max ?? 0 }).filter((b) => b.earned);
+    const clubGames = await db.query<{ month: string; slug: string }>(`select month, slug from club_months`);
+    badges = gameBadges(motorItems, { now, goals, maxListLikes: likes.rows[0]?.max ?? 0, clubGames: clubGames.rows }).filter((b) => b.earned);
     const counts: Record<ListStatus, number> = { zerei: 0, jogando: 0, desejo: 0, quero: 0 };
     for (const i of items.rows) if (i.status in counts) counts[i.status]++;
     const finished = items.rows

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { markNoticesRead, type Notice } from "@/lib/browser/avisos";
 import { timeAgo } from "@/lib/browser/tempo";
 
-const KIND_ICON: Record<Notice["kind"], string> = { alvo: "R$", resposta: "💬", solucao: "✓", topico: "＋", lancamento: "★" };
+const KIND_ICON: Record<Notice["kind"], string> = { alvo: "R$", resposta: "💬", solucao: "✓", topico: "＋", lancamento: "★", clube: "🎮" };
 
 /** Lista de avisos (sininho e página /avisos). Clicar marca como lido. */
 export function NoticeList({ items, onNavigate }: { items: Notice[]; onNavigate?: () => void }) {

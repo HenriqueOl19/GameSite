@@ -120,6 +120,9 @@ describe("perfil: números, respostas e gêneros", () => {
     const ids = (await getProfile(db, "u1"))!.gameBadges!.map((b) => b.id);
     expect(ids).toEqual(expect.arrayContaining(["zerou-1", "arqueologo"]));
     expect(ids).not.toContain("zerou-10");
+    expect(ids).not.toContain("membro-clube");
+    await db.query(`insert into club_months (month, slug, game) values ($1, 'a', '{}')`, [new Date(now - 3 * 3600_000).toISOString().slice(0, 7)]);
+    expect((await getProfile(db, "u1"))!.gameBadges!.map((b) => b.id)).toContain("membro-clube");
   });
 
   it("meta do ano só quando a pessoa liga, com os zerados do ano", async () => {

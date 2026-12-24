@@ -5,7 +5,7 @@ import { json, optionalUser, readJson, withUser } from "@/lib/conta/rota";
 import { onTopic } from "@/lib/avisos/eventos";
 import { createTopic, listTopics, TOPICS_PAGE } from "@/lib/forum/dados";
 import { fail, moderationOff, spendSubmission, validSlug, verifyPost } from "@/lib/forum/publicar";
-import { isForumTag } from "@/lib/forum/tags";
+import { isAnyForumTag, isForumTag } from "@/lib/forum/tags";
 import { isRecord } from "@/lib/isRecord";
 import { moderationEnabled } from "@/lib/moderacao/openai";
 
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     const user = await optionalUser(request);
     const tag = p.get("etiqueta");
     const page = await listTopics(getPool() as unknown as Db, slug, user?.id ?? null, {
-      tag: isForumTag(tag) ? tag : undefined,
+      tag: isAnyForumTag(tag) ? tag : undefined,
       offset: int(p.get("desde"), 0),
       limit: Math.min(Math.max(int(p.get("limite"), TOPICS_PAGE), 1), TOPICS_PAGE),
     });
