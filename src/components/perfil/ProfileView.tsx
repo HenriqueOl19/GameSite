@@ -35,6 +35,33 @@ function shelfCovers(p: Profile): string[] {
 }
 
 /** Topo: estante de capas inclinada atrás da foto e do nome. Sem capas, só o brilho nas cores do logo. */
+/** Os jogos marcados como Jogando (só com a lista à mostra). */
+function PlayingNow({ games }: { games: NonNullable<Profile["list"]>["playing"] }) {
+  return (
+    <section aria-label="Jogando agora" className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="mr-1 flex items-center gap-2 text-xs font-semibold text-emerald-200">
+        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400 motion-safe:animate-pulse" />
+        Jogando agora
+      </span>
+      <ul className="flex flex-wrap gap-2">
+        {games.map((g) => (
+          <li key={g.slug}>
+            <Link
+              href={`/jogo/${g.slug}`}
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/70 py-1 pl-1 pr-3 text-sm font-medium text-white backdrop-blur hover:border-white/30 hover:bg-zinc-900"
+            >
+              <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-zinc-800">
+                {g.coverUrl && <Image src={g.coverUrl} alt="" fill sizes="28px" className="object-cover" />}
+              </span>
+              {g.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Hero({ p, mine }: { p: Profile; mine: boolean }) {
   const covers = shelfCovers(p);
   return (
@@ -65,6 +92,7 @@ function Hero({ p, mine }: { p: Profile; mine: boolean }) {
           <div className="mt-3">
             <FollowButton handle={p.handle} mine={mine} />
           </div>
+          {(p.list?.playing?.length ?? 0) > 0 && <PlayingNow games={p.list!.playing} />}
         </div>
         <ShareButton title={`Perfil de ${p.name} no SavePoint`} label="Compartilhar perfil" />
       </div>
