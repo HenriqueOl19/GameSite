@@ -413,15 +413,34 @@ describe("buscarJogos", () => {
     expect(igdbQuery).not.toHaveBeenCalled();
   });
 
-  it("escapa o termo e aplica os filtros comuns", async () => {
+  it("escapa o termo e aplica os filtros comuns nas duas consultas", async () => {
     igdbQuery.mockResolvedValue([{ id: 1, slug: "elden-ring", name: "Elden Ring" }]);
     const res = await buscarJogos('elden "ring');
-    const body = bodyFor("games");
-    expect(body).toContain('search "elden ring";');
-    expect(body).toContain("themes != (42)");
-    expect(body).toContain("limit 8");
+    const bodies = igdbQuery.mock.calls.map((c) => c[1] as string);
+    expect(bodies[0]).toContain('search "elden ring";');
+    expect(bodies[1]).toContain('name ~ *"elden ring"*');
+    for (const b of bodies) expect(b).toContain("themes != (42)");
     expect(igdbQuery.mock.calls[0][2]).toEqual({ revalidate: 3600 });
-    expect(res[0].slug).toBe("elden-ring");
+    expect(res.map((g) => g.slug)).toEqual(["elden-ring"]);
+  });
+
+  it("pedaço de palavra acha pelo nome; o famoso vem primeiro; no máximo 8", async () => {
+    igdbQuery.mockImplementation(async (_e: string, body: string) =>
+      body.startsWith("search")
+        ? [{ id: 9, slug: "hollow", name: "Hollow", total_rating_count: 2 }]
+        : Array.from({ length: 12 }, (_, i) => ({ id: i + 1, slug: `hk-${i + 1}`, name: `Hollow Knight ${i + 1}`, total_rating_count: 1000 - i })),
+    );
+    const res = await buscarJogos("hollo");
+    expect(res).toHaveLength(8);
+    expect(res[0].slug).toBe("hk-1");
+  });
+
+  it("se uma das consultas falhar, usa a outra", async () => {
+    igdbQuery.mockImplementation(async (_e: string, body: string) => {
+      if (body.startsWith("search")) throw new Error("IGDB");
+      return [{ id: 2, slug: "botw", name: "Zelda BOTW", total_rating_count: 10 }];
+    });
+    expect((await buscarJogos("zeld")).map((g) => g.slug)).toEqual(["botw"]);
   });
 });
 
@@ -506,13 +525,33 @@ describe("explorarJogos", () => {
     expect(bodyFor("games")).toContain("sort first_release_date desc");
   });
 
-  it("com texto: search, sem sort", async () => {
-    igdbQuery.mockResolvedValue(many(3));
-    const r = await explorarJogos(parseFilters({ q: "zelda", ordem: "nota" }, NOW2), NOW2);
-    const body = bodyFor("games");
-    expect(body).toContain('search "zelda";');
-    expect(body).not.toContain("sort ");
+  it("com texto: busca do IGDB + nome contém, juntas e com os filtros nas duas", async () => {
+    igdbQuery.mockImplementation(async (_e: string, body: string) =>
+      body.startsWith("search")
+        ? [{ id: 1, slug: "zelda-1", name: "The Legend of Zelda", total_rating_count: 50 }]
+        : [{ id: 2, slug: "botw", name: "The Legend of Zelda: Breath of the Wild", total_rating_count: 3000 }, { id: 1, slug: "zelda-1", name: "The Legend of Zelda", total_rating_count: 50 }],
+    );
+    const r = await explorarJogos(parseFilters({ q: "zeld", ordem: "nota", plataforma: "pc" }, NOW2), NOW2);
+    const bodies = igdbQuery.mock.calls.filter((c) => c[0] === "games").map((c) => c[1] as string);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[0]).toContain('search "zeld";');
+    expect(bodies[0]).not.toContain("sort ");
+    expect(bodies[1]).toContain('name ~ *"zeld"*');
+    expect(bodies[1]).toContain("sort total_rating_count desc");
+    for (const b of bodies) expect(b).toContain("platforms.platform_family");
+    expect(r.games.map((g) => g.slug)).toEqual(["botw", "zelda-1"]);
     expect(r.hasMore).toBe(false);
+  });
+
+  it("com texto: pagina a lista juntada", async () => {
+    const rows = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, slug: `j${i + 1}`, name: `Jogo ${i + 1}`, total_rating_count: 100 - i }));
+    igdbQuery.mockImplementation(async (_e: string, body: string) => (body.startsWith("search") ? rows.slice(0, 20) : rows.slice(10)));
+    const p1 = await explorarJogos(parseFilters({ q: "jogo" }, NOW2), NOW2);
+    expect(p1.games).toHaveLength(30);
+    expect(p1.hasMore).toBe(true);
+    const p2 = await explorarJogos(parseFilters({ q: "jogo", pagina: "2" }, NOW2), NOW2);
+    expect(p2.games.map((g) => g.slug)).toEqual(rows.slice(30).map((r) => r.slug));
+    expect(p2.hasMore).toBe(false);
   });
 });
 
