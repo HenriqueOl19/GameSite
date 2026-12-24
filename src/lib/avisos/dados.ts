@@ -9,20 +9,21 @@ export const NOTICE_DAYS = 90;
 
 type Row = { id: string | number; kind: NoticeKind; text: string; href: string; image: string | null; created_at: Date | string; read_at: Date | string | null };
 
-export async function notify(db: Db, userId: string, n: NoticeInput): Promise<void> {
-  await notifyMany(db, [userId], n);
+export async function notify(db: Db, userId: string, n: NoticeInput): Promise<number> {
+  return notifyMany(db, [userId], n);
 }
 
-/** Um aviso igual para várias pessoas; quem já tem a mesma chave não recebe de novo. */
-export async function notifyMany(db: Db, userIds: string[], n: NoticeInput): Promise<void> {
+/** Um aviso igual para várias pessoas; quem já tem a mesma chave não recebe de novo. Devolve quantos entraram. */
+export async function notifyMany(db: Db, userIds: string[], n: NoticeInput): Promise<number> {
   const ids = [...new Set(userIds)];
-  if (ids.length === 0) return;
-  await db.query(
+  if (ids.length === 0) return 0;
+  const r = await db.query(
     `insert into notifications (user_id, kind, dedupe_key, text, href, image)
      select u, $2, $3, $4, $5, $6 from unnest($1::text[]) as u
-     on conflict (user_id, dedupe_key) do nothing`,
+     on conflict (user_id, dedupe_key) do nothing returning id`,
     [ids, n.kind, n.key, n.text, n.href, n.image ?? null],
   );
+  return r.rows.length;
 }
 
 export async function listNotices(db: Db, userId: string, limit: number): Promise<{ items: Notice[]; unread: number }> {

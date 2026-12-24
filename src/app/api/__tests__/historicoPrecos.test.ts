@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const pool = vi.hoisted(() => ({ value: {} as unknown }));
 vi.mock("@/lib/conta/db", () => ({ getPool: () => pool.value }));
-const h = vi.hoisted(() => ({ getHistory: vi.fn(), lowestNowFor: vi.fn(), collect: vi.fn() }));
+const h = vi.hoisted(() => ({ getHistory: vi.fn(), lowestNowFor: vi.fn(), collect: vi.fn(), target: vi.fn(), release: vi.fn(), prune: vi.fn() }));
+vi.mock("@/lib/avisos/diario", () => ({ targetAlerts: (...a: unknown[]) => h.target(...a), releaseAlerts: (...a: unknown[]) => h.release(...a) }));
+vi.mock("@/lib/avisos/dados", () => ({ pruneNotices: (...a: unknown[]) => h.prune(...a) }));
+vi.mock("@/lib/catalog/catalog", () => ({ getLancadosEntre: vi.fn() }));
 vi.mock("@/lib/precos/historico", async (orig) => ({
   ...(await orig<typeof import("@/lib/precos/historico")>()),
   getHistory: (...a: unknown[]) => h.getHistory(...a),
@@ -65,12 +68,25 @@ describe("GET /api/cron/precos", () => {
     expect((await cron(req("/api/cron/precos", { authorization: "Bearer outro" }))).status).toBe(401);
     expect(h.collect).not.toHaveBeenCalled();
   });
-  it("com a senha certa roda a coleta e devolve o resumo", async () => {
+  it("com a senha certa roda a coleta, depois os avisos, e devolve o resumo", async () => {
     process.env.CRON_SECRET = "segredo";
     h.collect.mockResolvedValue({ seeded: 3, checked: 10, pruned: 0, remaining: 0 });
+    h.target.mockResolvedValue(2);
+    h.release.mockResolvedValue(1);
+    h.prune.mockResolvedValue(4);
     const res = await cron(req("/api/cron/precos", { authorization: "Bearer segredo" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ seeded: 3, checked: 10, pruned: 0, remaining: 0 });
+    expect(await res.json()).toEqual({ seeded: 3, checked: 10, pruned: 0, remaining: 0, avisos: { alvo: 2, lancamentos: 1, apagados: 4 } });
+    expect(h.collect.mock.calls[0][2].deadline).toBe(200_000);
+  });
+  it("uma falha nos avisos não derruba a resposta da coleta", async () => {
+    process.env.CRON_SECRET = "segredo";
+    h.collect.mockResolvedValue({ seeded: 0, checked: 0, pruned: 0, remaining: 0 });
+    h.target.mockRejectedValue(new Error("x"));
+    h.release.mockResolvedValue(1);
+    h.prune.mockResolvedValue(0);
+    const body = await (await cron(req("/api/cron/precos", { authorization: "Bearer segredo" }))).json();
+    expect(body.avisos).toEqual({ alvo: null, lancamentos: 1, apagados: 0 });
   });
   it("sem banco: 503", async () => {
     process.env.CRON_SECRET = "segredo";

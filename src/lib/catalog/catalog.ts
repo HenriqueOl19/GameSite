@@ -184,6 +184,35 @@ export async function getJogosDoEstilo(
   return { games: raw.slice(0, PAGE_SIZE).map(mapGameSummary), hasMore: raw.length > PAGE_SIZE };
 }
 
+const RELEASED_BATCH = 200;
+
+/** Dos slugs dados, os que saíram entre `from` e `to` (segundos) com dia exato — para os avisos de lançamento. */
+export async function getLancadosEntre(
+  slugs: string[],
+  from: number,
+  to: number,
+): Promise<{ slug: string; name: string; coverUrl: string | null; timestamp: number }[]> {
+  const batches: string[][] = [];
+  for (let i = 0; i < slugs.length; i += RELEASED_BATCH) batches.push(slugs.slice(i, i + RELEASED_BATCH));
+  const pages = await Promise.all(
+    batches.map((batch) =>
+      igdbQuery<unknown>(
+        "games",
+        `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+          `where slug = (${batch.map((s) => `"${escapeApicalypse(s)}"`).join(",")}) & first_release_date >= ${from} & first_release_date <= ${to}; ` +
+          `limit ${RELEASED_BATCH};`,
+        { revalidate: 3600 },
+      ),
+    ),
+  );
+  return pages.flat().flatMap((raw) => {
+    const release = mapRelease(raw);
+    const game = mapGameSummary(raw);
+    if (release.precision !== "day" || release.timestamp === null || !game.slug) return [];
+    return [{ slug: game.slug, name: game.name, coverUrl: game.coverUrl, timestamp: release.timestamp }];
+  });
+}
+
 export async function getJogo(slug: string): Promise<GameDetail | null> {
   const raw = await igdbQuery<unknown>(
     "games",
