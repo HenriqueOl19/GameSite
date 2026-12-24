@@ -10,6 +10,10 @@ create table if not exists list_items (
   primary key (user_id, slug)
 );
 
+-- Rodada 4: quando zerou (retrospectiva) e a ordem no "Quero jogar".
+alter table list_items add column if not exists finished_at bigint;
+alter table list_items add column if not exists position bigint;
+
 create table if not exists recent_views (
   user_id text not null references "user"(id) on delete cascade,
   slug text not null,

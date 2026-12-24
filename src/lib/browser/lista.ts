@@ -6,8 +6,11 @@ import { createLocalStore, isRecord } from "./localStore";
 import { cloud } from "./nuvem";
 
 export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
-/** `target`: preço-alvo em centavos (lista de desejos), quando a pessoa define. */
-export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number };
+/**
+ * `target`: preço-alvo em centavos (lista de desejos). `finishedAt`: quando foi marcado "Zerei" (ms).
+ * `position`: ordem no "Quero jogar" (crescente; sem ela, vale `addedAt`).
+ */
+export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number; finishedAt?: number; position?: number };
 export type ListMap = Record<string, ListItem>;
 
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
@@ -19,15 +22,21 @@ export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
+const timeOf = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
+
 function parseItem(slug: string, v: unknown): ListItem | null {
   const g = parseGameSummary(v);
   if (!g || g.slug !== slug || !isRecord(v) || !STATUSES.includes(v.status as ListStatus)) return null;
   const target = Number.isInteger(v.target) && (v.target as number) > 0 && (v.target as number) <= 9_999_999 ? (v.target as number) : undefined;
+  const finishedAt = timeOf(v.finishedAt);
+  const position = typeof v.position === "number" && Number.isFinite(v.position) ? v.position : undefined;
   return {
     ...g,
     status: v.status as ListStatus,
     addedAt: typeof v.addedAt === "number" && Number.isFinite(v.addedAt) ? v.addedAt : 0,
     ...(target ? { target } : {}),
+    ...(finishedAt !== undefined ? { finishedAt } : {}),
+    ...(position !== undefined ? { position } : {}),
   };
 }
 
@@ -46,11 +55,17 @@ export const listStore = createLocalStore<ListMap>("gamesite:lista", parseList, 
 export function saveToList(game: GameSummary, status: ListStatus): void {
   const list = listStore.get() ?? {};
   const prev = list[game.slug];
+  const now = Date.now();
+  // Zerei: guarda quando (para a retrospectiva). Quero jogar: entra no fim da fila.
+  const finishedAt = status === "zerei" ? (prev?.status === "zerei" && prev.finishedAt ? prev.finishedAt : now) : undefined;
+  const position = status === "quero" ? (prev?.status === "quero" && prev.position !== undefined ? prev.position : now) : undefined;
   const item: ListItem = {
     ...pickSummary(game),
     status,
-    addedAt: prev?.addedAt ?? Date.now(),
+    addedAt: prev?.addedAt ?? now,
     ...(prev?.target ? { target: prev.target } : {}),
+    ...(finishedAt !== undefined ? { finishedAt } : {}),
+    ...(position !== undefined ? { position } : {}),
   };
   listStore.set({ ...list, [game.slug]: item });
   cloud.saveItem(item);
@@ -66,6 +81,35 @@ export function setTarget(slug: string, cents: number | null): void {
   else next.target = cents;
   listStore.set({ ...list, [slug]: next });
   cloud.saveItem(next);
+}
+
+const backlogKey = (i: ListItem) => i.position ?? i.addedAt;
+
+/** "Quero jogar" na ordem da pessoa: posição, ou a data em que foi salvo para os jogos antigos. */
+export function backlogOrder(items: ListItem[]): ListItem[] {
+  return [...items].sort((a, b) => backlogKey(a) - backlogKey(b) || a.slug.localeCompare(b.slug));
+}
+
+/** Sobe (-1) ou desce (1) um jogo no "Quero jogar", trocando de lugar com o vizinho. */
+export function moveInBacklog(slug: string, dir: -1 | 1): void {
+  const list = listStore.get() ?? {};
+  const order = backlogOrder(Object.values(list).filter((i) => i.status === "quero"));
+  const i = order.findIndex((x) => x.slug === slug);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  const a = order[i];
+  const b = order[j];
+  let posA = backlogKey(b);
+  let posB = backlogKey(a);
+  // Mesma posição (salvos no mesmo instante): abre espaço para a troca valer.
+  if (posA === posB) {
+    posA = dir === -1 ? posB - 1 : posB + 1;
+  }
+  const nextA = { ...a, position: posA };
+  const nextB = { ...b, position: posB };
+  listStore.set({ ...list, [a.slug]: nextA, [b.slug]: nextB });
+  cloud.saveItem(nextA);
+  cloud.saveItem(nextB);
 }
 
 export function removeFromList(slug: string): void {

@@ -5,7 +5,7 @@ import { isRecord } from "@/lib/isRecord";
 /** Situações da Minha lista (as mesmas de lib/browser/lista.ts). */
 export const CONTA_STATUSES = ["quero", "jogando", "desejo", "zerei"] as const;
 export type ContaStatus = (typeof CONTA_STATUSES)[number];
-export type ContaItem = GameSummary & { status: ContaStatus; addedAt: number; target?: number };
+export type ContaItem = GameSummary & { status: ContaStatus; addedAt: number; target?: number; finishedAt?: number; position?: number };
 export type ContaVisto = GameSummary & { viewedAt: number };
 export type ContaDados = { lista: ContaItem[]; vistos: ContaVisto[] };
 
@@ -33,7 +33,16 @@ export function parseContaItem(v: unknown): ContaItem | null {
   if (!g || !isRecord(v) || !CONTA_STATUSES.includes(v.status as ContaStatus)) return null;
   const addedAt = time(v.addedAt) ?? 0;
   const target = Number.isInteger(v.target) && (v.target as number) > 0 && (v.target as number) <= MAX_TARGET ? (v.target as number) : undefined;
-  return { ...g, status: v.status as ContaStatus, addedAt, ...(target ? { target } : {}) };
+  const finishedAt = time(v.finishedAt);
+  const position = typeof v.position === "number" && Number.isFinite(v.position) ? Math.round(v.position) : null;
+  return {
+    ...g,
+    status: v.status as ContaStatus,
+    addedAt,
+    ...(target ? { target } : {}),
+    ...(finishedAt ? { finishedAt } : {}),
+    ...(position !== null ? { position } : {}),
+  };
 }
 
 export function parseContaVisto(v: unknown): ContaVisto | null {

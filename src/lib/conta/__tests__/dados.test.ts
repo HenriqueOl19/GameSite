@@ -25,6 +25,10 @@ describe("validação do que chega do navegador", () => {
     expect(parseContaItem({ ...item("Bad Slug", "quero") })).toBeNull();
     expect(parseContaItem(null)).toBeNull();
   });
+  it("data em que zerou e posição na fila", () => {
+    expect(parseContaItem({ ...item("hades", "zerei"), finishedAt: 50, position: 7 })).toEqual({ ...item("hades", "zerei"), finishedAt: 50, position: 7 });
+    expect(parseContaItem({ ...item("hades", "zerei"), finishedAt: -1, position: "x" })).toEqual(item("hades", "zerei"));
+  });
   it("jogo visto", () => {
     expect(parseContaVisto(visto("hades", 9))).toEqual(visto("hades", 9));
     expect(parseContaVisto({ ...visto("hades", 9), viewedAt: "x" })).toBeNull();
@@ -40,6 +44,16 @@ describe("dados da conta no banco", () => {
     await removeItemDb(db, "u1", "hades");
     expect((await getDados(db, "u1")).lista).toEqual([]);
     expect((await getDados(db, "u2")).lista).toHaveLength(1);
+  });
+
+  it("guarda e devolve a data em que zerou e a posição na fila", async () => {
+    await saveItemDb(db, "u1", { ...item("hades", "zerei", 10), finishedAt: 99 });
+    await saveItemDb(db, "u1", { ...item("celeste", "quero", 20), position: 5 });
+    await mergeDados(db, "u1", { lista: [{ ...item("tunic", "quero", 30), position: 8 }], vistos: [] });
+    const lista = (await getDados(db, "u1")).lista;
+    expect(lista.find((i) => i.slug === "hades")).toEqual({ ...item("hades", "zerei", 10), finishedAt: 99 });
+    expect(lista.find((i) => i.slug === "celeste")).toEqual({ ...item("celeste", "quero", 20), position: 5 });
+    expect(lista.find((i) => i.slug === "tunic")).toEqual({ ...item("tunic", "quero", 30), position: 8 });
   });
 
   it("vistos: mais recentes primeiro, sem repetir, no máximo 12", async () => {
