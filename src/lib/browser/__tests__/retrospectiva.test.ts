@@ -46,6 +46,20 @@ describe("buildRecap", () => {
   });
 });
 
+describe("horas da Steam", () => {
+  it("usa as horas reais quando há, e o tempo médio no resto", () => {
+    const items = [
+      item("a", { id: 1, finishedAt: at(2026, 2), steamMinutes: 600 }),
+      item("b", { id: 2, finishedAt: at(2026, 3) }),
+      item("c", { id: 3, finishedAt: at(2026, 4), steamMinutes: 0 }),
+    ];
+    const r = buildRecap(items, 2026, { 1: 99 * 3600, 2: 5 * 3600, 3: 2 * 3600 });
+    expect(r.hours).toBe(17);
+    expect(r.withTime).toBe(3);
+    expect(r.steamCount).toBe(1);
+  });
+});
+
 describe("recapYears", () => {
   it("anos com jogos zerados, do mais recente, sempre com o ano atual", () => {
     const items = [item("a", { finishedAt: at(2025, 2) }), item("b", { finishedAt: at(2023, 2) }), item("c", { status: "quero", addedAt: at(2020, 1) })];

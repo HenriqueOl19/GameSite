@@ -43,6 +43,16 @@ function RankList({ title, rows }: { title: string; rows: { label: string; count
   );
 }
 
+/** De onde vêm as horas: Steam, tempo médio ou os dois. */
+function hoursHint(r: { steamCount: number; withTime: number; games: unknown[] }): string {
+  const avg = r.withTime - r.steamCount;
+  const missing = r.games.length - r.withTime;
+  const parts = [r.steamCount > 0 ? `${r.steamCount} pela Steam` : "", avg > 0 ? `${avg} pelo tempo médio` : ""].filter(Boolean);
+  if (parts.length === 0) return "Pelo tempo médio para zerar";
+  if (r.steamCount === r.games.length) return "Horas jogadas na Steam";
+  return `${parts.join(", ")}${missing > 0 ? `; ${missing} sem tempo` : ""}`;
+}
+
 /** Retrospectiva do ano: lê a lista do navegador (funciona sem conta). */
 export function Recap({ currentYear }: { currentYear: number }) {
   const list = useList();
@@ -129,7 +139,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
         <>
           <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Zerados" value={games(r.games.length)} />
-            <Stat label="Horas estimadas" value={r.hours > 0 ? `~${r.hours} h` : "—"} hint={r.withTime < r.games.length ? `Tempo médio de ${r.withTime} de ${r.games.length} jogos` : "Pelo tempo médio para zerar"} />
+            <Stat label={r.steamCount > 0 ? "Horas jogadas" : "Horas estimadas"} value={r.hours > 0 ? `~${r.hours} h` : "—"} hint={hoursHint(r)} />
             <Stat label="Estilo favorito" value={r.topGenres[0]?.name ?? "—"} />
             <Stat label="Mês mais forte" value={r.busiestMonth ? MONTHS[r.busiestMonth.month - 1] : "—"} />
           </dl>
