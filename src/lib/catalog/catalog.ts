@@ -572,3 +572,43 @@ export async function buscarJogos(q: string, limit = 8): Promise<GameSummary[]> 
   );
   return raw.map(mapGameSummary);
 }
+
+const STEAM_IMPORT_MAX = 2000;
+
+/** Jogos do catálogo achados pelo appid da Steam (importação da biblioteca): appid → jogo. */
+export async function getJogosPorSteamIds(appIds: number[]): Promise<Map<number, GameSummary>> {
+  const ids = [...new Set(appIds.filter((n) => Number.isInteger(n) && n > 0))].slice(0, STEAM_IMPORT_MAX);
+  const out = new Map<number, GameSummary>();
+  if (ids.length === 0) return out;
+  const gameOf = new Map<number, number>();
+  for (let i = 0; i < ids.length; i += MAX_LIMIT) {
+    const chunk = ids.slice(i, i + MAX_LIMIT);
+    const ext = await igdbQuery<{ game?: unknown; uid?: unknown }>(
+      "external_games",
+      `fields game,uid; where external_game_source = ${STEAM_SOURCE} & uid = (${chunk.map((n) => `"${n}"`).join(",")}); limit ${MAX_LIMIT};`,
+      { revalidate: REVALIDATE.game },
+    );
+    for (const e of ext) {
+      const appid = Number(e.uid);
+      if (typeof e.game === "number" && Number.isInteger(appid) && !gameOf.has(appid)) gameOf.set(appid, e.game);
+    }
+  }
+  const gameIds = [...new Set(gameOf.values())];
+  const games = new Map<number, GameSummary>();
+  for (let i = 0; i < gameIds.length; i += MAX_LIMIT) {
+    const raw = await igdbQuery<unknown>(
+      "games",
+      `fields ${GAME_SUMMARY_FIELDS}; where id = (${gameIds.slice(i, i + MAX_LIMIT).join(",")}) & ${baseFilters()}; limit ${MAX_LIMIT};`,
+      { revalidate: REVALIDATE.game },
+    );
+    for (const r of raw) {
+      const g = mapGameSummary(r);
+      games.set(g.id, g);
+    }
+  }
+  for (const [appid, gameId] of gameOf) {
+    const g = games.get(gameId);
+    if (g) out.set(appid, g);
+  }
+  return out;
+}
