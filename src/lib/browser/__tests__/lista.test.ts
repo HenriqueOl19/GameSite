@@ -68,7 +68,7 @@ describe("datas e ordem do backlog", () => {
       lista.saveToList(game(slug), "quero");
     }
     lista.saveToList(game("x"), "zerei");
-    const order = () => lista.backlogOrder(Object.values(stored().jogos).filter((i: { status: string }) => i.status === "quero") as never).map((i) => i.slug);
+    const order = () => lista.backlogOrder((Object.values(stored().jogos) as { status: string }[]).filter((i) => i.status === "quero") as never).map((i) => i.slug);
     lista.moveInBacklog("c", -1);
     expect(order()).toEqual(["a", "c", "b"]);
     lista.moveInBacklog("a", -1);

@@ -3,6 +3,9 @@ import { getStyle, styleWhereClause } from "./styles";
 import type { ClassInd, PlatformFamily, Style } from "./types";
 
 export type SearchSort = "populares" | "nota" | "recentes";
+/** Jogos curtos: tempo da história principal até X horas. */
+export type MaxHours = 5 | 10 | 20;
+export const MAX_HOURS: MaxHours[] = [5, 10, 20];
 export type MinRating = 60 | 70 | 80 | 90;
 /** Jogar com amigos: cooperativo, no mesmo sofá (local ou tela dividida) ou online. */
 export type FriendsMode = "coop" | "sofa" | "online";
@@ -25,6 +28,8 @@ export type SearchFilters = {
   /** Só jogos do catálogo do Game Pass (a lista vem da Microsoft; ver catalog.ts). */
   gamePass: boolean;
   maxAge: ClassInd | null;
+  /** Só jogos curtos (pela lista de tempos do IGDB; ver catalog.ts). */
+  maxHours: MaxHours | null;
   sort: SearchSort;
   page: number;
 };
@@ -59,6 +64,7 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
   const nota = Number(first(params.nota));
   const classificacao = first(params.classificacao);
   const ordem = first(params.ordem);
+  const duracao = Number(first(params.duracao));
   const pagina = Number(first(params.pagina));
   return {
     // Aspas e barras quebrariam o `search "…"` do IGDB; um texto só com elas conta como vazio.
@@ -72,6 +78,7 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
     friends: Object.hasOwn(FRIENDS_LABEL, first(params.amigos)) ? (first(params.amigos) as FriendsMode) : null,
     gamePass: first(params.gp) === "1",
     maxAge: (CLASS_IND_ORDER as string[]).includes(classificacao) ? (classificacao as ClassInd) : null,
+    maxHours: (MAX_HOURS as number[]).includes(duracao) ? (duracao as MaxHours) : null,
     sort: (SEARCH_SORTS as string[]).includes(ordem) ? (ordem as SearchSort) : "populares",
     page: Number.isInteger(pagina) && pagina >= 1 ? Math.min(pagina, MAX_PAGE) : 1,
   };
@@ -91,6 +98,7 @@ export function filtersToParams(f: SearchFilters, overrides: Partial<SearchFilte
   if (v.friends) p.set("amigos", v.friends);
   if (v.gamePass) p.set("gp", "1");
   if (v.maxAge) p.set("classificacao", v.maxAge);
+  if (v.maxHours) p.set("duracao", String(v.maxHours));
   if (v.sort !== "populares") p.set("ordem", v.sort);
   if (v.page > 1) p.set("pagina", String(v.page));
   return p.toString();

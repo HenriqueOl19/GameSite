@@ -100,7 +100,7 @@ export function moveInBacklog(slug: string, dir: -1 | 1): void {
   const a = order[i];
   const b = order[j];
   let posA = backlogKey(b);
-  let posB = backlogKey(a);
+  const posB = backlogKey(a);
   // Mesma posição (salvos no mesmo instante): abre espaço para a troca valer.
   if (posA === posB) {
     posA = dir === -1 ? posB - 1 : posB + 1;

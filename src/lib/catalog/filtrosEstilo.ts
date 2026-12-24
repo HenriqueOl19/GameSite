@@ -26,5 +26,6 @@ export function activeChips(basePath: string, sort: StyleSort, f: SearchFilters)
   if (f.friends) chips.push(chip(FRIENDS_LABEL[f.friends], { friends: null }));
   if (f.portuguese) chips.push(chip("Com português", { portuguese: false }));
   if (f.gamePass) chips.push(chip("Game Pass", { gamePass: false }));
+  if (f.maxHours) chips.push(chip(`Até ${f.maxHours} h`, { maxHours: null }));
   return chips;
 }

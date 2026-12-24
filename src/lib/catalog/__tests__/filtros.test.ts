@@ -17,6 +17,7 @@ describe("parseFilters", () => {
       friends: null,
       gamePass: false,
       maxAge: null,
+      maxHours: null,
       sort: "populares",
       page: 1,
     });
@@ -45,6 +46,12 @@ describe("parseFilters", () => {
   it("lê 'Com amigos' e 'Game Pass'", () => {
     expect(parseFilters({ amigos: "sofa", gp: "1" }, NOW)).toMatchObject({ friends: "sofa", gamePass: true });
     expect(parseFilters({ amigos: "x", gp: "sim" }, NOW)).toMatchObject({ friends: null, gamePass: false });
+  });
+
+  it("lê a duração (jogos curtos) e devolve no endereço", () => {
+    expect(parseFilters({ duracao: "10" }, NOW).maxHours).toBe(10);
+    expect(parseFilters({ duracao: "7" }, NOW).maxHours).toBeNull();
+    expect(filtersToParams(parseFilters({ duracao: "5" }, NOW))).toBe("duracao=5");
   });
 
   it("ano 'de' maior que 'até' troca os dois", () => {

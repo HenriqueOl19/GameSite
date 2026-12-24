@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { StyleSort } from "@/lib/catalog/catalog";
-import { CLASS_IND_ORDER, FRIENDS_LABEL, MIN_RATINGS, MIN_YEAR, maxYear, type FriendsMode, type SearchFilters } from "@/lib/catalog/filtros";
+import { CLASS_IND_ORDER, FRIENDS_LABEL, MAX_HOURS, MIN_RATINGS, MIN_YEAR, maxYear, type FriendsMode, type SearchFilters } from "@/lib/catalog/filtros";
 import { activeChips } from "@/lib/catalog/filtrosEstilo";
 import { PLATFORM_FAMILIES, PLATFORM_LABEL, platformSlug } from "@/lib/catalog/platforms";
 import { FilterPanel } from "./FilterPanel";
@@ -65,7 +65,16 @@ export function StyleFilters({ styleName, basePath, sort, filters: f, now }: Pro
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200 sm:col-span-2">
+            <div>
+              <label htmlFor="ef-duracao" className={label}>Duração</label>
+              <select id="ef-duracao" name="duracao" defaultValue={f.maxHours ?? ""} className={field}>
+                <option value="">Qualquer</option>
+                {MAX_HOURS.map((h) => (
+                  <option key={h} value={h}>Até {h} h</option>
+                ))}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200">
               <input type="checkbox" name="pt" value="1" defaultChecked={f.portuguese} className="h-4 w-4 accent-violet-500" />
               Com português (interface, legenda ou áudio)
             </label>

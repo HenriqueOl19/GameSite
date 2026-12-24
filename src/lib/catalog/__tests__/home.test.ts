@@ -8,6 +8,7 @@ vi.mock("../catalog", () => ({
   getEmAltaDoEstilo: (style: { slug: string }) => getEmAltaDoEstilo(style),
   getSemprePopulares: () => getSemprePopulares(),
   getCooperativos: () => getCooperativos(),
+  getCurtosBemAvaliados: async () => [],
 }));
 const getCooperativos = vi.fn();
 
