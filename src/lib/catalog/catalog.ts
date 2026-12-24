@@ -124,6 +124,23 @@ export async function getEmBreve(
   return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) }));
 }
 
+/** Interesse mínimo (hypes no IGDB) para entrar no calendário: sem isso, são milhares de jogos desconhecidos. */
+const CALENDAR_MIN_HYPES = 3;
+
+/** Lançamentos de hoje até 6 meses, em ordem de data, para o calendário (até 500). */
+export async function getCalendario(now: Date = new Date(), platform?: PlatformFamily | null): Promise<UpcomingGame[]> {
+  const start = releasedBy(now) - DAY_S;
+  const end = start + UPCOMING_DAYS * DAY_S;
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+      `where ${withPlatform(`first_release_date >= ${start} & first_release_date <= ${end} & hypes >= ${CALENDAR_MIN_HYPES}`, platform)} & ${baseFilters()}; ` +
+      `sort first_release_date asc; limit 500;`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) })).filter((g) => g.slug !== "");
+}
+
 /**
  * Em alta num estilo: os lançamentos recentes do estilo (candidatos), ordenados pela popularidade deles.
  * O caminho inverso (ranking geral filtrado pelo estilo) deixa quase todo estilo vazio.

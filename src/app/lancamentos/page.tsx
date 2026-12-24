@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { GameCard } from "@/components/GameCard";
 import { PlatformFilter } from "@/components/PlatformFilter";
@@ -64,6 +65,12 @@ export default async function LancamentosPage({ searchParams }: Props) {
         <span aria-hidden="true" className="bg-brand-gradient absolute -left-4 top-1 h-9 w-1 rounded-full" />
         <h1 className="font-display text-4xl font-bold text-white">Lançamentos</h1>
         <p className="mt-2 max-w-2xl text-zinc-400">O que acabou de chegar e o que vem por aí nos próximos meses.</p>
+        <Link
+          href="/lancamentos/calendario"
+          className="mt-4 inline-flex items-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          Ver calendário de lançamentos
+        </Link>
       </header>
       <PlatformFilter basePath="/lancamentos" active={platform ?? null} />
       <Section id="acabaram-de-sair" title="Acabaram de sair" hint="Lançados nos últimos 30 dias, dos mais jogados para os menos." items={recentItems} />
