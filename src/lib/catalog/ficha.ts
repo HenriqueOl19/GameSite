@@ -65,13 +65,30 @@ export function mapGameModes(raw: unknown): number[] {
 
 const positive = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
 
-/** Tempo para zerar (segundos). Zero ou ausente vira null; sem nenhum dos três tempos, devolve null. */
+/** Até quanto uma categoria pode passar da de cima e ainda ser só ruído da média (aí desce para ela). */
+const ORDER_TOLERANCE = 1.5;
+
+/**
+ * O IGDB tira a média de cada categoria separado, com poucos jogadores; às vezes a principal passa do 100%.
+ * Garante principal ≤ extras ≤ 100%, de cima para baixo: diferença pequena desce para a de cima; grande some (dado errado).
+ */
+export function orderTimes(t: Pick<TimeToBeat, "hastily" | "normally" | "completely">): Pick<TimeToBeat, "hastily" | "normally" | "completely"> {
+  let cap = t.completely;
+  const fit = (v: number | null): number | null => {
+    if (v === null || cap === null || v <= cap) return v;
+    return v <= cap * ORDER_TOLERANCE ? cap : null;
+  };
+  const normally = fit(t.normally);
+  cap = normally ?? cap;
+  const hastily = fit(t.hastily);
+  return { hastily, normally, completely: t.completely };
+}
+
+/** Tempo para zerar (segundos), em ordem (ver orderTimes). Zero ou ausente vira null; sem nenhum dos três tempos, devolve null. */
 export function mapTimeToBeat(raw: unknown): TimeToBeat | null {
   const r = (raw ?? {}) as Raw;
   const result: TimeToBeat = {
-    hastily: positive(r.hastily),
-    normally: positive(r.normally),
-    completely: positive(r.completely),
+    ...orderTimes({ hastily: positive(r.hastily), normally: positive(r.normally), completely: positive(r.completely) }),
     count: positive(r.count),
   };
   return result.hastily === null && result.normally === null && result.completely === null ? null : result;

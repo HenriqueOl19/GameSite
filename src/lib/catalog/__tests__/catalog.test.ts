@@ -163,9 +163,14 @@ describe("jogos curtos e tempo para zerar", () => {
       { game_id: 1, hastily: 36000, normally: 50000 },
       { game_id: 2, normally: 7200 },
       { game_id: 3 },
+      // Principal (837 h) muito acima do 100% (180 h): dado errado, vale o 100%.
+      { game_id: 4, hastily: 837 * 3600, normally: 3678 * 3600, completely: 180 * 3600 },
+      // Principal um pouco acima dos extras: desce para os extras.
+      { game_id: 5, hastily: 13 * 3600, normally: 12 * 3600, completely: 25 * 3600 },
     ]);
-    expect(await getTemposParaZerar([1, 2, 3])).toEqual({ 1: 36000, 2: 7200 });
-    expect(bodyFor("game_time_to_beats")).toContain("game_id = (1,2,3)");
+    expect(await getTemposParaZerar([1, 2, 3, 4, 5])).toEqual({ 1: 36000, 2: 7200, 4: 180 * 3600, 5: 12 * 3600 });
+    expect(bodyFor("game_time_to_beats")).toContain("completely");
+    expect(bodyFor("game_time_to_beats")).toContain("game_id = (1,2,3,4,5)");
     igdbQuery.mockClear();
     expect(await getTemposParaZerar([])).toEqual({});
     expect(igdbQuery).not.toHaveBeenCalled();
