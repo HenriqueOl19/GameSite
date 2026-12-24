@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AccountButton } from "./AccountButton";
 import { MainNav } from "./MainNav";
 import { MobileMenu } from "./MobileMenu";
+import { NotificationBell } from "./NotificationBell";
 import { SearchBox } from "./SearchBox";
 
 function LogoIcon() {
@@ -41,6 +42,7 @@ export function Header() {
         <div className="ml-auto flex min-w-0 flex-1 justify-end">
           <SearchBox />
         </div>
+        <NotificationBell />
         <AccountButton />
         <MobileMenu />
       </div>

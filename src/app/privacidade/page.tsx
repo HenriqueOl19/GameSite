@@ -49,6 +49,13 @@ export default function PrivacidadePage() {
         “Útil” aparecem só como número, sem dizer quem votou. Perfis não são enviados para buscadores.
       </p>
 
+      <h2 className={H2}>Avisos e jogos seguidos</h2>
+      <p className={P}>
+        Os avisos do sininho (preço-alvo, respostas no fórum, lançamentos e tópicos novos) e os jogos que você segue ficam guardados na
+        sua conta, visíveis só para você. Os avisos são apagados depois de 90 dias. Nada é enviado por e-mail. Para parar de seguir um
+        jogo, use “Deixar de seguir” em <Link href="/conta" className="underline hover:text-white">Minha conta</Link> ou na página do jogo.
+      </p>
+
       <h2 className={H2}>Apagar seus dados</h2>
       <p className={P}>
         Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e
