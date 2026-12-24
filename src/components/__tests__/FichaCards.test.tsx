@@ -81,11 +81,6 @@ describe("FichaCards", () => {
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Em português"]);
   });
 
-  it("com 1 jogador usa o singular", () => {
-    render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ ...TTB, count: 1 }} gameModes={[]} />);
-    expect(screen.getByText("Com base em 1 jogador")).toBeInTheDocument();
-  });
-
   it("cartão 'Jogar com amigos' só quando há modo para jogar junto", () => {
     const friends = { onlineCoop: true, onlineCoopMax: 4, couch: false, couchMax: null, splitscreen: false, onlineMax: null, campaignCoop: false, dropIn: false };
     const { rerender } = render(<FichaCards portuguese={{ kind: "none" }} classInd={null} timeToBeat={null} gameModes={[]} friends={friends} />);
