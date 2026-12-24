@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
 import { WishlistDealBadge } from "./WishlistDeals";
-import { isStylesPath, NAV_LINKS, POPULAR_STYLES } from "./navLinks";
+import { isStylesPath, NAV_GROUPS, POPULAR_STYLES, type NavGroup } from "./navLinks";
 
 const COLUMNS: { source: StyleSource; title: string }[] = [
   { source: "genre", title: "Gêneros" },
@@ -33,29 +33,92 @@ function ActiveBar({ show }: { show: boolean }) {
   ) : null;
 }
 
-/** Menu do computador: Início, Em alta, Lançamentos, Minha lista e o painel "Estilos". */
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} fill="none">
+      <path d="M5.5 7.5 10 12l4.5-4.5" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function MenuButton({ label, open, active, controls, onClick, buttonRef }: { label: string; open: boolean; active: boolean; controls: string; onClick: () => void; buttonRef: Ref<HTMLButtonElement> }) {
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      data-active={active ? "true" : undefined}
+      onClick={onClick}
+      className={`${itemClass(active || open)} flex items-center gap-1`}
+    >
+      {label}
+      <Chevron open={open} />
+      <ActiveBar show={active} />
+    </button>
+  );
+}
+
+/** Painel de um grupo: cada página com ícone, nome e uma frase do que é. */
+function GroupPanel({ group, id, open, pathname, onNavigate }: { group: NavGroup; id: string; open: boolean; pathname: string; onNavigate: () => void }) {
+  return (
+    <div
+      id={id}
+      hidden={!open}
+      className="absolute left-0 top-full z-40 mt-3 w-[min(30rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-zinc-950/95 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl"
+    >
+      <ul className={`grid gap-1 ${group.items.length > 2 ? "sm:grid-cols-2" : ""}`}>
+        {group.items.map((item) => {
+          const active = pathname === item.href;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={`group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-cyan-300 ${active ? "bg-white/5" : ""}`}
+              >
+                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-cyan-200 transition-colors group-hover:border-violet-400/50">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <path d={item.icon} />
+                  </svg>
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-white">{item.label}</span>
+                  <span className="block text-xs text-zinc-400">{item.description}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Menu do computador: Descobrir, Estilos e Comunidade (painéis) e Minha lista. O logo leva ao Início. */
 export function MainNav() {
   const pathname = usePathname();
-  // O painel fica aberto só na página em que foi aberto: trocar de página (link, voltar) o fecha.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn === pathname;
-  const setOpen = (value: boolean | ((v: boolean) => boolean)) => {
-    const next = typeof value === "function" ? value(open) : value;
-    setOpenOn(next ? pathname : null);
-  };
+  // Um painel aberto por vez, e só na página em que foi aberto: trocar de página (link, voltar) fecha.
+  const [openState, setOpenState] = useState<{ id: string; path: string } | null>(null);
+  const openId = openState?.path === pathname ? openState.id : null;
+  const toggle = (id: string) => setOpenState(openId === id ? null : { id, path: pathname });
+  const close = () => setOpenState(null);
   const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
+  const buttons = useRef<Record<string, HTMLButtonElement | null>>({});
+  const baseId = useId();
+  const panelId = `${baseId}-estilos`;
 
   useEffect(() => {
-    if (!open) return;
+    if (!openId) return;
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
+      const button = buttons.current[openId!];
+      setOpenState(null);
+      button?.focus();
     }
     function onPointer(e: PointerEvent) {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node)) setOpenState(null);
     }
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
@@ -63,62 +126,44 @@ export function MainNav() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [openId]);
 
   const stylesActive = isStylesPath(pathname);
-  const close = () => setOpen(false);
+  const open = openId === "estilos";
   const linkClass =
     "block rounded px-2 py-1 text-sm text-zinc-300 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300";
+  const group = (g: NavGroup) => (
+    <div key={g.id} className="relative">
+      <MenuButton
+        label={g.label}
+        open={openId === g.id}
+        active={g.items.some((i) => i.href === pathname)}
+        controls={`${baseId}-${g.id}`}
+        onClick={() => toggle(g.id)}
+        buttonRef={(el) => {
+          buttons.current[g.id] = el;
+        }}
+      />
+      <GroupPanel group={g} id={`${baseId}-${g.id}`} open={openId === g.id} pathname={pathname} onNavigate={close} />
+    </div>
+  );
+  const myListActive = pathname === "/minha-lista" || pathname.startsWith("/minha-lista/");
 
   return (
     <nav aria-label="Principal" className="hidden md:block">
-      <div className="relative flex items-center gap-1">
-        {NAV_LINKS.map(({ href, label }) => {
-          const active = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={close}
-              aria-current={active ? "page" : undefined}
-              className={itemClass(active)}
-            >
-              {label}
-              {href === "/minha-lista" && <WishlistDealBadge />}
-              <ActiveBar show={active} />
-            </Link>
-          );
-        })}
-        <div ref={root}>
-          <button
-            ref={button}
-            type="button"
-            aria-expanded={open}
-            aria-controls={panelId}
-            data-active={stylesActive ? "true" : undefined}
-            onClick={() => setOpen((v) => !v)}
-            className={`${itemClass(stylesActive || open)} flex items-center gap-1`}
-          >
-            Estilos
-            <svg
-              viewBox="0 0 20 20"
-              aria-hidden="true"
-              className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
-              fill="currentColor"
-            >
-              <path
-                d="M5.5 7.5 10 12l4.5-4.5"
-                stroke="currentColor"
-                strokeWidth={1.8}
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <ActiveBar show={stylesActive} />
-          </button>
-
+      <div ref={root} className="relative flex items-center gap-1">
+        {group(NAV_GROUPS[0])}
+        <div>
+          <MenuButton
+            label="Estilos"
+            open={open}
+            active={stylesActive}
+            controls={panelId}
+            onClick={() => toggle("estilos")}
+            buttonRef={(el) => {
+              buttons.current.estilos = el;
+            }}
+          />
           <div
             id={panelId}
             hidden={!open}
@@ -182,6 +227,17 @@ export function MainNav() {
             </div>
           </div>
         </div>
+        {NAV_GROUPS.slice(1).map(group)}
+        <Link
+          href="/minha-lista"
+          onClick={close}
+          aria-current={pathname === "/minha-lista" ? "page" : undefined}
+          className={itemClass(myListActive)}
+        >
+          Minha lista
+          <WishlistDealBadge />
+          <ActiveBar show={myListActive} />
+        </Link>
       </div>
     </nav>
   );

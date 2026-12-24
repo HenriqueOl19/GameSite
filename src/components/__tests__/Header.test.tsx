@@ -13,13 +13,12 @@ describe("Header", () => {
     expect(logo.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("tem o menu principal no lugar dos antigos atalhos de estilos", () => {
+  it("tem o menu principal agrupado", () => {
     render(<Header />);
     const nav = screen.getByRole("navigation", { name: "Principal" });
-    expect(within(nav).getByRole("link", { name: "Início" })).toHaveAttribute("href", "/");
-    expect(within(nav).getByRole("link", { name: "Em alta" })).toHaveAttribute("href", "/em-alta");
-    expect(within(nav).getByRole("link", { name: "Lançamentos" })).toHaveAttribute("href", "/lancamentos");
-    expect(within(nav).getByRole("button", { name: "Estilos" })).toBeInTheDocument();
+    // O logo leva ao Início; as páginas ficam nos grupos.
+    for (const name of ["Descobrir", "Estilos", "Comunidade"]) expect(within(nav).getByRole("button", { name })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Minha lista" })).toHaveAttribute("href", "/minha-lista");
     expect(screen.queryByRole("navigation", { name: "Estilos" })).toBeNull();
     expect(screen.getByRole("button", { name: "Abrir menu" })).toBeInTheDocument();
   });
