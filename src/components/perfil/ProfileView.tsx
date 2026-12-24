@@ -14,6 +14,7 @@ import { ShareButton } from "../ShareButton";
 import { StarsView } from "../Stars";
 import { Spoiler } from "../forum/Spoiler";
 import { badge } from "../forum/TopicRow";
+import { ProfileLists } from "../listas/ProfileLists";
 
 const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
 const sectionTitle = "font-display text-lg font-bold text-white";
@@ -324,6 +325,7 @@ export function ProfileView({ handle }: { handle: string }) {
         <div>{empty ? <p className={`${card} text-sm text-zinc-400`}>Ainda não participou da comunidade.</p> : <Activity p={p} />}</div>
         {aside && <aside className="space-y-4 lg:order-last">{aside}</aside>}
       </div>
+      <ProfileLists handle={p.handle} />
     </div>
   );
 }
