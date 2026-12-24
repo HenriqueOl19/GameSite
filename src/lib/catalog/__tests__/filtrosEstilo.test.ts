@@ -34,5 +34,6 @@ describe("filtros da página do estilo", () => {
     expect(activeChips("/e", "em-alta", parseFilters({ ate: "2010" }, NOW)).map((c) => c.label)).toEqual(["Até 2010"]);
     expect(activeChips("/e", "em-alta", parseFilters({ classificacao: "L" }, NOW)).map((c) => c.label)).toEqual(["Livre"]);
     expect(activeChips("/e", "em-alta", parseFilters({}, NOW))).toEqual([]);
+    expect(activeChips("/e", "em-alta", parseFilters({ duracao: "20" }, NOW))).toEqual([{ label: "Até 20 h", href: "/e?ordem=em-alta" }]);
   });
 });

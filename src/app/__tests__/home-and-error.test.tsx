@@ -26,6 +26,7 @@ describe("página inicial", () => {
       styleRows: [],
       evergreen: [game(3)],
       friends: [game(4)],
+      short: [game(6)],
       error: false,
     });
     render(await Home());
@@ -35,6 +36,7 @@ describe("página inicial", () => {
     expect(screen.getByRole("heading", { name: "Top 10 em alta" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Sempre populares" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Para jogar com amigos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Curtinhos e bem avaliados" })).toBeInTheDocument();
   });
 });
 

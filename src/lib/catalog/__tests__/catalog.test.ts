@@ -24,6 +24,8 @@ import {
   getJogo,
   getJogosDoEstilo,
   getSemprePopulares,
+  getTemposParaZerar,
+  getCurtosBemAvaliados,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -133,6 +135,52 @@ describe("getEmAltaDoEstilo", () => {
     mockRanking([]);
     await expect(getEmAltaDoEstilo(SOULSLIKE, 20, NOW)).resolves.toEqual([]);
     expect(bodiesFor("popularity_primitives")).toHaveLength(0);
+  });
+});
+
+describe("jogos curtos e tempo para zerar", () => {
+  it("filtro de duração pega antes os jogos curtos e junta como lista de ids", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "game_time_to_beats") return body.includes("offset 0") ? [{ game_id: 7 }, { game_id: 9 }] : [];
+      return [{ id: 7, slug: "curto", name: "Curto" }];
+    });
+    const res = await explorarJogos(parseFilters({ duracao: "5" }, NOW), NOW);
+    const ttb = bodyFor("game_time_to_beats");
+    expect(ttb).toContain("hastily <= 18000");
+    expect(ttb).toContain("count >= 2");
+    expect(bodyFor("games")).toContain("id = (7,9)");
+    expect(res.games.map((g) => g.slug)).toEqual(["curto"]);
+  });
+
+  it("duração sem nenhum jogo: vazio sem consultar jogos", async () => {
+    igdbQuery.mockResolvedValue([]);
+    expect(await explorarJogos(parseFilters({ duracao: "5" }, NOW), NOW)).toEqual({ games: [], hasMore: false });
+    expect(bodiesFor("games")).toEqual([]);
+  });
+
+  it("tempos de vários jogos: história principal, ou o normal quando falta", async () => {
+    igdbQuery.mockResolvedValue([
+      { game_id: 1, hastily: 36000, normally: 50000 },
+      { game_id: 2, normally: 7200 },
+      { game_id: 3 },
+    ]);
+    expect(await getTemposParaZerar([1, 2, 3])).toEqual({ 1: 36000, 2: 7200 });
+    expect(bodyFor("game_time_to_beats")).toContain("game_id = (1,2,3)");
+    igdbQuery.mockClear();
+    expect(await getTemposParaZerar([])).toEqual({});
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+
+  it("curtinhos bem avaliados: até 10 h, nota alta", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) =>
+      endpoint === "game_time_to_beats" ? (body.includes("offset 0") ? [{ game_id: 4 }] : []) : [{ id: 4, slug: "c", name: "C" }],
+    );
+    const games = await getCurtosBemAvaliados(12);
+    expect(bodyFor("game_time_to_beats")).toContain("hastily <= 36000");
+    const g = bodyFor("games");
+    expect(g).toContain("id = (4)");
+    expect(g).toContain("total_rating >= 80");
+    expect(games.map((x) => x.slug)).toEqual(["c"]);
   });
 });
 

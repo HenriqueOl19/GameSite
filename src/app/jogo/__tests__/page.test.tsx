@@ -34,9 +34,9 @@ describe("título da página do jogo", () => {
   it("usa o nome do jogo e monta a prévia para redes sociais", async () => {
     getJogo.mockResolvedValue(FULL);
     const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
-    expect(meta.title).toBe("Elden Ring — GameSite");
+    expect(meta.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — GameSite");
     const og = meta.openGraph as { title: string; description: string };
-    expect(og.title).toBe("Elden Ring — GameSite");
+    expect(og.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — GameSite");
     expect(og.description).toBe(`PT: ${FULL.summary}`);
     expect((meta.twitter as { card: string }).card).toBe("summary_large_image");
   });

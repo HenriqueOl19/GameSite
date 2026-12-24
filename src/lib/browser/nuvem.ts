@@ -20,7 +20,7 @@ function send(url: string, method: string, body?: unknown): void {
   }).catch(() => {});
 }
 
-type Item = GameSummary & { status: string; addedAt: number; target?: number };
+type Item = GameSummary & { status: string; addedAt: number; target?: number; finishedAt?: number; position?: number };
 
 export const cloud = {
   saveItem: (item: Item) => send("/api/conta/lista", "PUT", item),

@@ -45,13 +45,23 @@ describe("FichaCards", () => {
     expect(screen.getByText("Livre para todos os públicos")).toBeInTheDocument();
   });
 
-  it("tempo para zerar com as três colunas e a quantidade de jogadores", () => {
+  it("tempo para zerar com as três colunas, sem a quantidade de jogadores", () => {
     render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={TTB} gameModes={[]} />);
     const t = within(section("Tempo para zerar"));
     expect(t.getByText("História principal").parentElement).toHaveTextContent("44 h");
     expect(t.getByText("História + extras").parentElement).toHaveTextContent("115 h");
     expect(t.getByText("100%").parentElement).toHaveTextContent("173 h");
-    expect(t.getByText("Com base em 29 jogadores")).toBeInTheDocument();
+    expect(t.queryByText(/Com base em/)).toBeNull();
+  });
+
+  it("tempos enormes viram ∞ (o significado fica para leitores de tela)", () => {
+    const h = 3600;
+    render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ hastily: 34005 * h, normally: 25017 * h, completely: 33338 * h, count: 15 }} gameModes={[]} />);
+    const t = within(section("Tempo para zerar"));
+    const dd = t.getByText("História principal").parentElement!.querySelector("dd")!;
+    expect(dd).toHaveTextContent("∞");
+    expect(dd).toHaveAccessibleName("Mais de 400 horas");
+    expect(t.queryByText(/mais de 400 horas:/)).toBeNull();
   });
 
   it("coluna sem tempo some", () => {
@@ -69,11 +79,6 @@ describe("FichaCards", () => {
   it("sem dados, só o cartão de português aparece", () => {
     render(<FichaCards portuguese={{ kind: "unknown" }} classInd={null} timeToBeat={null} gameModes={[]} />);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Em português"]);
-  });
-
-  it("com 1 jogador usa o singular", () => {
-    render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ ...TTB, count: 1 }} gameModes={[]} />);
-    expect(screen.getByText("Com base em 1 jogador")).toBeInTheDocument();
   });
 
   it("cartão 'Jogar com amigos' só quando há modo para jogar junto", () => {

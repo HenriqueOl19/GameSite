@@ -23,11 +23,82 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const game = (slug: string): GameSummary => ({ ...ELDEN, id: slug.length, slug, name: slug });
+
+describe("datas e ordem do backlog", () => {
+  it("marcar Zerei grava a data; sair de Zerei apaga", () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1000);
+    lista.saveToList(ELDEN, "jogando");
+    expect(stored().jogos["elden-ring"].finishedAt).toBeUndefined();
+    now.mockReturnValue(9000);
+    lista.saveToList(ELDEN, "zerei");
+    expect(stored().jogos["elden-ring"]).toMatchObject({ status: "zerei", addedAt: 1000, finishedAt: 9000 });
+    now.mockReturnValue(12000);
+    lista.saveToList(ELDEN, "zerei");
+    expect(stored().jogos["elden-ring"].finishedAt).toBe(9000);
+    lista.saveToList(ELDEN, "jogando");
+    expect(stored().jogos["elden-ring"].finishedAt).toBeUndefined();
+  });
+
+  it("entrar no Quero jogar vai para o fim da fila; continuar lá mantém a posição", () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(100);
+    lista.saveToList(game("a"), "desejo");
+    expect(stored().jogos.a.position).toBeUndefined();
+    now.mockReturnValue(500);
+    lista.saveToList(game("a"), "quero");
+    expect(stored().jogos.a.position).toBe(500);
+    now.mockReturnValue(900);
+    lista.saveToList(game("a"), "quero");
+    expect(stored().jogos.a.position).toBe(500);
+  });
+
+  it("ordem: posição, ou a data em que foi salvo para os antigos", () => {
+    const items = [
+      { ...game("novo"), status: "quero" as const, addedAt: 300, position: 300 },
+      { ...game("antigo"), status: "quero" as const, addedAt: 50 },
+      { ...game("subiu"), status: "quero" as const, addedAt: 400, position: 10 },
+    ];
+    expect(lista.backlogOrder(items).map((i) => i.slug)).toEqual(["subiu", "antigo", "novo"]);
+  });
+
+  it("subir e descer trocam com o vizinho; nas pontas não faz nada", () => {
+    const now = vi.spyOn(Date, "now");
+    for (const [slug, t] of [["a", 1], ["b", 2], ["c", 3]] as const) {
+      now.mockReturnValue(t);
+      lista.saveToList(game(slug), "quero");
+    }
+    lista.saveToList(game("x"), "zerei");
+    const order = () => lista.backlogOrder((Object.values(stored().jogos) as { status: string }[]).filter((i) => i.status === "quero") as never).map((i) => i.slug);
+    lista.moveInBacklog("c", -1);
+    expect(order()).toEqual(["a", "c", "b"]);
+    lista.moveInBacklog("a", -1);
+    lista.moveInBacklog("b", 1);
+    expect(order()).toEqual(["a", "c", "b"]);
+    lista.moveInBacklog("a", 1);
+    expect(order()).toEqual(["c", "a", "b"]);
+  });
+
+  it("posições iguais não travam a troca", () => {
+    vi.spyOn(Date, "now").mockReturnValue(7);
+    lista.saveToList(game("a"), "quero");
+    lista.saveToList(game("b"), "quero");
+    const first = lista.backlogOrder(Object.values(stored().jogos) as never)[1].slug;
+    lista.moveInBacklog(first, -1);
+    expect(lista.backlogOrder(Object.values(stored().jogos) as never)[0].slug).toBe(first);
+  });
+
+  it("lê datas e posição guardadas e ignora valores inválidos", () => {
+    localStorage.setItem("gamesite:lista", JSON.stringify({ v: 1, jogos: { a: { ...game("a"), status: "zerei", addedAt: 1, finishedAt: 5, position: "x" } } }));
+    expect(lista.listStore.get()?.a).toMatchObject({ finishedAt: 5 });
+    expect(lista.listStore.get()?.a.position).toBeUndefined();
+  });
+});
+
 describe("lista no navegador", () => {
   it("salvar grava o jogo com status e data", () => {
     vi.spyOn(Date, "now").mockReturnValue(1000);
     lista.saveToList(ELDEN, "quero");
-    expect(stored()).toEqual({ v: 1, jogos: { "elden-ring": { ...ELDEN, status: "quero", addedAt: 1000 } } });
+    expect(stored()).toEqual({ v: 1, jogos: { "elden-ring": { ...ELDEN, status: "quero", addedAt: 1000, position: 1000 } } });
   });
 
   it("salvar de novo troca o status e mantém a data", () => {

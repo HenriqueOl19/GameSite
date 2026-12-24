@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHours, friendsLines, mapClassInd, mapFriends, mapGameModes, mapPortuguese, mapTimeToBeat } from "../ficha";
+import { isEndless, formatHours, friendsLines, mapClassInd, mapFriends, mapGameModes, mapPortuguese, mapTimeToBeat } from "../ficha";
 
 const lang = (locale: string, type: number) => ({ language: { locale }, language_support_type: type });
 
@@ -87,6 +87,14 @@ describe("formatHours", () => {
     expect(formatHours(156960)).toBe("44 h");
     expect(formatHours(414000)).toBe("115 h");
     expect(formatHours(5400)).toBe("2 h");
+  });
+
+  it("400 horas ou mais vira infinito (jogos sem fim)", () => {
+    expect(formatHours(399 * 3600)).toBe("399 h");
+    expect(formatHours(400 * 3600)).toBe("∞");
+    expect(formatHours(34005 * 3600)).toBe("∞");
+    expect(isEndless(400 * 3600)).toBe(true);
+    expect(isEndless(399 * 3600)).toBe(false);
   });
 
   it("abaixo de 1 hora", () => {

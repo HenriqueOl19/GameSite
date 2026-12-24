@@ -4,7 +4,10 @@ import { MAX_CONTA_LISTA, MAX_CONTA_VISTOS, type ContaDados, type ContaItem, typ
 /** O que usamos da conexão (pg Pool e PGlite têm a mesma forma). */
 export type Db = { query: <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<{ rows: T[] }> };
 
-type ItemRow = { slug: string; status: ContaStatus; added_at: string | number; target: number | null; game: GameSummary };
+type ItemRow = {
+  slug: string; status: ContaStatus; added_at: string | number; target: number | null; game: GameSummary;
+  finished_at: string | number | null; position: string | number | null;
+};
 type VistoRow = { slug: string; viewed_at: string | number; game: GameSummary };
 
 const summary = (i: GameSummary): GameSummary => ({
@@ -20,7 +23,7 @@ const summary = (i: GameSummary): GameSummary => ({
 
 export async function getDados(db: Db, userId: string): Promise<ContaDados> {
   const [lista, vistos] = await Promise.all([
-    db.query<ItemRow>(`select slug, status, added_at, target, game from list_items where user_id = $1 order by added_at desc, slug`, [userId]),
+    db.query<ItemRow>(`select slug, status, added_at, target, game, finished_at, position from list_items where user_id = $1 order by added_at desc, slug`, [userId]),
     db.query<VistoRow>(`select slug, viewed_at, game from recent_views where user_id = $1 order by viewed_at desc limit ${MAX_CONTA_VISTOS}`, [userId]),
   ]);
   return {
@@ -29,6 +32,8 @@ export async function getDados(db: Db, userId: string): Promise<ContaDados> {
       status: r.status,
       addedAt: Number(r.added_at),
       ...(r.target ? { target: r.target } : {}),
+      ...(r.finished_at !== null && r.finished_at !== undefined ? { finishedAt: Number(r.finished_at) } : {}),
+      ...(r.position !== null && r.position !== undefined ? { position: Number(r.position) } : {}),
     })),
     vistos: vistos.rows.map((r) => ({ ...summary({ ...r.game, slug: r.slug }), viewedAt: Number(r.viewed_at) })),
   };
@@ -36,9 +41,10 @@ export async function getDados(db: Db, userId: string): Promise<ContaDados> {
 
 export async function saveItemDb(db: Db, userId: string, item: ContaItem): Promise<void> {
   await db.query(
-    `insert into list_items (user_id, slug, status, added_at, target, game) values ($1, $2, $3, $4, $5, $6)
-     on conflict (user_id, slug) do update set status = excluded.status, target = excluded.target, game = excluded.game, updated_at = now()`,
-    [userId, item.slug, item.status, item.addedAt, item.target ?? null, JSON.stringify(summary(item))],
+    `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position) values ($1, $2, $3, $4, $5, $6, $7, $8)
+     on conflict (user_id, slug) do update set status = excluded.status, target = excluded.target, game = excluded.game,
+       finished_at = excluded.finished_at, position = excluded.position, updated_at = now()`,
+    [userId, item.slug, item.status, item.addedAt, item.target ?? null, JSON.stringify(summary(item)), item.finishedAt ?? null, item.position ?? null],
   );
 }
 
@@ -78,12 +84,14 @@ export async function mergeDados(db: Db, userId: string, local: ContaDados): Pro
     added_at: i.addedAt,
     target: i.target ?? null,
     game: summary(i),
+    finished_at: i.finishedAt ?? null,
+    position: i.position ?? null,
   }));
   if (lista.length > 0) {
     await db.query(
-      `insert into list_items (user_id, slug, status, added_at, target, game)
-       select $1, x.slug, x.status, x.added_at, x.target, x.game
-       from jsonb_to_recordset($2::jsonb) as x(slug text, status text, added_at bigint, target integer, game jsonb)
+      `insert into list_items (user_id, slug, status, added_at, target, game, finished_at, position)
+       select $1, x.slug, x.status, x.added_at, x.target, x.game, x.finished_at, x.position
+       from jsonb_to_recordset($2::jsonb) as x(slug text, status text, added_at bigint, target integer, game jsonb, finished_at bigint, position bigint)
        on conflict (user_id, slug) do update set target = coalesce(list_items.target, excluded.target)`,
       [userId, JSON.stringify(lista)],
     );

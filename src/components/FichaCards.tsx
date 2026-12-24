@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatHours, GAME_MODE_LABEL, friendsLines, type FriendsPlay } from "@/lib/catalog/ficha";
+import { ENDLESS_HOURS, formatHours, GAME_MODE_LABEL, isEndless, friendsLines, type FriendsPlay } from "@/lib/catalog/ficha";
 import type { ClassInd, PortugueseSupport, TimeToBeat } from "@/lib/catalog/types";
 
 type Props = {
@@ -118,15 +118,20 @@ function TimeToBeatCard({ time }: { time: TimeToBeat }) {
   ].filter((c): c is { label: string; value: number } => c.value !== null);
   return (
     <Card title="Tempo para zerar">
-      <dl className="grid grid-cols-3 gap-2 text-center">
+      <dl className="divide-y divide-white/5">
         {columns.map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse">
-            <dt className="text-[11px] leading-tight text-zinc-400">{label}</dt>
-            <dd className="font-display text-xl font-bold text-white">{formatHours(value)}</dd>
+          <div key={label} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+            <dt className="text-sm text-zinc-300">{label}</dt>
+            {isEndless(value) ? (
+              <dd aria-label={`Mais de ${ENDLESS_HOURS} horas`} title={`Mais de ${ENDLESS_HOURS} horas`}>
+                <span aria-hidden="true" className="text-brand-gradient font-display text-3xl font-bold leading-none">∞</span>
+              </dd>
+            ) : (
+              <dd className="font-display text-xl font-bold text-white">{formatHours(value)}</dd>
+            )}
           </div>
         ))}
       </dl>
-      {time.count !== null && <p className="mt-3 text-xs text-zinc-500">Com base em {time.count} {time.count === 1 ? "jogador" : "jogadores"}</p>}
     </Card>
   );
 }

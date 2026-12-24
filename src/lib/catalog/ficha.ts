@@ -77,8 +77,13 @@ export function mapTimeToBeat(raw: unknown): TimeToBeat | null {
   return result.hastily === null && result.normally === null && result.completely === null ? null : result;
 }
 
-/** "44 h", arredondando para a hora mais próxima; abaixo de 1 hora, "menos de 1 h". */
+/** A partir daqui o tempo é de jogo sem fim (MMO, sandbox): mostramos ∞ e não somamos. */
+export const ENDLESS_HOURS = 400;
+export const isEndless = (seconds: number) => seconds >= ENDLESS_HOURS * 3600;
+
+/** "44 h", arredondando para a hora mais próxima; abaixo de 1 hora, "menos de 1 h"; 400 h ou mais, "∞". */
 export function formatHours(seconds: number): string {
+  if (isEndless(seconds)) return "∞";
   if (seconds < 3600) return "menos de 1 h";
   return `${Math.round(seconds / 3600)} h`;
 }

@@ -39,7 +39,7 @@ describe("MyList", () => {
     saveToList(game(4, "hollow-knight", "Hollow Knight"), "quero");
     render(<MyList />);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei"]);
+    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei", "Recomendados para você"]);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
     expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
     expect(within(quero).getByRole("link", { name: /Elden Ring/ })).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CLASS_IND_ORDER, MIN_RATINGS, MIN_YEAR, maxYear, type SearchFilters, FRIENDS_LABEL, type FriendsMode } from "@/lib/catalog/filtros";
+import { CLASS_IND_ORDER, MAX_HOURS, MIN_RATINGS, MIN_YEAR, maxYear, type SearchFilters, FRIENDS_LABEL, type FriendsMode } from "@/lib/catalog/filtros";
 import { PLATFORM_FAMILIES, PLATFORM_LABEL, platformSlug } from "@/lib/catalog/platforms";
 import { STYLES } from "@/lib/catalog/styles";
 import type { StyleSource } from "@/lib/catalog/types";
@@ -97,7 +97,16 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
             ))}
           </select>
         </div>
-        <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200 sm:col-span-2">
+        <div>
+          <label htmlFor="f-duracao" className={label}>Duração</label>
+          <select id="f-duracao" name="duracao" defaultValue={f.maxHours ?? ""} className={field}>
+            <option value="">Qualquer</option>
+            {MAX_HOURS.map((h) => (
+              <option key={h} value={h}>Até {h} h</option>
+            ))}
+          </select>
+        </div>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-200">
           <input type="checkbox" name="pt" value="1" defaultChecked={f.portuguese} className="h-4 w-4 accent-violet-500" />
           Com português (interface, legenda ou áudio)
         </label>

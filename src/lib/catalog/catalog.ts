@@ -185,7 +185,7 @@ export async function getJogosDoEstilo(
   // Filtros da página do estilo: os mesmos da busca, com o estilo já fixo (não repete).
   let extra = "";
   if (filters) {
-    const gp = await gamePassWhere(filters);
+    const gp = await idFiltersWhere(filters);
     if (gp === null) return { games: [], hasMore: false };
     extra = [filtersWhere({ ...filters, style: null }, now), gp].filter(Boolean).join(" & ");
   }
@@ -340,18 +340,78 @@ async function getGamePassGameIds(): Promise<number[]> {
   return [...new Set(pages.flat().flatMap((e) => (typeof e.game === "number" && Number.isInteger(e.game) ? [e.game] : [])))];
 }
 
-/** Condição do filtro Game Pass: "" sem o filtro; `null` quando não há jogos (lista fora do ar). */
-async function gamePassWhere(f: SearchFilters): Promise<string | null> {
-  if (!f.gamePass) return "";
-  const ids = await getGamePassGameIds();
-  return ids.length > 0 ? `id = (${ids.join(",")})` : null;
+/** Mínimo de registros no IGDB para confiar no tempo para zerar de um jogo. */
+const MIN_TTB_COUNT = 2;
+const SHORT_PAGES = 2;
+
+/** Ids dos jogos com história principal até `hours` horas (os com mais registros primeiro, até 1.000). */
+async function getShortGameIds(hours: number): Promise<number[]> {
+  const pages = await Promise.all(
+    Array.from({ length: SHORT_PAGES }, (_, page) =>
+      igdbQuery<{ game_id?: unknown }>(
+        "game_time_to_beats",
+        `fields game_id; where hastily > 0 & hastily <= ${hours * 3600} & count >= ${MIN_TTB_COUNT}; sort count desc; limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
+        { revalidate: REVALIDATE.ranking },
+      ),
+    ),
+  );
+  return [...new Set(pages.flat().flatMap((e) => (typeof e.game_id === "number" && Number.isInteger(e.game_id) ? [e.game_id] : [])))];
+}
+
+/**
+ * Filtros que viram lista de ids (Game Pass e duração): "" sem eles; `null` quando não sobra jogo nenhum
+ * (lista fora do ar ou vazia), para a consulta nem acontecer.
+ */
+async function idFiltersWhere(f: SearchFilters): Promise<string | null> {
+  const parts: string[] = [];
+  if (f.gamePass) {
+    const ids = await getGamePassGameIds();
+    if (ids.length === 0) return null;
+    parts.push(`id = (${ids.join(",")})`);
+  }
+  if (f.maxHours) {
+    const ids = await getShortGameIds(f.maxHours);
+    if (ids.length === 0) return null;
+    parts.push(`id = (${ids.join(",")})`);
+  }
+  return parts.join(" & ");
+}
+
+/** Tempo da história principal (ou o normal, quando falta) de vários jogos, em segundos, por id. */
+export async function getTemposParaZerar(ids: number[]): Promise<Record<number, number>> {
+  const list = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, MAX_LIMIT);
+  if (list.length === 0) return {};
+  const raw = await igdbQuery<{ game_id?: unknown; hastily?: unknown; normally?: unknown }>(
+    "game_time_to_beats",
+    `fields game_id,hastily,normally; where game_id = (${list.join(",")}); limit ${MAX_LIMIT};`,
+    { revalidate: REVALIDATE.game },
+  );
+  const out: Record<number, number> = {};
+  for (const r of raw) {
+    const time = [r.hastily, r.normally].find((v): v is number => typeof v === "number" && v > 0);
+    if (typeof r.game_id === "number" && time) out[r.game_id] = time;
+  }
+  return out;
+}
+
+/** "Curtinhos e bem avaliados": história principal até 10 h, nota 80+ com pelo menos 20 avaliações. */
+export async function getCurtosBemAvaliados(limit = 20): Promise<GameSummary[]> {
+  const ids = await getShortGameIds(10);
+  if (ids.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where id = (${ids.join(",")}) & total_rating >= 80 & total_rating_count >= 20 & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit ${limit};`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
 }
 
 export async function explorarJogos(
   f: SearchFilters,
   now: Date = new Date(),
 ): Promise<{ games: GameSummary[]; hasMore: boolean }> {
-  const gp = await gamePassWhere(f);
+  const gp = await idFiltersWhere(f);
   if (gp === null) return { games: [], hasMore: false };
   const where = [filtersWhere(f, now), gp];
   let sort = "";
@@ -376,6 +436,19 @@ export async function explorarJogos(
   );
   const games = raw.map(mapGameSummary).filter((g) => g.slug !== "");
   return { games: games.slice(0, EXPLORE_PAGE), hasMore: raw.length > EXPLORE_PAGE };
+}
+
+/** Recomendados num estilo (gênero do IGDB): bem avaliados, fora da lista (até 200 slugs excluídos), mais conhecidos primeiro. */
+export async function getRecomendados(genreId: number, exclude: string[], limit = 12): Promise<GameSummary[]> {
+  const out = exclude.map(escapeApicalypse).filter(Boolean).slice(0, 200);
+  const notIn = out.length > 0 ? ` & slug != (${out.map((s) => `"${s}"`).join(",")})` : "";
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where genres = (${genreId}) & total_rating >= 75 & total_rating_count >= 20${notIn} & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit ${limit};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
 }
 
 /** Gosto da pessoa: estilos (genres do IGDB) mais comuns nos jogos dela e os jogos a não sortear. */
@@ -415,7 +488,7 @@ export async function sortearJogo(
   random: () => number = Math.random,
   taste?: Taste,
 ): Promise<string | null> {
-  const gp = await gamePassWhere(f);
+  const gp = await idFiltersWhere(f);
   if (gp === null) return null;
   const where = [filtersWhere(f, now), gp].filter(Boolean);
   if (taste && taste.genreIds.length > 0) {
