@@ -17,3 +17,16 @@ export async function POST(request: Request, ctx: RouteContext<"/api/listas/[id]
     return json(r);
   });
 }
+
+/** Se quem está conectado curtiu a lista e se ela é sua. */
+export async function GET(request: Request, ctx: RouteContext<"/api/listas/[id]/curtir">) {
+  return withUser(request, async (user, db) => {
+    const id = Number((await ctx.params).id);
+    if (!validId(id)) return json({ error: "inválido" }, 400);
+    const r = await db.query<{ liked: boolean; mine: boolean }>(
+      `select exists(select 1 from list_likes where list_id = $1 and user_id = $2) as liked, exists(select 1 from community_lists where id = $1 and user_id = $2) as mine`,
+      [id, user.id],
+    );
+    return json(r.rows[0] ?? { liked: false, mine: false });
+  });
+}

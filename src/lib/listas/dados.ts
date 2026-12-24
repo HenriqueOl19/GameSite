@@ -203,3 +203,12 @@ export async function userIdByCode(db: Db, code: string): Promise<string | null>
   const r = await db.query<{ id: string }>(`select id from "user" where lower(left(id, 8)) = $1 order by id limit 1`, [code]);
   return r.rows[0]?.id ?? null;
 }
+
+/** Listas públicas para o sitemap (as mais curtidas primeiro). */
+export async function sitemapLists(db: Db, limit = 1000): Promise<{ id: number; title: string; updatedAt: number }[]> {
+  const r = await db.query<{ id: string | number; title: string; updated_at: Date | string }>(
+    `select l.id, l.title, l.updated_at from community_lists l where ${VISIBLE} order by l.likes desc, l.updated_at desc limit $1`,
+    [limit],
+  );
+  return r.rows.map((x) => ({ id: Number(x.id), title: x.title, updatedAt: ms(x.updated_at) }));
+}
