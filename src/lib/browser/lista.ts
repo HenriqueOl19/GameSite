@@ -8,9 +8,9 @@ import { cloud } from "./nuvem";
 export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
 /**
  * `target`: preço-alvo em centavos (lista de desejos). `finishedAt`: quando foi marcado "Zerei" (ms).
- * `position`: ordem no "Quero jogar" (crescente; sem ela, vale `addedAt`).
+ * `position`: ordem no "Quero jogar" (crescente; sem ela, vale `addedAt`). `steamMinutes`: horas jogadas na Steam (min).
  */
-export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number; finishedAt?: number; position?: number };
+export type ListItem = GameSummary & { status: ListStatus; addedAt: number; target?: number; finishedAt?: number; position?: number; steamMinutes?: number };
 export type ListMap = Record<string, ListItem>;
 
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
@@ -22,6 +22,9 @@ export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
+/** Minutos jogados na Steam: inteiro ≥ 0. */
+export const minutesOf = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < 1e9 ? (v as number) : undefined);
+
 const timeOf = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : undefined);
 
 function parseItem(slug: string, v: unknown): ListItem | null {
@@ -30,6 +33,7 @@ function parseItem(slug: string, v: unknown): ListItem | null {
   const target = Number.isInteger(v.target) && (v.target as number) > 0 && (v.target as number) <= 9_999_999 ? (v.target as number) : undefined;
   const finishedAt = timeOf(v.finishedAt);
   const position = typeof v.position === "number" && Number.isFinite(v.position) ? v.position : undefined;
+  const steamMinutes = minutesOf(v.steamMinutes);
   return {
     ...g,
     status: v.status as ListStatus,
@@ -37,6 +41,7 @@ function parseItem(slug: string, v: unknown): ListItem | null {
     ...(target ? { target } : {}),
     ...(finishedAt !== undefined ? { finishedAt } : {}),
     ...(position !== undefined ? { position } : {}),
+    ...(steamMinutes !== undefined ? { steamMinutes } : {}),
   };
 }
 
@@ -66,9 +71,41 @@ export function saveToList(game: GameSummary, status: ListStatus): void {
     ...(prev?.target ? { target: prev.target } : {}),
     ...(finishedAt !== undefined ? { finishedAt } : {}),
     ...(position !== undefined ? { position } : {}),
+    ...(prev?.steamMinutes !== undefined ? { steamMinutes: prev.steamMinutes } : {}),
   };
   listStore.set({ ...list, [game.slug]: item });
   cloud.saveItem(item);
+}
+
+export type SteamImportEntry = { game: GameSummary; status: ListStatus; minutes: number };
+
+/**
+ * Importação da Steam: jogos novos entram na seção escolhida; os que já estão na lista
+ * mantêm a seção e só atualizam as horas. Conectado, vai tudo numa chamada só.
+ */
+export function importToList(entries: SteamImportEntry[]): void {
+  const list = { ...(listStore.get() ?? {}) };
+  const now = Date.now();
+  const changed: ListItem[] = [];
+  for (const { game, status, minutes } of entries) {
+    const prev = list[game.slug];
+    const steamMinutes = minutesOf(minutes);
+    const item: ListItem = prev
+      ? { ...prev, ...(steamMinutes !== undefined ? { steamMinutes } : {}) }
+      : {
+          ...pickSummary(game),
+          status,
+          addedAt: now,
+          ...(status === "zerei" ? { finishedAt: now } : {}),
+          ...(status === "quero" ? { position: now } : {}),
+          ...(steamMinutes !== undefined ? { steamMinutes } : {}),
+        };
+    list[game.slug] = item;
+    changed.push(item);
+  }
+  if (changed.length === 0) return;
+  listStore.set(list);
+  cloud.saveMany(changed);
 }
 
 /** Define (centavos) ou apaga (`null`) o preço-alvo de um jogo já salvo. */

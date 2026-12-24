@@ -5,7 +5,7 @@ import { isRecord } from "@/lib/isRecord";
 /** Situações da Minha lista (as mesmas de lib/browser/lista.ts). */
 export const CONTA_STATUSES = ["quero", "jogando", "desejo", "zerei"] as const;
 export type ContaStatus = (typeof CONTA_STATUSES)[number];
-export type ContaItem = GameSummary & { status: ContaStatus; addedAt: number; target?: number; finishedAt?: number; position?: number };
+export type ContaItem = GameSummary & { status: ContaStatus; addedAt: number; target?: number; finishedAt?: number; position?: number; steamMinutes?: number };
 export type ContaVisto = GameSummary & { viewedAt: number };
 export type ContaDados = { lista: ContaItem[]; vistos: ContaVisto[] };
 
@@ -35,6 +35,7 @@ export function parseContaItem(v: unknown): ContaItem | null {
   const target = Number.isInteger(v.target) && (v.target as number) > 0 && (v.target as number) <= MAX_TARGET ? (v.target as number) : undefined;
   const finishedAt = time(v.finishedAt);
   const position = typeof v.position === "number" && Number.isFinite(v.position) ? Math.round(v.position) : null;
+  const steamMinutes = Number.isInteger(v.steamMinutes) && (v.steamMinutes as number) >= 0 && (v.steamMinutes as number) < 1e9 ? (v.steamMinutes as number) : null;
   return {
     ...g,
     status: v.status as ContaStatus,
@@ -42,6 +43,7 @@ export function parseContaItem(v: unknown): ContaItem | null {
     ...(target ? { target } : {}),
     ...(finishedAt ? { finishedAt } : {}),
     ...(position !== null ? { position } : {}),
+    ...(steamMinutes !== null ? { steamMinutes } : {}),
   };
 }
 
