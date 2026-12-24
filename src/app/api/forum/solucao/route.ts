@@ -1,3 +1,4 @@
+import { onSolution } from "@/lib/avisos/eventos";
 import { json, noContent, readJson, withUser } from "@/lib/conta/rota";
 import { setSolution } from "@/lib/forum/dados";
 import { validId } from "@/lib/forum/publicar";
@@ -11,6 +12,7 @@ export async function POST(request: Request) {
     const result = await setSolution(db, user.id, v.topico, v.resposta as number | null);
     if (result === "forbidden") return json({ error: "só quem criou o tópico" }, 403);
     if (result === "missing") return json({ error: "não encontrado" }, 404);
+    if (v.resposta !== null) await onSolution(db, user.id, v.topico, v.resposta as number);
     return noContent();
   });
 }

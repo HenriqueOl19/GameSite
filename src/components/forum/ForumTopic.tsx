@@ -66,6 +66,13 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
     };
   }, [id, conta.status]);
 
+  // Link de aviso ("#resposta-12"): as respostas chegam depois do carregamento, então rola até ela quando aparecer.
+  const loaded = state.status === "ok";
+  useEffect(() => {
+    if (!loaded || !/^#resposta-\d+$/.test(window.location.hash)) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  }, [loaded]);
+
   if (state.status === "loading") return <div role="status" aria-label="Carregando tópico" className="mt-6 h-48 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
   if (state.status === "missing") return <p className="mt-6 text-zinc-300">Tópico não encontrado.</p>;
   if (state.status === "error") return <p role="alert" className="mt-6 text-rose-300">Não foi possível carregar o tópico agora.</p>;
@@ -190,7 +197,7 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
 
       <ol className="space-y-3">
         {page.replies.map((r) => (
-          <li key={r.id}>
+          <li key={r.id} id={`resposta-${r.id}`} className="scroll-mt-24">
             {editingReply === r.id ? (
               <ReplyForm
                 initial={{ body: r.body, spoiler: r.spoiler }}

@@ -2,6 +2,7 @@ import { getAuth } from "@/lib/conta/auth";
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
 import { json, optionalUser, readJson, withUser } from "@/lib/conta/rota";
+import { onTopic } from "@/lib/avisos/eventos";
 import { createTopic, listTopics, TOPICS_PAGE } from "@/lib/forum/dados";
 import { fail, moderationOff, spendSubmission, validSlug, verifyPost } from "@/lib/forum/publicar";
 import { isForumTag } from "@/lib/forum/tags";
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       body: checked.value.body,
       spoiler: v.spoiler === true,
     });
+    await onTopic(db, user.id, topic);
     return json({ topic }, 201);
   });
 }
