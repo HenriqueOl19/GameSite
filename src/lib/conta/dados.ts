@@ -10,7 +10,7 @@ type ItemRow = {
 };
 type VistoRow = { slug: string; viewed_at: string | number; game: GameSummary };
 
-const summary = (i: GameSummary): GameSummary => ({
+export const summary = (i: GameSummary): GameSummary => ({
   id: i.id,
   slug: i.slug,
   name: i.name,
