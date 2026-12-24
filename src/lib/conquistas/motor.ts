@@ -1,4 +1,5 @@
 import type { PlatformFamily } from "@/lib/catalog/types";
+import { clubMonth } from "@/lib/clube/datas";
 
 /** O que o motor precisa de cada jogo da lista (serve no navegador e no servidor). */
 export type MotorItem = {
@@ -108,7 +109,13 @@ export function challengesDone(items: MotorItem[], times: Times, now: number): n
   return count;
 }
 
-type BadgeCtx = { now: number; times?: Times; goals?: Record<number, number>; maxListLikes?: number };
+type BadgeCtx = { now: number; times?: Times; goals?: Record<number, number>; maxListLikes?: number; clubGames?: { month: string; slug: string }[] };
+
+/** Meses do clube em que o jogo do mês foi zerado dentro do próprio mês (fuso de Brasília, como o clube). */
+export function clubMonthsDone(items: MotorItem[], clubGames: { month: string; slug: string }[]): number {
+  const done = finished(items);
+  return clubGames.filter((c) => done.some((g) => g.slug === c.slug && clubMonth(finishedTime(g)) === c.month)).length;
+}
 
 const count = (id: string, label: string, icon: string, hint: string, current: number, target: number): Badge => ({
   id, label, icon, hint, earned: current >= target, progress: { current: Math.min(current, target), target },
@@ -125,6 +132,7 @@ export function gameBadges(items: MotorItem[], ctx: BadgeCtx): Badge[] {
   const short = done.filter((g) => (times[g.id] ?? 0) > 0 && times[g.id] <= 5 * HOUR).length;
   const queue = items.filter((i) => i.status === "quero").length;
   const { best } = streak(items, ctx.now);
+  const clubDone = clubMonthsDone(items, ctx.clubGames ?? []);
   const goalHit = Object.entries(ctx.goals ?? {}).some(([y, t]) => t > 0 && done.filter((g) => yearOf(finishedTime(g)) === Number(y)).length >= t);
   return [
     count("zerou-1", "Primeiro zerado", "🎮", "Marque um jogo como Zerei", n, 1),
@@ -147,5 +155,7 @@ export function gameBadges(items: MotorItem[], ctx: BadgeCtx): Badge[] {
     count("sequencia-6", "Imparável", "⚡", "Zere jogos 6 meses seguidos", best, 6),
     count("desafiante", "Desafiante", "🧩", "Cumpra 3 desafios do mês", challengesDone(items, times, ctx.now), 3),
     count("curador", "Curador", "📝", "Tenha uma lista da comunidade com 10 curtidas", ctx.maxListLikes ?? 0, 10),
+    count("membro-clube", "Membro do clube", "🎟️", "Zere o jogo do Clube do mês dentro do mês", clubDone, 1),
+    count("clube-fiel", "Clube fiel", "🤝", "Zere o jogo do Clube do mês em 3 meses", clubDone, 3),
   ];
 }

@@ -90,3 +90,21 @@ describe("selos de jogo", () => {
     expect(badge(withQueue, "fila-limpa").earned).toBe(false);
   });
 });
+
+describe("selos do clube", () => {
+  const badge = (list: ReturnType<typeof gameBadges>, id: string) => list.find((b) => b.id === id)!;
+  it("membro: zerou o jogo do clube dentro do mês; fiel: 3 meses", () => {
+    const clubGames = [
+      { month: "2026-01", slug: "a" },
+      { month: "2026-02", slug: "b" },
+      { month: "2026-03", slug: "c" },
+    ];
+    const one = [z(at(2026, 1, 20), { slug: "a" }), z(at(2026, 3, 2), { slug: "b" })]; // b zerado fora do mês dele
+    const b1 = gameBadges(one, { now: at(2026, 6), clubGames });
+    expect(badge(b1, "membro-clube").earned).toBe(true);
+    expect(badge(b1, "clube-fiel")).toMatchObject({ earned: false, progress: { current: 1, target: 3 } });
+    const three = [z(at(2026, 1, 20), { slug: "a" }), z(at(2026, 2, 10), { slug: "b" }), z(at(2026, 3, 5), { slug: "c" })];
+    expect(badge(gameBadges(three, { now: at(2026, 6), clubGames }), "clube-fiel").earned).toBe(true);
+    expect(badge(gameBadges(three, { now: at(2026, 6) }), "membro-clube").earned).toBe(false);
+  });
+});

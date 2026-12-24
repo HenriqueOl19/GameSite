@@ -190,6 +190,24 @@ function useMaxListLikes(on: boolean): number {
   return on ? likes : 0;
 }
 
+/** Jogos de cada mês do clube (público), para os selos do clube; [] enquanto carrega ou se falhar. */
+function useClubGames(): { month: string; slug: string }[] {
+  const [games, setGames] = useState<{ month: string; slug: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/clube/historico")
+      .then((r) => (r.ok ? (r.json() as Promise<{ games?: { month: string; slug: string }[] }>) : { games: [] }))
+      .then((b) => {
+        if (alive && Array.isArray(b.games)) setGames(b.games);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return games;
+}
+
 /** Metas, sequência, desafio do mês e selos: tudo calculado da lista do navegador (funciona sem conta). */
 export function Conquistas({ now: nowProp }: { now?: number }) {
   const [now] = useState(() => nowProp ?? Date.now());
@@ -199,6 +217,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
   const items: MotorItem[] = list ? Object.values(list) : [];
   const times = useTimesToBeat(items.filter((i) => i.status === "zerei").map((i) => i.id));
   const maxListLikes = useMaxListLikes(conta.status === "user");
+  const clubGames = useClubGames();
   if (list === null) return <div role="status" aria-label="Carregando as conquistas" className="mt-8 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
 
   const date = new Date(now);
@@ -208,7 +227,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
   const ch = challengeFor(year, month);
   const chDone = challengeDone(ch, items, times, year, month);
   const totalChallenges = challengesDone(items, times, now);
-  const badges = gameBadges(items, { now, times, goals: goals ?? {}, maxListLikes });
+  const badges = gameBadges(items, { now, times, goals: goals ?? {}, maxListLikes, clubGames });
   const earned = badges.filter((b) => b.earned).length;
 
   return (
