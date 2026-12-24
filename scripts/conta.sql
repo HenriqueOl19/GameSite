@@ -265,3 +265,13 @@ create table if not exists club_topics (
   topic_id bigint not null references forum_topics(id) on delete cascade,
   primary key (month, week)
 );
+
+-- Seguir pessoas: quem segue quem (a atividade aparece em /seguindo).
+create table if not exists user_follows (
+  follower_id text not null references "user"(id) on delete cascade,
+  followee_id text not null references "user"(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+create index if not exists user_follows_followee_idx on user_follows (followee_id);
