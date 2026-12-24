@@ -163,3 +163,11 @@ describe("excluir a conta", () => {
     expect((await listReplies(db, other.id, null)).replies).toEqual([]);
   });
 });
+
+describe("tópicos do clube", () => {
+  it("sem autor e com a etiqueta clube: aparecem como Clube SavePoint", async () => {
+    const r = await db.query<{ id: number }>(`insert into forum_topics (slug, game_name, user_id, tag, title, body) values ('hades', 'Hades', null, 'clube', 'Clube — Semana 1', 'Conte o que está achando.') returning id`);
+    const t = await getTopic(db, Number(r.rows[0].id), null);
+    expect(t).toMatchObject({ author: "Clube SavePoint", authorHandle: null, tag: "clube" });
+  });
+});

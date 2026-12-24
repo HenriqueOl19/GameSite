@@ -228,3 +228,40 @@ create table if not exists list_reports (
   created_at timestamptz not null default now(),
   primary key (list_id, user_id)
 );
+
+-- Clube do jogo do mês. month = 'AAAA-MM' no fuso de Brasília.
+alter table forum_topics drop constraint if exists forum_topics_tag_check;
+alter table forum_topics add constraint forum_topics_tag_check check (tag in ('dicas', 'platina', 'bugs', 'geral', 'clube'));
+create table if not exists club_months (
+  month text primary key,
+  slug text not null,
+  game jsonb not null,
+  created_at timestamptz not null default now()
+);
+-- Candidatos que disputam o mês `month` (votação do dia 20 ao fim do mês anterior).
+create table if not exists club_candidates (
+  month text not null,
+  slug text not null,
+  game jsonb not null,
+  position int not null,
+  primary key (month, slug)
+);
+create table if not exists club_votes (
+  month text not null,
+  user_id text not null references "user"(id) on delete cascade,
+  slug text not null,
+  updated_at timestamptz not null default now(),
+  primary key (month, user_id)
+);
+create table if not exists club_members (
+  month text not null,
+  user_id text not null references "user"(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (month, user_id)
+);
+create table if not exists club_topics (
+  month text not null,
+  week int not null,
+  topic_id bigint not null references forum_topics(id) on delete cascade,
+  primary key (month, week)
+);
