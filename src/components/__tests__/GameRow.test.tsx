@@ -20,6 +20,12 @@ afterEach(() => {
 });
 
 describe("GameRow", () => {
+  it("mostra a legenda de cada jogo, quando há", () => {
+    render(<GameRow title="Mais zerados da semana" games={[game(1), game(2)]} captions={["3 pessoas zeraram", "1 pessoa zerou"]} />);
+    expect(screen.getByText("3 pessoas zeraram")).toBeInTheDocument();
+    expect(screen.getByText("1 pessoa zerou")).toBeInTheDocument();
+  });
+
   it("sem jogos não renderiza nada", () => {
     const { container } = render(<GameRow title="Em alta agora" games={[]} />);
     expect(container).toBeEmptyDOMElement();

@@ -3,11 +3,30 @@ import { HeroCarousel } from "@/components/HeroCarousel";
 import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
 import { SurprisePicker } from "@/components/SurprisePicker";
 import { getHomeData } from "@/lib/catalog/home";
+import { weeklyFinished, type WeeklyFinished } from "@/lib/comunidade/semana";
+import type { Db } from "@/lib/conta/dados";
+import { getPool } from "@/lib/conta/db";
+
+/** Abaixo disso a fileira fica vazia demais para valer a pena. */
+const MIN_WEEKLY = 3;
+
+async function loadWeekly(): Promise<WeeklyFinished[]> {
+  const db = getPool();
+  if (!db) return [];
+  try {
+    const rows = await weeklyFinished(db as unknown as Db, Date.now());
+    return rows.length >= MIN_WEEKLY ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+const finishedCaption = (n: number) => (n === 1 ? "1 pessoa zerou" : `${n} pessoas zeraram`);
 
 export const revalidate = 21600;
 
 export default async function Home() {
-  const data = await getHomeData();
+  const [data, weekly] = await Promise.all([getHomeData(), loadWeekly()]);
   // Sem o ranking principal, falhar de propósito: o cache (ISR) continua servindo a última
   // versão boa da página, e sem nenhuma versão a página de erro (app/error.tsx) aparece.
   if (data.error) {
@@ -21,6 +40,11 @@ export default async function Home() {
       <SurprisePicker />
       <RecentlyViewedRow />
       <GameRow title="Top 10 em alta" games={data.top10} ranked />
+      <GameRow
+        title="Mais zerados da semana no SavePoint"
+        games={weekly.map((w) => w.game)}
+        captions={weekly.map((w) => finishedCaption(w.count))}
+      />
       {data.styleRows.map(({ style, games }) => (
         <GameRow key={style.slug} title={`Em alta em ${style.name}`} games={games} />
       ))}
