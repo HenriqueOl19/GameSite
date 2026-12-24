@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { listPath } from "@/lib/listas/slug";
 import { StarsView } from "./Stars";
 
 type HiddenReview = { id: number; slug: string; gameName: string; stars: number; body: string; reports: number; createdAt: number };
+type HiddenList = { id: number; title: string; author: string; reports: number; updatedAt: number };
 type HiddenForum = { kind: "topic" | "reply"; id: number; topicId: number; slug: string; gameName: string; title: string; excerpt: string; reports: number; createdAt: number };
-type Tab = "avaliacoes" | "forum";
+type Tab = "avaliacoes" | "forum" | "listas";
 type Item = { key: string; href: string; linkText: string; badge?: React.ReactNode; body: string; reports: number; createdAt: number; restore: () => Promise<Response>; remove: () => Promise<Response>; confirm: string };
 type State = { status: "loading" } | { status: "denied" } | { status: "error" } | { status: "ok"; items: Item[] };
 
@@ -49,6 +51,24 @@ const TABS: { id: Tab; label: string; url: string; toItems: (data: unknown) => I
         restore: () => post("/api/admin/forum", { kind: f.kind, id: f.id }),
         remove: () => fetch(`/api/admin/forum?kind=${f.kind}&id=${f.id}`, { method: "DELETE" }),
         confirm: f.kind === "topic" ? "Apagar de vez este tópico e as respostas dele?" : "Apagar de vez esta resposta?",
+      })),
+  },
+  {
+    id: "listas",
+    label: "Listas",
+    url: "/api/admin/listas",
+    toItems: (data) =>
+      (data as { hidden: HiddenList[] }).hidden.map((l) => ({
+        key: `l${l.id}`,
+        href: listPath(l.id, l.title),
+        linkText: l.title,
+        badge: <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-zinc-200">Lista de {l.author}</span>,
+        body: "",
+        reports: l.reports,
+        createdAt: l.updatedAt,
+        restore: () => post("/api/admin/listas", { id: l.id }),
+        remove: () => fetch(`/api/admin/listas?id=${l.id}`, { method: "DELETE" }),
+        confirm: `Apagar de vez a lista "${l.title}"?`,
       })),
   },
 ];

@@ -21,6 +21,7 @@ import { VideoTabs } from "@/components/VideoTabs";
 import { GameRow } from "@/components/GameRow";
 import { GameReviews } from "@/components/GameReviews";
 import { ForumPreview } from "@/components/forum/ForumPreview";
+import { GameLists } from "@/components/listas/GameLists";
 import { getJogo } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
@@ -176,6 +177,7 @@ export default async function GamePage({ params }: Props) {
 
       <GameReviews slug={game.slug} game={summary} />
       <ForumPreview slug={game.slug} />
+      <GameLists slug={game.slug} gameName={game.name} />
 
       {hasMedia && (
         <section className="mt-12">

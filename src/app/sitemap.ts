@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getAcabaramDeSair, getEmAlta, getEmBreve } from "@/lib/catalog/catalog";
 import { STYLES } from "@/lib/catalog/styles";
+import type { Db } from "@/lib/conta/dados";
+import { getPool } from "@/lib/conta/db";
+import { sitemapLists } from "@/lib/listas/dados";
+import { listPath } from "@/lib/listas/slug";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 21600;
@@ -13,6 +17,7 @@ const FIXED: { path: string; changeFrequency: "daily" | "weekly"; priority: numb
   { path: "/promocoes", changeFrequency: "daily", priority: 0.8 },
   { path: "/estilos", changeFrequency: "weekly", priority: 0.6 },
   { path: "/busca", changeFrequency: "weekly", priority: 0.5 },
+  { path: "/listas", changeFrequency: "daily", priority: 0.7 },
 ];
 
 /** Páginas fixas, estilos e os jogos das listas principais. Se o IGDB falhar, sai sem os jogos. */
@@ -21,10 +26,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lists = await Promise.allSettled([getEmAlta(100, now), getAcabaramDeSair(60, now), getEmBreve(60, now)]);
   const slugs = new Set<string>();
   for (const r of lists) if (r.status === "fulfilled") for (const g of r.value) if (g.slug) slugs.add(g.slug);
+  const pool = getPool();
+  const community = pool ? await sitemapLists(pool as unknown as Db).catch(() => []) : [];
 
   return [
     ...FIXED.map(({ path, changeFrequency, priority }) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority })),
     ...STYLES.map((s) => ({ url: `${SITE_URL}/estilo/${s.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/jogo/${slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...community.map((l) => ({ url: `${SITE_URL}${listPath(l.id, l.title)}`, lastModified: new Date(l.updatedAt), changeFrequency: "weekly" as const, priority: 0.6 })),
   ];
 }

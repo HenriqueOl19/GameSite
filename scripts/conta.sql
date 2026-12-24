@@ -177,3 +177,45 @@ create table if not exists price_alert_state (
   slug text not null,
   primary key (user_id, slug)
 );
+
+-- Listas da comunidade: listas temáticas públicas (ou só da pessoa), curtidas e denúncias.
+create table if not exists community_lists (
+  id bigserial primary key,
+  user_id text not null references "user"(id) on delete cascade,
+  title text not null,
+  description text not null default '',
+  numbered boolean not null default false,
+  is_public boolean not null default true,
+  status text not null default 'visible' check (status in ('visible', 'hidden')),
+  game_count integer not null default 0,
+  likes integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists community_lists_user_idx on community_lists (user_id, updated_at desc);
+create index if not exists community_lists_public_idx on community_lists (is_public, status, created_at desc);
+
+create table if not exists community_list_items (
+  list_id bigint not null references community_lists(id) on delete cascade,
+  position integer not null,
+  slug text not null,
+  game jsonb not null,
+  note text not null default '',
+  primary key (list_id, slug)
+);
+create index if not exists community_list_items_slug_idx on community_list_items (slug);
+
+create table if not exists list_likes (
+  list_id bigint not null references community_lists(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (list_id, user_id)
+);
+create index if not exists list_likes_recent_idx on list_likes (created_at);
+
+create table if not exists list_reports (
+  list_id bigint not null references community_lists(id) on delete cascade,
+  user_id text not null references "user"(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (list_id, user_id)
+);
