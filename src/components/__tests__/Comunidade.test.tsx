@@ -174,6 +174,23 @@ describe("perfil público", () => {
     expect(within(screen.getByRole("list", { name: "Conquistas" })).getByText("Zerador")).toBeInTheDocument();
   });
 
+  it("jogando agora: aparece no topo com links; sem jogos, não aparece", async () => {
+    const list = { counts: { zerei: 0, jogando: 2, desejo: 0, quero: 0 }, finished: [], genres: [] };
+    route(() =>
+      res({ enabled: true, profile: { ...PROFILE, list: { ...list, playing: [{ slug: "hades", name: "Hades", coverUrl: null }, { slug: "tunic", name: "Tunic", coverUrl: "https://img/t.jpg" }] } } }),
+    );
+    const { unmount } = render(<ProfileView handle="pessoa-u9" />);
+    const now = await screen.findByRole("region", { name: "Jogando agora" });
+    expect(within(now).getByRole("link", { name: "Hades" })).toHaveAttribute("href", "/jogo/hades");
+    expect(within(now).getByRole("link", { name: "Tunic" })).toHaveAttribute("href", "/jogo/tunic");
+    unmount();
+
+    route(() => res({ enabled: true, profile: { ...PROFILE, list: { ...list, playing: [] } } }));
+    render(<ProfileView handle="pessoa-u9" />);
+    await screen.findByRole("region", { name: "Lista de jogos" });
+    expect(screen.queryByRole("region", { name: "Jogando agora" })).toBeNull();
+  });
+
   it("no próprio perfil, avisa que a lista está escondida", async () => {
     route(() => res({ enabled: true, profile: { ...PROFILE, handle: "ana-s-u1" } }));
     render(<ProfileView handle="ana-s-u1" />);

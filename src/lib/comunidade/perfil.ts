@@ -9,7 +9,14 @@ export type ProfileReply = { id: number; topicId: number; slug: string; gameName
 export type ProfileStats = { reviews: number; averageStars: number | null; topics: number; replies: number; helpfulReceived: number; solutions: number };
 export type ProfileTopic = { id: number; slug: string; gameName: string; title: string; tag: ForumTag; replies: number; solved: boolean; createdAt: number };
 export type ListStatus = "zerei" | "jogando" | "desejo" | "quero";
-export type ProfileList = { counts: Record<ListStatus, number>; finished: { slug: string; name: string; coverUrl: string | null }[]; genres: { name: string; count: number }[] };
+export type ProfileGame = { slug: string; name: string; coverUrl: string | null };
+export type ProfileList = {
+  counts: Record<ListStatus, number>;
+  finished: ProfileGame[];
+  /** "Jogando agora": até 4, o mais recente primeiro. */
+  playing: ProfileGame[];
+  genres: { name: string; count: number }[];
+};
 export type Profile = {
   handle: string;
   name: string;
@@ -28,9 +35,11 @@ export type Profile = {
 };
 
 const LIMIT = 50;
+const PLAYING_MAX = 4;
 
 type ItemRow = {
   slug: string; status: ListStatus; added_at: string | number; finished_at: string | number | null; steam_minutes: string | number | null;
+  updated_at?: Date | string;
   game: { id?: unknown; name?: string; coverUrl?: string | null; genres?: unknown; platformFamilies?: unknown; year?: unknown };
 };
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -116,7 +125,7 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
   let goal: Profile["goal"] = null;
   const needItems = Boolean(u.show_list || u.show_goal);
   const items = needItems
-    ? await db.query<ItemRow>(`select slug, status, added_at, finished_at, steam_minutes, game from list_items where user_id = $1 order by added_at desc`, [u.id])
+    ? await db.query<ItemRow>(`select slug, status, added_at, finished_at, steam_minutes, updated_at, game from list_items where user_id = $1 order by added_at desc`, [u.id])
     : { rows: [] as ItemRow[] };
   const motorItems = items.rows.map(toMotorItem);
   const now = Date.now();
@@ -137,9 +146,13 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
     badges = gameBadges(motorItems, { now, goals, maxListLikes: likes.rows[0]?.max ?? 0, clubGames: clubGames.rows }).filter((b) => b.earned);
     const counts: Record<ListStatus, number> = { zerei: 0, jogando: 0, desejo: 0, quero: 0 };
     for (const i of items.rows) if (i.status in counts) counts[i.status]++;
-    const finished = items.rows
-      .filter((i) => i.status === "zerei")
-      .map((i) => ({ slug: i.slug, name: String(i.game?.name ?? i.slug), coverUrl: typeof i.game?.coverUrl === "string" ? i.game.coverUrl : null }));
+    const toGame = (i: ItemRow): ProfileGame => ({ slug: i.slug, name: String(i.game?.name ?? i.slug), coverUrl: typeof i.game?.coverUrl === "string" ? i.game.coverUrl : null });
+    const finished = items.rows.filter((i) => i.status === "zerei").map(toGame);
+    const playing = items.rows
+      .filter((i) => i.status === "jogando")
+      .sort((a, b) => (b.updated_at ? ms(b.updated_at) : 0) - (a.updated_at ? ms(a.updated_at) : 0))
+      .slice(0, PLAYING_MAX)
+      .map(toGame);
     const genreCount = new Map<string, number>();
     for (const i of items.rows) {
       if (!Array.isArray(i.game?.genres)) continue;
@@ -150,7 +163,7 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "pt-BR"))
       .slice(0, 3);
-    list = { counts, finished, genres };
+    list = { counts, finished, playing, genres };
   }
 
   const s = stats.rows[0];

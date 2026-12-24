@@ -92,6 +92,19 @@ describe("perfil: números, respostas e gêneros", () => {
     expect(p.replies[0]).toMatchObject({ topicId: t.id, slug: "hades", gameName: "Hades", topicTitle: "Dúvida de outra pessoa", spoiler: true, helpful: 1, solution: true });
   });
 
+  it("jogando agora: até 4, do mais recente para o mais antigo, só com a lista ligada", async () => {
+    for (const [i, slug] of ["a1", "b2", "c3", "d4", "e5"].entries()) {
+      await item(slug, "jogando");
+      await db.query(`update list_items set updated_at = now() - make_interval(days => $1) where slug = $2`, [10 - i, slug]);
+    }
+    await item("hades", "zerei");
+    expect((await getProfile(db, "u1"))!.list).toBeNull();
+    await setShowList(db, "u1", true);
+    const playing = (await getProfile(db, "u1"))!.list!.playing;
+    expect(playing.map((g) => g.slug)).toEqual(["e5", "d4", "c3", "b2"]);
+    expect(playing[0]).toEqual({ slug: "e5", name: "E5", coverUrl: "https://img/e5.jpg" });
+  });
+
   it("gêneros favoritos (até 3) só com a lista ligada", async () => {
     const g = (slug: string, genres: string[]) =>
       db.query(`insert into list_items (user_id, slug, status, added_at, game) values ('u1', $1, 'zerei', 1, $2)`, [slug, JSON.stringify({ name: slug, coverUrl: null, genres })]);
