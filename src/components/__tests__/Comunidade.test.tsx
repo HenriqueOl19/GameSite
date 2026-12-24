@@ -124,6 +124,8 @@ describe("perfil público", () => {
     replies: [{ id: 9, topicId: 5, slug: "celeste", gameName: "Celeste", topicTitle: "Morango escondido", body: "Fica atrás da parede.", spoiler: false, createdAt: NOW, helpful: 0, solution: true }],
     stats: STATS,
     list: null,
+    gameBadges: null,
+    goal: null,
   };
 
   it("cabeçalho, números, conquistas e abas", async () => {
@@ -146,8 +148,18 @@ describe("perfil público", () => {
     expect(screen.getByRole("link", { name: /Morango escondido/ })).toHaveAttribute("href", "/jogo/celeste/forum/5");
     expect(screen.getByText("Fica atrás da parede.")).toBeInTheDocument();
     expect(screen.queryByText(/zerados/)).toBeNull();
+    expect(screen.queryByRole("list", { name: "Selos de jogo" })).toBeNull();
     expect(screen.queryByText(/Sua lista está escondida/)).toBeNull();
     expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("selos de jogo conquistados e a meta do ano, quando a pessoa mostra", async () => {
+    const gameBadges = [{ id: "arqueologo", label: "Arqueólogo", icon: "🏺", hint: "Zere um jogo lançado antes de 2000", earned: true }];
+    route(() => res({ enabled: true, profile: { ...PROFILE, gameBadges, goal: { year: 2026, target: 24, done: 9 } } }));
+    render(<ProfileView handle="pessoa-u9" />);
+    const list = await screen.findByRole("list", { name: "Selos de jogo" });
+    expect(within(list).getByText("Arqueólogo")).toBeInTheDocument();
+    expect(screen.getByText("Meta de 2026: 9 de 24 zerados")).toBeInTheDocument();
   });
 
   it("com a lista ligada mostra contagens, gêneros e zerados", async () => {

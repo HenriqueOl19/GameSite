@@ -31,4 +31,6 @@ export const cloud = {
   removeItem: (slug: string) => send(`/api/conta/lista?jogo=${encodeURIComponent(slug)}`, "DELETE"),
   recordView: (item: GameSummary & { viewedAt: number }) => send("/api/conta/vistos", "POST", item),
   clearViews: () => send("/api/conta/vistos", "DELETE"),
+  saveGoal: (year: number, target: number | null) => send("/api/conta/metas", "PUT", { year, target }),
+  setShowGoal: (showGoal: boolean) => send("/api/conta/metas", "PUT", { showGoal }),
 };

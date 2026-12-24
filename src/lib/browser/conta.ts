@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { Provider } from "@/lib/conta/config";
 import { deleteAuthUser, signOutAuth } from "./authClient";
 import { listStore, setListFromCloud } from "./lista";
+import { clearGoals, syncGoals } from "./metas";
 import { setCloudUser } from "./nuvem";
 import { recentStore, setRecentFromCloud } from "./vistos";
 
@@ -77,8 +78,10 @@ export async function loadConta(): Promise<void> {
     image: typeof u.image === "string" ? u.image : null,
     ...(typeof u.handle === "string" ? { handle: u.handle } : {}),
   };
+  let firstLogin = false;
   try {
-    if (storage()?.getItem(SYNC_KEY) !== user.email) {
+    firstLogin = storage()?.getItem(SYNC_KEY) !== user.email;
+    if (firstLogin) {
       const res = await fetch("/api/conta/sincronizar", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -91,6 +94,7 @@ export async function loadConta(): Promise<void> {
       applyDados(body.dados);
     }
     setCloudUser(user.email);
+    await syncGoals(firstLogin);
   } catch {
     // Sem sincronizar agora: as mudanças ficam no navegador e entram no próximo 1º login.
     setCloudUser(null);
@@ -102,6 +106,7 @@ function clearLocal(): void {
   setCloudUser(null);
   listStore.set({});
   recentStore.set([]);
+  clearGoals();
   storage()?.removeItem(SYNC_KEY);
 }
 

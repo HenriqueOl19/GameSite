@@ -4,6 +4,7 @@ import { reportReview, upsertReview } from "@/lib/avaliacoes/dados";
 import { createReply, createTopic, deleteTopic, setSolution } from "@/lib/forum/dados";
 import { getProfile, getShowList, setShowList } from "../perfil";
 import { testDb } from "./setup";
+import { setGoalDb, setShowGoal } from "@/lib/metas/dados";
 
 let db: Db;
 const BODY = "Jogo muito bom, recomendo para todo mundo.";
@@ -105,5 +106,29 @@ describe("perfil: números, respostas e gêneros", () => {
       { name: "Ação", count: 2 },
       { name: "Indie", count: 1 },
     ]);
+  });
+  it("selos de jogo só com a lista ligada; só os conquistados", async () => {
+    const now = Date.now();
+    for (const [slug, year] of [["a", 1995], ["b", 2020]] as const) {
+      await db.query(
+        `insert into list_items (user_id, slug, status, added_at, finished_at, game) values ('u1', $1, 'zerei', $2, $2, $3)`,
+        [slug, now, JSON.stringify({ id: slug.charCodeAt(0), slug, name: slug, coverUrl: null, year, rating: 80, genres: ["RPG"], platformFamilies: ["pc"] })],
+      );
+    }
+    expect((await getProfile(db, "u1"))!.gameBadges).toBeNull();
+    await setShowList(db, "u1", true);
+    const ids = (await getProfile(db, "u1"))!.gameBadges!.map((b) => b.id);
+    expect(ids).toEqual(expect.arrayContaining(["zerou-1", "arqueologo"]));
+    expect(ids).not.toContain("zerou-10");
+  });
+
+  it("meta do ano só quando a pessoa liga, com os zerados do ano", async () => {
+    const year = new Date().getFullYear();
+    await db.query(`insert into list_items (user_id, slug, status, added_at, finished_at, game) values ('u1', 'x', 'zerei', $1, $1, $2)`, [Date.now(), game("x")]);
+    await db.query(`insert into list_items (user_id, slug, status, added_at, finished_at, game) values ('u1', 'y', 'zerei', 1, $1, $2)`, [Date.UTC(year - 1, 5, 1), game("y")]);
+    await setGoalDb(db, "u1", year, 24);
+    expect((await getProfile(db, "u1"))!.goal).toBeNull();
+    await setShowGoal(db, "u1", true);
+    expect((await getProfile(db, "u1"))!.goal).toEqual({ year, target: 24, done: 1 });
   });
 });
