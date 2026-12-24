@@ -9,6 +9,7 @@ const FIXED: { path: string; changeFrequency: "daily" | "weekly"; priority: numb
   { path: "", changeFrequency: "daily", priority: 1 },
   { path: "/em-alta", changeFrequency: "daily", priority: 0.9 },
   { path: "/lancamentos", changeFrequency: "daily", priority: 0.9 },
+  { path: "/lancamentos/calendario", changeFrequency: "daily", priority: 0.7 },
   { path: "/promocoes", changeFrequency: "daily", priority: 0.8 },
   { path: "/estilos", changeFrequency: "weekly", priority: 0.6 },
   { path: "/busca", changeFrequency: "weekly", priority: 0.5 },

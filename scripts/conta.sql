@@ -140,3 +140,35 @@ create table if not exists price_history (
   primary key (slug, store, day)
 );
 create index if not exists price_history_slug_day_idx on price_history (slug, day);
+
+-- Avisos do sininho (chave de não repetir por pessoa) e jogos seguidos.
+create table if not exists notifications (
+  id bigserial primary key,
+  user_id text not null references "user"(id) on delete cascade,
+  kind text not null,
+  dedupe_key text not null,
+  text text not null,
+  href text not null,
+  image text,
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  unique (user_id, dedupe_key)
+);
+create index if not exists notifications_user_idx on notifications (user_id, id desc);
+
+create table if not exists game_follows (
+  user_id text not null references "user"(id) on delete cascade,
+  slug text not null,
+  name text not null,
+  cover_url text,
+  created_at timestamptz not null default now(),
+  primary key (user_id, slug)
+);
+create index if not exists game_follows_slug_idx on game_follows (slug);
+
+-- Preço-alvo já avisado: existe enquanto o preço segue no alvo; some quando passa dele.
+create table if not exists price_alert_state (
+  user_id text not null references "user"(id) on delete cascade,
+  slug text not null,
+  primary key (user_id, slug)
+);

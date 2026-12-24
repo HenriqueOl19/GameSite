@@ -1,3 +1,4 @@
+import { onReply } from "@/lib/avisos/eventos";
 import { json, noContent, readJson, withUser } from "@/lib/conta/rota";
 import { createReply, deleteReply, updateReply } from "@/lib/forum/dados";
 import { fail, moderationOff, spendSubmission, validId, verifyPost } from "@/lib/forum/publicar";
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     const reply = await createReply(db, user.id, v.topicId, { body: checked.value.body, spoiler: v.spoiler === true });
     if (reply === "closed") return fail(409, "fechado", "Este tópico não aceita respostas.");
     if (reply === "missing") return json({ error: "não encontrado" }, 404);
+    await onReply(db, user.id, v.topicId, reply.id);
     return json({ reply }, 201);
   });
 }

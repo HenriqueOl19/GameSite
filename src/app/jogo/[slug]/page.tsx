@@ -12,6 +12,7 @@ import { RatingPills } from "@/components/RatingPills";
 import { CommunityPill } from "@/components/CommunityPill";
 import { CompareButton } from "@/components/CompareButton";
 import { RecordView } from "@/components/RecordView";
+import { FollowButton } from "@/components/FollowButton";
 import { SaveToListButton } from "@/components/SaveToListButton";
 import { ShareButton } from "@/components/ShareButton";
 import { StoreLinks } from "@/components/StoreLinks";
@@ -156,6 +157,7 @@ export default async function GamePage({ params }: Props) {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <SaveToListButton game={summary} />
             <CompareButton game={summary} variant="pill" />
+            <FollowButton game={{ slug: game.slug, name: game.name, coverUrl: game.coverUrl }} />
             <ShareButton title={game.name} />
           </div>
         </div>

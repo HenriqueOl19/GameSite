@@ -124,6 +124,23 @@ export async function getEmBreve(
   return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) }));
 }
 
+/** Interesse mínimo (hypes no IGDB) para entrar no calendário: sem isso, são milhares de jogos desconhecidos. */
+const CALENDAR_MIN_HYPES = 3;
+
+/** Lançamentos de hoje até 6 meses, em ordem de data, para o calendário (até 500). */
+export async function getCalendario(now: Date = new Date(), platform?: PlatformFamily | null): Promise<UpcomingGame[]> {
+  const start = releasedBy(now) - DAY_S;
+  const end = start + UPCOMING_DAYS * DAY_S;
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+      `where ${withPlatform(`first_release_date >= ${start} & first_release_date <= ${end} & hypes >= ${CALENDAR_MIN_HYPES}`, platform)} & ${baseFilters()}; ` +
+      `sort first_release_date asc; limit 500;`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map((r) => ({ ...mapGameSummary(r), release: mapRelease(r) })).filter((g) => g.slug !== "");
+}
+
 /**
  * Em alta num estilo: os lançamentos recentes do estilo (candidatos), ordenados pela popularidade deles.
  * O caminho inverso (ranking geral filtrado pelo estilo) deixa quase todo estilo vazio.
@@ -182,6 +199,35 @@ export async function getJogosDoEstilo(
     { revalidate: REVALIDATE.game },
   );
   return { games: raw.slice(0, PAGE_SIZE).map(mapGameSummary), hasMore: raw.length > PAGE_SIZE };
+}
+
+const RELEASED_BATCH = 200;
+
+/** Dos slugs dados, os que saíram entre `from` e `to` (segundos) com dia exato — para os avisos de lançamento. */
+export async function getLancadosEntre(
+  slugs: string[],
+  from: number,
+  to: number,
+): Promise<{ slug: string; name: string; coverUrl: string | null; timestamp: number }[]> {
+  const batches: string[][] = [];
+  for (let i = 0; i < slugs.length; i += RELEASED_BATCH) batches.push(slugs.slice(i, i + RELEASED_BATCH));
+  const pages = await Promise.all(
+    batches.map((batch) =>
+      igdbQuery<unknown>(
+        "games",
+        `fields ${GAME_SUMMARY_FIELDS},${RELEASE_FIELDS}; ` +
+          `where slug = (${batch.map((s) => `"${escapeApicalypse(s)}"`).join(",")}) & first_release_date >= ${from} & first_release_date <= ${to}; ` +
+          `limit ${RELEASED_BATCH};`,
+        { revalidate: 3600 },
+      ),
+    ),
+  );
+  return pages.flat().flatMap((raw) => {
+    const release = mapRelease(raw);
+    const game = mapGameSummary(raw);
+    if (release.precision !== "day" || release.timestamp === null || !game.slug) return [];
+    return [{ slug: game.slug, name: game.name, coverUrl: game.coverUrl, timestamp: release.timestamp }];
+  });
 }
 
 export async function getJogo(slug: string): Promise<GameDetail | null> {

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { signInWith } from "@/lib/browser/authClient";
 import { fetchProfileConfig, saveShowList, type ProfileConfig } from "@/lib/browser/comunidade";
 import { deleteConta, signOutConta, useConta } from "@/lib/browser/conta";
+import { setFollowing, useFollows } from "@/lib/browser/seguir";
 import { PROVIDER_LABEL } from "@/lib/conta/config";
 import { Avatar } from "./Avatar";
 import { ProviderIcon } from "./ProviderIcon";
@@ -69,6 +70,51 @@ function ProfileSettings({ fallbackHandle }: { fallbackHandle?: string }) {
 }
 
 /** Conteúdo da página Minha conta (lê a sessão no navegador). */
+/** Jogos seguidos (avisos de lançamento e de tópicos novos), com "Deixar de seguir". */
+function FollowedGames() {
+  const follows = useFollows();
+  return (
+    <section className={box} aria-labelledby="conta-seguidos">
+      <h2 id="conta-seguidos" className="font-display text-lg font-bold text-white">
+        Jogos que você segue
+      </h2>
+      <p className="mt-2 text-sm text-zinc-400">Você recebe um aviso no sininho quando eles lançam e quando alguém abre um tópico no fórum deles.</p>
+      {follows === null ? (
+        <p className="mt-4 text-sm text-zinc-500">Carregando…</p>
+      ) : follows.length === 0 ? (
+        <p className="mt-4 text-sm text-zinc-400">
+          Nenhum ainda. Use o botão “Seguir” na página de um jogo ou “Me avise” no{" "}
+          <Link href="/lancamentos/calendario" className="underline hover:text-white">calendário de lançamentos</Link>.
+        </p>
+      ) : (
+        <ul className="mt-4 divide-y divide-white/5">
+          {follows.map((g) => (
+            <li key={g.slug} className="flex items-center gap-3 py-2">
+              {g.coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={g.coverUrl} alt="" className="h-12 w-9 rounded object-cover" loading="lazy" />
+              ) : (
+                <span aria-hidden="true" className="h-12 w-9 rounded bg-white/10" />
+              )}
+              <Link href={`/jogo/${g.slug}`} className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-100 hover:text-white">
+                {g.name}
+              </Link>
+              <button
+                type="button"
+                onClick={() => void setFollowing(g, false)}
+                aria-label={`Deixar de seguir ${g.name}`}
+                className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+              >
+                Deixar de seguir
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function ContaPanel() {
   const conta = useConta();
   const [deleted, setDeleted] = useState(false);
@@ -147,6 +193,7 @@ export function ContaPanel() {
         </button>
       </section>
       <ProfileSettings fallbackHandle={user.handle} />
+      <FollowedGames />
       <section className={box} aria-labelledby="conta-guardado">
         <h2 id="conta-guardado" className="font-display text-lg font-bold text-white">
           O que fica na sua conta
@@ -156,6 +203,7 @@ export function ContaPanel() {
             A <Link href="/minha-lista" className="underline hover:text-white">Minha lista</Link>, com a lista de desejos e os preços-alvo
           </li>
           <li>Os jogos vistos recentemente</li>
+          <li>Os jogos que você segue e seus avisos (os avisos somem depois de 90 dias)</li>
           <li>Seu nome, e-mail e foto, vindos {conta.providers.map((p) => `do ${PROVIDER_LABEL[p]}`).join(" ou ")}</li>
         </ul>
         <p className="mt-3 text-xs text-zinc-500">
