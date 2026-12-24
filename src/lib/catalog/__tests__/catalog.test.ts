@@ -26,6 +26,7 @@ import {
   getSemprePopulares,
   getTemposParaZerar,
   getCurtosBemAvaliados,
+  getCandidatosClube,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -174,6 +175,16 @@ describe("jogos curtos e tempo para zerar", () => {
     igdbQuery.mockClear();
     expect(await getTemposParaZerar([])).toEqual({});
     expect(igdbQuery).not.toHaveBeenCalled();
+  });
+
+  it("candidatos do clube: até 15 h, nota 80+, 50+ avaliações", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) =>
+      endpoint === "game_time_to_beats" ? (body.includes("offset 0") ? [{ game_id: 4 }] : []) : [{ id: 4, slug: "c", name: "C" }],
+    );
+    const games = await getCandidatosClube();
+    expect(bodyFor("game_time_to_beats")).toContain("hastily <= 54000");
+    expect(bodyFor("games")).toContain("total_rating >= 80 & total_rating_count >= 50");
+    expect(games.map((g) => g.slug)).toEqual(["c"]);
   });
 
   it("curtinhos bem avaliados: até 10 h, nota alta", async () => {
