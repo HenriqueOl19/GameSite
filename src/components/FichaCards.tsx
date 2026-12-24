@@ -132,10 +132,6 @@ function TimeToBeatCard({ time }: { time: TimeToBeat }) {
           </div>
         ))}
       </dl>
-      {columns.some((c) => isEndless(c.value)) && (
-        <p className="mt-3 text-xs text-zinc-400">∞ = mais de {ENDLESS_HOURS} horas: jogo sem fim definido.</p>
-      )}
-      {time.count !== null && <p className="mt-3 text-xs text-zinc-500">Com base em {time.count} {time.count === 1 ? "jogador" : "jogadores"}</p>}
     </Card>
   );
 }
