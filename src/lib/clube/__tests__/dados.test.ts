@@ -29,6 +29,20 @@ describe("clube: o que a data cria", () => {
     expect(page.voting.candidates).toEqual([]);
   });
 
+  it("começando depois do dia 20: o 1º jogo fica para o mês seguinte, já com votação", async () => {
+    await ensureClub(db, at(2026, 12, 24), pool);
+    const page = await getClubPage(db, at(2026, 12, 24));
+    expect(page.game).toBeNull();
+    expect(page.topics).toEqual([]);
+    expect(page.voting).toMatchObject({ open: true, month: "2027-01" });
+    expect(page.voting.candidates).toHaveLength(4);
+    expect(await q(`select month from club_months`)).toEqual([]);
+    // Em janeiro, o mais votado começa.
+    expect(await castVote(db, "u1", page.voting.candidates[2].slug, at(2026, 12, 25))).toBe("ok");
+    await ensureClub(db, at(2027, 1, 1), pool);
+    expect((await getClubPage(db, at(2027, 1, 1))).game?.slug).toBe(page.voting.candidates[2].slug);
+  });
+
   it("tópico da semana: cria as semanas que já começaram, no fórum do jogo, com a etiqueta clube", async () => {
     await ensureClub(db, at(2027, 1, 9), pool);
     const page = await getClubPage(db, at(2027, 1, 9));
@@ -42,6 +56,7 @@ describe("clube: o que a data cria", () => {
   });
 
   it("dia 20: abre a votação com 4 candidatos sem o jogo atual", async () => {
+    await ensureClub(db, at(2027, 1, 5), pool);
     await ensureClub(db, at(2027, 1, 20), pool);
     const page = await getClubPage(db, at(2027, 1, 20));
     expect(page.voting.open).toBe(true);

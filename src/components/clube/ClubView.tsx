@@ -9,9 +9,39 @@ const panel = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
 const sectionTitle = "font-display text-xl font-bold text-white";
 
 /** Página do clube: jogo do mês, conversa por semana, votação e meses anteriores. */
+function Voting({ page }: { page: ClubPage }) {
+  return (
+    <section id="votacao" aria-labelledby="clube-votacao">
+      <h2 id="clube-votacao" className={sectionTitle}>
+        Votação de {monthName(page.voting.month)}
+      </h2>
+      {page.voting.open && page.voting.candidates.length > 0 ? (
+        <>
+          <p className="mt-1 text-sm text-zinc-400">Escolha o jogo do próximo mês. Dá para trocar o voto até o fim do mês; o resultado aparece depois que você vota.</p>
+          <div className="mt-4">
+            <ClubVote month={page.voting.month} candidates={page.voting.candidates} />
+          </div>
+        </>
+      ) : (
+        <p className={`${panel} mt-3 text-sm text-zinc-300`}>
+          A votação do jogo de {monthName(page.voting.month)} abre no dia {VOTING_DAY}, com 4 candidatos que dá para zerar em um mês.
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function ClubView({ page, hours }: { page: ClubPage; hours: number | null }) {
   const g = page.game;
-  if (!g) return <p className={`${panel} mt-6 text-zinc-300`}>O clube começa em breve. Volte daqui a pouco.</p>;
+  if (!g) {
+    if (!page.voting.open || page.voting.candidates.length === 0) return <p className={`${panel} mt-6 text-zinc-300`}>O clube começa em breve. Volte daqui a pouco.</p>;
+    return (
+      <div className="mt-6 space-y-8">
+        <p className={`${panel} text-lg text-zinc-100`}>O primeiro jogo do clube começa em {monthName(page.voting.month)}. Vote abaixo para escolher!</p>
+        <Voting page={page} />
+      </div>
+    );
+  }
   const pct = page.members > 0 ? (page.finished / page.members) * 100 : 0;
   const nextWeek = page.topics.length + 1;
   return (
@@ -65,23 +95,7 @@ export function ClubView({ page, hours }: { page: ClubPage; hours: number | null
         </ul>
       </section>
 
-      <section id="votacao" aria-labelledby="clube-votacao">
-        <h2 id="clube-votacao" className={sectionTitle}>
-          Votação de {monthName(page.voting.month)}
-        </h2>
-        {page.voting.open && page.voting.candidates.length > 0 ? (
-          <>
-            <p className="mt-1 text-sm text-zinc-400">Escolha o jogo do próximo mês. Dá para trocar o voto até o fim do mês; o resultado aparece depois que você vota.</p>
-            <div className="mt-4">
-              <ClubVote month={page.voting.month} candidates={page.voting.candidates} />
-            </div>
-          </>
-        ) : (
-          <p className={`${panel} mt-3 text-sm text-zinc-300`}>
-            A votação do jogo de {monthName(page.voting.month)} abre no dia {VOTING_DAY}, com 4 candidatos que dá para zerar em um mês.
-          </p>
-        )}
-      </section>
+      <Voting page={page} />
 
       {page.history.length > 0 && (
         <section aria-labelledby="clube-anteriores">

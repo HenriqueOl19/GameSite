@@ -99,6 +99,12 @@ async function ensureTopics(db: Db, month: string, game: GameSummary, upToWeek: 
 /** Cria o que a data pede: jogo do mês, tópicos da semana e, a partir do dia 20, os candidatos do mês seguinte. */
 export async function ensureClub(db: Db, now: number, loadPool: () => Promise<GameSummary[]>): Promise<void> {
   const month = clubMonth(now);
+  // Clube que nunca começou, depois do dia 20: o 1º jogo fica para o mês seguinte, escolhido já por votação.
+  const started = (await rows(db, `select 1 from club_months limit 1`)).length > 0;
+  if (!started && votingOpen(now)) {
+    await ensureCandidates(db, nextMonth(month), loadPool, new Set());
+    return;
+  }
   await ensureMonth(db, month, loadPool);
   const current = (await rows<{ game: GameSummary }>(db, `select game from club_months where month = $1`, [month]))[0];
   if (!current) return;

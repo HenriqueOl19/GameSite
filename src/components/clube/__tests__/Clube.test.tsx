@@ -128,4 +128,13 @@ describe("Página do clube", () => {
     render(<ClubView page={{ ...page, game: null, topics: [], history: [] }} hours={null} />);
     expect(screen.getByText(/O clube começa em breve/)).toBeInTheDocument();
   });
+
+  it("antes do 1º mês, com a votação aberta: convida a escolher o primeiro jogo", () => {
+    contaStore.set({ status: "anon", providers: ["google"] });
+    stub({});
+    const voting = { open: true, month: "2027-01", candidates: [g(1, "Hades"), g(2, "Tunic")] };
+    render(<ClubView page={{ ...page, month: "2026-12", game: null, topics: [], history: [], nextTopicDay: null, voting }} hours={null} />);
+    expect(screen.getByText("O primeiro jogo do clube começa em janeiro. Vote abaixo para escolher!")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Candidatos de janeiro" })).toBeInTheDocument();
+  });
 });
