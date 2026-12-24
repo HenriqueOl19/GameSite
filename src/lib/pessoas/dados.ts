@@ -24,9 +24,9 @@ export type FeedItem = {
   gameName?: string;
 };
 
-const person = (id: string, name: string | null, image: string | null): Person => ({ handle: profileHandle(name, id), name: shortName(name ?? ""), image });
+export const person = (id: string, name: string | null, image: string | null): Person => ({ handle: profileHandle(name, id), name: shortName(name ?? ""), image });
 
-async function userByCode(db: Db, code: string): Promise<{ id: string; name: string | null } | null> {
+export async function userByCode(db: Db, code: string): Promise<{ id: string; name: string | null } | null> {
   const r = await db.query<{ id: string; name: string | null }>(
     `select id, name from "user" where lower(left(id, 8)) = $1 order by "createdAt" limit 1`,
     [code],

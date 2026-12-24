@@ -89,8 +89,16 @@ function Hero({ p, mine }: { p: Profile; mine: boolean }) {
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{p.name}</h1>
           <p className="mt-1 text-sm text-zinc-300">Membro desde {since(p.memberSince)}</p>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-start gap-3">
             <FollowButton handle={p.handle} mine={mine} />
+            {!mine && p.list && (
+              <Link
+                href={`/u/${p.handle}/comparar`}
+                className="rounded-full border border-white/20 bg-zinc-950/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              >
+                Comparar listas
+              </Link>
+            )}
           </div>
           {(p.list?.playing?.length ?? 0) > 0 && <PlayingNow games={p.list!.playing} />}
         </div>

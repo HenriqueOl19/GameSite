@@ -23,9 +23,9 @@ function Star({ filled, className }: { filled: number; className: string }) {
 }
 
 /** Estrelas só para ler (aceita meia estrela na média). */
-export function StarsView({ value, size = "h-4 w-4" }: { value: number; size?: string }) {
+export function StarsView({ value, size = "h-4 w-4", who }: { value: number; size?: string; /** De quem é a nota, no nome lido pelo leitor de tela. */ who?: string }) {
   const rounded = Math.round(value * 2) / 2;
-  const label = `${String(rounded).replace(".", ",")} de 5 estrelas`;
+  const label = `${who ? `${who}: ` : ""}${String(rounded).replace(".", ",")} de 5 estrelas`;
   return (
     <span role="img" aria-label={label} className="inline-flex gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (

@@ -191,6 +191,19 @@ describe("perfil público", () => {
     expect(screen.queryByRole("region", { name: "Jogando agora" })).toBeNull();
   });
 
+  it("Comparar listas: só no perfil de outra pessoa com a lista à mostra", async () => {
+    const list = { counts: { zerei: 0, jogando: 0, desejo: 0, quero: 0 }, finished: [], playing: [], genres: [] };
+    route(() => res({ enabled: true, profile: { ...PROFILE, list } }));
+    const { unmount } = render(<ProfileView handle="pessoa-u9" />);
+    expect(await screen.findByRole("link", { name: "Comparar listas" })).toHaveAttribute("href", `/u/${PROFILE.handle}/comparar`);
+    unmount();
+
+    route(() => res({ enabled: true, profile: PROFILE }));
+    render(<ProfileView handle="pessoa-u9" />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("link", { name: "Comparar listas" })).toBeNull();
+  });
+
   it("no próprio perfil, avisa que a lista está escondida", async () => {
     route(() => res({ enabled: true, profile: { ...PROFILE, handle: "ana-s-u1" } }));
     render(<ProfileView handle="ana-s-u1" />);
