@@ -50,6 +50,13 @@ describe("MyList", () => {
     expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
   });
 
+  it("leva à retrospectiva e às conquistas", () => {
+    fill();
+    render(<MyList />);
+    expect(screen.getByRole("link", { name: "Minha retrospectiva" })).toHaveAttribute("href", "/minha-lista/retrospectiva");
+    expect(screen.getByRole("link", { name: "Conquistas" })).toHaveAttribute("href", "/minha-lista/conquistas");
+  });
+
   it("o resumo do topo leva a cada seção", () => {
     fill();
     render(<MyList />);

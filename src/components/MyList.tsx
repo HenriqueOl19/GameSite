@@ -384,6 +384,12 @@ export function MyList() {
           >
             Minha retrospectiva
           </Link>
+          <Link
+            href="/minha-lista/conquistas"
+            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          >
+            Conquistas
+          </Link>
           <SteamImport />
           <ShareListButton items={items} />
         </div>
