@@ -145,12 +145,12 @@ export async function getCalendario(now: Date = new Date(), platform?: PlatformF
  * Em alta num estilo: os lançamentos recentes do estilo (candidatos), ordenados pela popularidade deles.
  * O caminho inverso (ranking geral filtrado pelo estilo) deixa quase todo estilo vazio.
  */
-export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+export async function getEmAltaDoEstilo(style: Style, limit = 20, now: Date = new Date(), extraWhere = ""): Promise<GameSummary[]> {
   const pages = await Promise.all(
     Array.from({ length: STYLE_CANDIDATE_PAGES }, (_, page) =>
       igdbQuery<{ id: number }>(
         "games",
-        `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)} & first_release_date >= ${recentCutoff(now)} & ` +
+        `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)}${extraWhere ? ` & ${extraWhere}` : ""} & first_release_date >= ${recentCutoff(now)} & ` +
           `first_release_date <= ${releasedBy(now)} & ${baseFilters()}; sort first_release_date desc; ` +
           `limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
         { revalidate: REVALIDATE.ranking },
@@ -179,11 +179,20 @@ export async function getJogosDoEstilo(
   sort: StyleSort,
   page: number,
   now: Date = new Date(),
+  filters: SearchFilters | null = null,
 ): Promise<StylePage> {
   const offset = (page - 1) * PAGE_SIZE;
+  // Filtros da página do estilo: os mesmos da busca, com o estilo já fixo (não repete).
+  let extra = "";
+  if (filters) {
+    const gp = await gamePassWhere(filters);
+    if (gp === null) return { games: [], hasMore: false };
+    extra = [filtersWhere({ ...filters, style: null }, now), gp].filter(Boolean).join(" & ");
+  }
+  const extraClause = extra ? ` & ${extra}` : "";
 
   if (sort === "em-alta") {
-    const all = await getEmAltaDoEstilo(style, MAX_LIMIT * STYLE_CANDIDATE_PAGES, now);
+    const all = await getEmAltaDoEstilo(style, MAX_LIMIT * STYLE_CANDIDATE_PAGES, now, extra);
     return { games: all.slice(offset, offset + PAGE_SIZE), hasMore: all.length > offset + PAGE_SIZE };
   }
 
@@ -194,7 +203,7 @@ export async function getJogosDoEstilo(
 
   const raw = await igdbQuery<unknown>(
     "games",
-    `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)} & ${order.where} & ${baseFilters()}; ` +
+    `fields ${GAME_SUMMARY_FIELDS}; where ${styleWhereClause(style)}${extraClause} & ${order.where} & ${baseFilters()}; ` +
       `sort ${order.sort}; limit ${PAGE_SIZE + 1}; offset ${offset};`,
     { revalidate: REVALIDATE.game },
   );

@@ -3,14 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GameGrid } from "@/components/GameGrid";
 import { SortTabs } from "@/components/SortTabs";
+import { StyleFilters } from "@/components/StyleFilters";
 import { getJogosDoEstilo, type StylePage, type StyleSort } from "@/lib/catalog/catalog";
+import { filtersToParams, parseFilters } from "@/lib/catalog/filtros";
+import { activeChips, styleHref } from "@/lib/catalog/filtrosEstilo";
 import { getStyle } from "@/lib/catalog/styles";
 
 export const revalidate = 86400;
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ ordem?: string | string[]; pagina?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const SORTS: StyleSort[] = ["em-alta", "melhores", "lancamentos"];
@@ -38,10 +41,15 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
   const sort = parseSort(first(query.ordem));
   const page = parsePage(first(query.pagina));
   const basePath = `/estilo/${style.slug}`;
+  const now = new Date();
+  // Os mesmos filtros da busca; "ordem" e "pagina" são da página do estilo, e o estilo é o da página.
+  const filters = { ...parseFilters({ ...query, ordem: undefined, pagina: undefined }, now), q: "", style: null };
+  const filterQuery = filtersToParams({ ...filters, sort: "populares" });
+  const filtered = activeChips(basePath, sort, filters).length > 0;
 
   let result: StylePage | null = null;
   try {
-    result = await getJogosDoEstilo(style, sort, page);
+    result = await getJogosDoEstilo(style, sort, page, now, filters);
   } catch {
     result = null;
   }
@@ -54,11 +62,24 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
           {style.description}
         </p>
       )}
-      <SortTabs basePath={basePath} active={sort} />
+      <SortTabs basePath={basePath} active={sort} query={filterQuery} />
+      <StyleFilters styleName={style.name} basePath={basePath} sort={sort} filters={filters} now={now} />
 
       <div className="mt-6">
         {result === null ? (
           <p className="rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
+        ) : result.games.length === 0 && filtered ? (
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+            <p className="font-semibold text-white">Nenhum jogo de {style.name} combina com esses filtros.</p>
+            {sort === "em-alta" && (
+              <p className="mt-1 text-sm text-zinc-400">
+                “Em alta agora” só olha os lançamentos recentes. Experimente “Mais bem avaliados” ou “Lançamentos”, que olham todos os anos.
+              </p>
+            )}
+            <Link href={`${basePath}?ordem=${sort}`} className="mt-3 inline-block text-sm font-semibold text-cyan-300 hover:text-cyan-200">
+              Limpar filtros
+            </Link>
+          </div>
         ) : result.games.length === 0 ? (
           <p className="text-zinc-400">Nenhum jogo encontrado neste estilo.</p>
         ) : (
@@ -69,7 +90,7 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
       {result?.hasMore && (
         <div className="mt-8 text-center">
           <Link
-            href={`${basePath}?ordem=${sort}&pagina=${page + 1}`}
+            href={styleHref(basePath, sort, filters, page + 1)}
             className="inline-block rounded-md bg-zinc-800 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700"
           >
             Carregar mais

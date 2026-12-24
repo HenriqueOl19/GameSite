@@ -7,7 +7,8 @@ const TABS: { value: StyleSort; label: string }[] = [
   { value: "lancamentos", label: "Lançamentos" },
 ];
 
-export function SortTabs({ basePath, active }: { basePath: string; active: StyleSort }) {
+/** `query`: filtros que continuam valendo ao trocar a ordem (sem "?"). */
+export function SortTabs({ basePath, active, query = "" }: { basePath: string; active: StyleSort; query?: string }) {
   return (
     <nav aria-label="Ordenar" className="mt-5 flex flex-wrap gap-2">
       {TABS.map((tab) => {
@@ -15,7 +16,7 @@ export function SortTabs({ basePath, active }: { basePath: string; active: Style
         return (
           <Link
             key={tab.value}
-            href={`${basePath}?ordem=${tab.value}`}
+            href={`${basePath}?ordem=${tab.value}${query ? `&${query}` : ""}`}
             aria-current={isActive ? "page" : undefined}
             className={
               isActive

@@ -136,6 +136,33 @@ describe("getEmAltaDoEstilo", () => {
   });
 });
 
+describe("getJogosDoEstilo com filtros", () => {
+  it("junta os filtros à consulta, sem repetir o estilo", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A" }]);
+    const filters = parseFilters({ plataforma: "pc", nota: "80", de: "2015", estilo: "luta" }, NOW);
+    await getJogosDoEstilo(SOULSLIKE, "melhores", 1, NOW, filters);
+    const body = bodyFor("games");
+    expect(body).toContain("keywords = (17326)");
+    expect(body).toContain("total_rating >= 80");
+    expect(body).toContain(`first_release_date >= ${Date.UTC(2015, 0, 1) / 1000}`);
+    expect(body).toContain("platforms = (");
+    expect(body).not.toContain("genres = (4)");
+  });
+
+  it("'em alta' também filtra os candidatos", async () => {
+    mockRanking([1, 2, 3]);
+    await getJogosDoEstilo(SOULSLIKE, "em-alta", 1, NOW, parseFilters({ pt: "1" }, NOW));
+    for (const body of bodiesFor("games")) expect(body).toContain("language_supports.language = 21");
+  });
+
+  it("Game Pass fora do ar: nenhum jogo, sem consultar", async () => {
+    getGamePassIds.mockResolvedValue([]);
+    const res = await getJogosDoEstilo(SOULSLIKE, "lancamentos", 1, NOW, parseFilters({ gp: "1" }, NOW));
+    expect(res).toEqual({ games: [], hasMore: false });
+    expect(bodiesFor("games")).toEqual([]);
+  });
+});
+
 describe("getJogosDoEstilo", () => {
   it("'melhores' ordena pela nota com mínimo de avaliações e pagina", async () => {
     igdbQuery.mockResolvedValue(Array.from({ length: 31 }, (_, i) => ({ id: i + 1, slug: `j${i}`, name: "J" })));
