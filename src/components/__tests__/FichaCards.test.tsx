@@ -54,6 +54,16 @@ describe("FichaCards", () => {
     expect(t.getByText("Com base em 29 jogadores")).toBeInTheDocument();
   });
 
+  it("tempos enormes viram ∞ com a explicação", () => {
+    const h = 3600;
+    render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ hastily: 34005 * h, normally: 25017 * h, completely: 33338 * h, count: 15 }} gameModes={[]} />);
+    const t = within(section("Tempo para zerar"));
+    const dd = t.getByText("História principal").parentElement!.querySelector("dd")!;
+    expect(dd).toHaveTextContent("∞");
+    expect(dd).toHaveAccessibleName("Mais de 400 horas");
+    expect(t.getByText(/∞ = mais de 400 horas/)).toBeInTheDocument();
+  });
+
   it("coluna sem tempo some", () => {
     render(<FichaCards portuguese={PT_BR} classInd={null} timeToBeat={{ ...TTB, completely: null }} gameModes={[]} />);
     expect(screen.queryByText("100%")).toBeNull();

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatHours, GAME_MODE_LABEL, friendsLines, type FriendsPlay } from "@/lib/catalog/ficha";
+import { ENDLESS_HOURS, formatHours, GAME_MODE_LABEL, isEndless, friendsLines, type FriendsPlay } from "@/lib/catalog/ficha";
 import type { ClassInd, PortugueseSupport, TimeToBeat } from "@/lib/catalog/types";
 
 type Props = {
@@ -122,10 +122,19 @@ function TimeToBeatCard({ time }: { time: TimeToBeat }) {
         {columns.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse">
             <dt className="text-[11px] leading-tight text-zinc-400">{label}</dt>
-            <dd className="font-display text-xl font-bold text-white">{formatHours(value)}</dd>
+            {isEndless(value) ? (
+              <dd aria-label={`Mais de ${ENDLESS_HOURS} horas`} title={`Mais de ${ENDLESS_HOURS} horas`} className="font-display text-2xl font-bold leading-7 text-white">
+                ∞
+              </dd>
+            ) : (
+              <dd className="font-display text-xl font-bold text-white">{formatHours(value)}</dd>
+            )}
           </div>
         ))}
       </dl>
+      {columns.some((c) => isEndless(c.value)) && (
+        <p className="mt-3 text-xs text-zinc-400">∞ = mais de {ENDLESS_HOURS} horas: jogo sem fim definido.</p>
+      )}
       {time.count !== null && <p className="mt-3 text-xs text-zinc-500">Com base em {time.count} {time.count === 1 ? "jogador" : "jogadores"}</p>}
     </Card>
   );
