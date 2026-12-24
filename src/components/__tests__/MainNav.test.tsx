@@ -19,11 +19,46 @@ const open = () => {
 };
 
 describe("MainNav", () => {
-  it("marca a página atual", () => {
-    pathname = "/em-alta";
+  it("menu enxuto: Descobrir, Estilos, Comunidade e Minha lista; sem Início (o logo leva para lá)", () => {
     render(<MainNav />);
-    expect(screen.getByRole("link", { name: "Em alta" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current");
+    const nav = screen.getByRole("navigation", { name: "Principal" });
+    expect(within(nav).getAllByRole("button").map((b) => b.textContent)).toEqual(["Descobrir", "Estilos", "Comunidade"]);
+    expect(within(nav).queryByRole("link", { name: "Início" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Minha lista" })).toBeVisible();
+  });
+
+  it("Descobrir abre com as páginas, cada uma com uma frase do que é", () => {
+    render(<MainNav />);
+    const button = screen.getByRole("button", { name: "Descobrir" });
+    fireEvent.click(button);
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    const links = within(panel).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/em-alta", "/lancamentos", "/promocoes", "/surpresa", "/busca"]);
+    expect(within(panel).getByText("O que mais estão jogando agora")).toBeInTheDocument();
+  });
+
+  it("Comunidade abre com Listas e Clube; abrir um menu fecha o outro", () => {
+    render(<MainNav />);
+    const disc = screen.getByRole("button", { name: "Descobrir" });
+    fireEvent.click(disc);
+    const button = screen.getByRole("button", { name: "Comunidade" });
+    fireEvent.click(button);
+    expect(disc).toHaveAttribute("aria-expanded", "false");
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(within(panel).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/listas", "/clube"]);
+  });
+
+  it("marca o grupo e a página atual", () => {
+    pathname = "/em-alta";
+    const { unmount } = render(<MainNav />);
+    expect(screen.getByRole("button", { name: "Descobrir" })).toHaveAttribute("data-active", "true");
+    expect(screen.getByRole("button", { name: "Comunidade" })).not.toHaveAttribute("data-active");
+    fireEvent.click(screen.getByRole("button", { name: "Descobrir" }));
+    expect(screen.getByRole("link", { name: /Em alta/ })).toHaveAttribute("aria-current", "page");
+    unmount();
+    pathname = "/clube";
+    render(<MainNav />);
+    expect(screen.getByRole("button", { name: "Comunidade" })).toHaveAttribute("data-active", "true");
   });
 
   it("Estilos fica ativo nas páginas de estilo", () => {
@@ -90,11 +125,11 @@ describe("MainNav", () => {
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("clicar num link do menu com o painel aberto fecha o painel", () => {
+  it("clicar em Minha lista com um painel aberto fecha o painel", () => {
     render(<MainNav />);
     const button = open();
-    fireEvent.pointerDown(screen.getByRole("link", { name: "Em alta" }));
-    fireEvent.click(screen.getByRole("link", { name: "Em alta" }));
+    fireEvent.pointerDown(screen.getByRole("link", { name: "Minha lista" }));
+    fireEvent.click(screen.getByRole("link", { name: "Minha lista" }));
     expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
