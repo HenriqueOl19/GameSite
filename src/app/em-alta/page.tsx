@@ -5,7 +5,7 @@ import { getEmAlta } from "@/lib/catalog/catalog";
 import { parsePlatform } from "@/lib/catalog/platforms";
 
 export const revalidate = 21600;
-export const metadata: Metadata = { title: "Em alta agora — GameSite" };
+export const metadata: Metadata = { title: "Em alta agora — SavePoint" };
 
 type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
 

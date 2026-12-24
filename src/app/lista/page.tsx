@@ -6,7 +6,7 @@ import { getJogosPorSlugs } from "@/lib/catalog/catalog";
 import { decodeListLink, type SharedStatus } from "@/lib/catalog/listaLink";
 import type { GameSummary } from "@/lib/catalog/types";
 
-export const metadata: Metadata = { title: "Lista compartilhada — GameSite", robots: { index: false } };
+export const metadata: Metadata = { title: "Lista compartilhada — SavePoint", robots: { index: false } };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

@@ -4,7 +4,7 @@ import { ogCardData } from "@/lib/catalog/ogCard";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import { DefaultOgCard, OG_BACKGROUND, OG_SIZE } from "@/lib/ogDefault";
 
-export const alt = "Prévia do jogo no GameSite";
+export const alt = "Prévia do jogo no SavePoint";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -29,7 +29,7 @@ export default async function GameOpenGraphImage({ params }: { params: Promise<{
           <img src={card.cover} alt="" width={330} height={440} style={{ borderRadius: 24, objectFit: "cover", boxShadow: "0 20px 60px rgba(0,0,0,.6)" }} />
         )}
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#67e8f9", letterSpacing: 2 }}>GAMESITE</div>
+          <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#67e8f9", letterSpacing: 2 }}>SAVEPOINT</div>
           <div style={{ display: "flex", marginTop: 20, fontSize: card.title.length > 30 ? 60 : 76, fontWeight: 800, lineHeight: 1.05 }}>{card.title}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 32, fontSize: 34, color: "#d4d4d8" }}>
             {card.score !== null && (

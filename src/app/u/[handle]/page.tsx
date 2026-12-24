@@ -9,7 +9,7 @@ export async function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  title: "Perfil — GameSite",
+  title: "Perfil — SavePoint",
   robots: { index: false, follow: true },
 };
 

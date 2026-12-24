@@ -8,7 +8,7 @@ import { getPromocoes } from "@/lib/precos/promocoes";
 import { DEAL_SORTS, filterDeals, type DealSort } from "@/lib/precos/promocoesFiltro";
 
 export const metadata: Metadata = {
-  title: "Promoções da semana — GameSite",
+  title: "Promoções da semana — SavePoint",
   description: "Jogos em promoção nas lojas brasileiras: Steam, GOG, PlayStation, Xbox, Nintendo e App Store.",
 };
 // A 1ª montagem da lista confere muitas lojas; depois fica guardada por 6 h.

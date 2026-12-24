@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Recap } from "@/components/Recap";
 
-export const metadata: Metadata = { title: "Minha retrospectiva — GameSite", robots: { index: false } };
+export const metadata: Metadata = { title: "Minha retrospectiva — SavePoint", robots: { index: false } };
 
 export default function RetrospectivaPage() {
   return (

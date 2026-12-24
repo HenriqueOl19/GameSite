@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContaPanel } from "@/components/ContaPanel";
 
-export const metadata: Metadata = { title: "Minha conta — GameSite", robots: { index: false } };
+export const metadata: Metadata = { title: "Minha conta — SavePoint", robots: { index: false } };
 
 export default function ContaPage() {
   return (

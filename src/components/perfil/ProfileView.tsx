@@ -61,7 +61,7 @@ function Hero({ p }: { p: Profile }) {
           <h1 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">{p.name}</h1>
           <p className="mt-1 text-sm text-zinc-300">Membro desde {since(p.memberSince)}</p>
         </div>
-        <ShareButton title={`Perfil de ${p.name} no GameSite`} label="Compartilhar perfil" />
+        <ShareButton title={`Perfil de ${p.name} no SavePoint`} label="Compartilhar perfil" />
       </div>
     </header>
   );

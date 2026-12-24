@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** Permite instalar o site como app no celular (sem modo offline). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "GameSite",
-    short_name: "GameSite",
+    name: "SavePoint",
+    short_name: "SavePoint",
     description: "Jogos em alta, notas e onde comprar.",
     start_url: "/",
     display: "standalone",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AllNotices } from "@/components/AllNotices";
 
-export const metadata: Metadata = { title: "Avisos — GameSite", robots: { index: false } };
+export const metadata: Metadata = { title: "Avisos — SavePoint", robots: { index: false } };
 
 export default function AvisosPage() {
   return (

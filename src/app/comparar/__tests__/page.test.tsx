@@ -112,7 +112,7 @@ describe("página de comparação", () => {
 
   it("título da aba com os nomes", async () => {
     const meta = await generateMetadata({ searchParams: Promise.resolve({ jogos: "elden-ring,hades" }) });
-    expect(meta.title).toBe("Comparar: Elden Ring × Hades — GameSite");
+    expect(meta.title).toBe("Comparar: Elden Ring × Hades — SavePoint");
     expect(meta.openGraph?.images).toEqual(["/api/og/comparar?jogos=elden-ring,hades"]);
   });
 

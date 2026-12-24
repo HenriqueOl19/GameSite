@@ -34,9 +34,9 @@ describe("título da página do jogo", () => {
   it("usa o nome do jogo e monta a prévia para redes sociais", async () => {
     getJogo.mockResolvedValue(FULL);
     const meta = await generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) });
-    expect(meta.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — GameSite");
+    expect(meta.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — SavePoint");
     const og = meta.openGraph as { title: string; description: string };
-    expect(og.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — GameSite");
+    expect(og.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — SavePoint");
     expect(og.description).toBe(`PT: ${FULL.summary}`);
     expect((meta.twitter as { card: string }).card).toBe("summary_large_image");
   });
@@ -51,7 +51,7 @@ describe("título da página do jogo", () => {
   it("se o IGDB falhar, usa um título neutro (não 'não encontrado')", async () => {
     getJogo.mockRejectedValue(new Error("fora do ar"));
     await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
-      title: "GameSite",
+      title: "SavePoint",
     });
   });
 });
