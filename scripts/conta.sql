@@ -125,6 +125,15 @@ create table if not exists profile_settings (
   user_id text primary key references "user"(id) on delete cascade,
   show_list boolean not null default false
 );
+alter table profile_settings add column if not exists show_goal boolean not null default false;
+
+-- Metas do ano: quantos jogos zerar.
+create table if not exists user_goals (
+  user_id text not null references "user"(id) on delete cascade,
+  year int not null,
+  target int not null check (target between 1 and 365),
+  primary key (user_id, year)
+);
 
 -- Histórico de preços: jogos acompanhados e um preço por loja por dia (fuso de Brasília).
 create table if not exists price_watch (

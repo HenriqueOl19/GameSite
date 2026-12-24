@@ -8,6 +8,7 @@ import { contaStore, deleteConta, loadConta, signOutConta, SYNC_KEY } from "../c
 import { listStore, removeFromList, replaceList, saveToList, setTarget } from "../lista";
 import { setCloudUser } from "../nuvem";
 import { clearRecent, recentStore, recordView } from "../vistos";
+import { goalsStore, setGoal } from "../metas";
 
 const game = (slug: string) => ({ id: slug.length, slug, name: slug, coverUrl: null, year: 2020, rating: 80, genres: [], platformFamilies: [] });
 const USER = { name: "Ana", email: "ana@x.com", image: null };
@@ -27,7 +28,9 @@ function stubApi(conta: unknown, sincronizar?: unknown) {
     }),
   );
 }
-const mutations = () => calls.filter((c) => c.url !== "/api/conta" && c.url !== "/api/conta/sincronizar");
+// A leitura das metas no login (GET, ou POST no 1º login) é sincronização, não mudança.
+const isGoalSync = (c: Call) => c.url === "/api/conta/metas" && c.method !== "PUT";
+const mutations = () => calls.filter((c) => c.url !== "/api/conta" && c.url !== "/api/conta/sincronizar" && !isGoalSync(c));
 
 beforeEach(() => {
   setCloudUser(null);
@@ -139,5 +142,17 @@ describe("conta no navegador", () => {
     await loadConta();
     expect(contaStore.get()).toEqual({ status: "off" });
     expect(Object.keys(listStore.get()!)).toEqual(["hades"]);
+  });
+
+  it("metas: o 1º login junta as do navegador, os seguintes leem as da conta, e sair apaga", async () => {
+    setGoal(2027, 52);
+    stubApi({ enabled: true, providers: ["google"], user: USER, dados: { lista: [], vistos: [] } }, { lista: [], vistos: [] });
+    await loadConta();
+    expect(calls.find((c) => c.url === "/api/conta/metas")).toMatchObject({ method: "POST", body: { goals: { 2027: 52 } } });
+    calls.length = 0;
+    await loadConta();
+    expect(calls.find((c) => c.url === "/api/conta/metas")).toMatchObject({ method: "GET" });
+    await signOutConta();
+    expect(goalsStore.get()).toEqual({});
   });
 });
