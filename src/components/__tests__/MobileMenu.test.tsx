@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
 import { listStore, saveToList } from "@/lib/browser/lista";
 import { HOME_STYLE_SLUGS } from "@/lib/catalog/styles";
 
@@ -80,7 +79,7 @@ describe("MobileMenu", () => {
       listStore.set({});
     });
 
-    it("tem o link para /minha-lista, sem selo com a lista vazia", () => {
+    it("tem o link para /minha-lista, sem contador", () => {
       render(<MobileMenu />);
     open();
       const link = screen.getByRole("link", { name: "Minha lista" });
@@ -88,18 +87,14 @@ describe("MobileMenu", () => {
       expect(link.querySelector("[data-badge]")).toBeNull();
     });
 
-    it("com 2 jogos salvos mostra o selo", () => {
+    it("não mostra quantos jogos há na lista", () => {
       saveToList(g("a"), "quero");
       saveToList(g("b"), "zerei");
       render(<MobileMenu />);
     open();
-      const link = screen.getByRole("link", { name: "Minha lista, 2 jogos" });
-      expect(link.querySelector("[data-badge]")).toHaveTextContent("2");
-    });
-
-    it("antes de ler (servidor) não há selo", () => {
-      saveToList(g("a"), "quero");
-      expect(renderToString(<MobileMenu />)).not.toContain("data-badge");
+      const link = screen.getByRole("link", { name: "Minha lista" });
+      expect(link.querySelector("[data-badge]")).toBeNull();
+      expect(link).not.toHaveTextContent("2");
     });
   });
 });
