@@ -15,7 +15,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_TARGET = 9_999_999;
 
 /** O resumo do jogo que veio do navegador, limpo: capa só do IGDB, textos com tamanho limitado. */
-function cleanGame(v: unknown): GameSummary | null {
+export function cleanGame(v: unknown): GameSummary | null {
   const g = parseGameSummary(v);
   if (!g || !SLUG.test(g.slug) || g.slug.length > 120 || !Number.isInteger(g.id)) return null;
   return {
