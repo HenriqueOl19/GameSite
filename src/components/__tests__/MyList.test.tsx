@@ -29,7 +29,7 @@ describe("MyList", () => {
 
   it("vazia mostra o convite e o link para Em alta", () => {
     render(<MyList />);
-    expect(screen.getByText("Sua lista está vazia. Use o ♡ nos jogos para salvar.")).toBeInTheDocument();
+    expect(screen.getByText("Sua lista está vazia. Use o ♡ nos jogos para salvar, ou traga sua biblioteca da Steam.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver jogos em alta" })).toHaveAttribute("href", "/em-alta");
     expect(screen.getByText("A lista fica salva neste navegador. Em outro aparelho, a lista é outra.")).toBeInTheDocument();
   });
