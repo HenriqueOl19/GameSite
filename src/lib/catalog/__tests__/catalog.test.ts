@@ -27,6 +27,7 @@ import {
   getTemposParaZerar,
   getCurtosBemAvaliados,
   getCandidatosClube,
+  getBaralhoMatch,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -184,6 +185,17 @@ describe("jogos curtos e tempo para zerar", () => {
     const games = await getCandidatosClube();
     expect(bodyFor("game_time_to_beats")).toContain("hastily <= 54000");
     expect(bodyFor("games")).toContain("total_rating >= 80 & total_rating_count >= 50");
+    expect(games.map((g) => g.slug)).toEqual(["c"]);
+  });
+
+  it("baralho do match: populares e bem avaliados, só com capa", async () => {
+    igdbQuery.mockResolvedValue([
+      { id: 4, slug: "c", name: "C", cover: { image_id: "x" } },
+      { id: 5, slug: "sem-capa", name: "Sem capa" },
+    ]);
+    const games = await getBaralhoMatch();
+    expect(bodyFor("games")).toContain("total_rating >= 75 & total_rating_count >= 150 & cover != null");
+    expect(bodyFor("games")).toContain("limit 500");
     expect(games.map((g) => g.slug)).toEqual(["c"]);
   });
 

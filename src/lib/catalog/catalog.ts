@@ -409,6 +409,17 @@ export async function getCandidatosClube(): Promise<GameSummary[]> {
   return raw.map(mapGameSummary).filter((g) => g.slug !== "");
 }
 
+/** Baralho do Match de jogos: os jogos bem avaliados mais conhecidos, todos com capa. */
+export async function getBaralhoMatch(): Promise<GameSummary[]> {
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where total_rating >= 75 & total_rating_count >= 150 & cover != null & ${baseFilters()}; ` +
+      `sort total_rating_count desc; limit 500;`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "" && g.coverUrl !== null);
+}
+
 /** "Curtinhos e bem avaliados": história principal até 10 h, nota 80+ com pelo menos 20 avaliações. */
 export async function getCurtosBemAvaliados(limit = 20): Promise<GameSummary[]> {
   const ids = await getShortGameIds(10);

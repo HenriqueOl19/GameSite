@@ -13,6 +13,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/em-alta", label: "Em alta", description: "O que mais estão jogando agora", icon: "M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.6-2.6 1.5-3.5.2 1.5 1 2.3 2 2.5C11 8.5 11 5.5 12 3zM7 14.5a5 5 0 0 0 10 0" },
       { href: "/lancamentos", label: "Lançamentos", description: "Saindo agora e o que vem por aí", icon: "M4 7h16v13H4zM4 11h16M9 4v5M15 4v5" },
       { href: "/promocoes", label: "Promoções", description: "Descontos nas lojas, em reais", icon: "M3 12V4h8l10 10-8 8L3 12zM7.5 8.5h.01" },
+      { href: "/match", label: "Match de jogos", description: "Arraste capas e descubra seu perfil de jogador", icon: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" },
       { href: "/surpresa", label: "Me surpreenda", description: "Um jogo sorteado pelo seu gosto", icon: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" },
       { href: "/busca", label: "Busca com filtros", description: "Plataforma, duração, nota e mais", icon: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" },
     ],
