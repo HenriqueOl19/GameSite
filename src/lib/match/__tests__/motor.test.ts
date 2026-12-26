@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameSummary } from "@/lib/catalog/types";
-import { learn, nextCard, playerProfile, RESULT_AT } from "../motor";
+import { learn, nextCard, RESULT_AT } from "../motor";
 
 const g = (slug: string, genres: string[], rating = 85): GameSummary => ({ id: slug.length, slug, name: slug.toUpperCase(), coverUrl: null, year: 2020, rating, genres, platformFamilies: [] });
 const DECK = [g("rpg1", ["RPG"]), g("tiro1", ["Tiro"]), g("rpg2", ["RPG", "Aventura"]), g("plat1", ["Plataforma"])];
@@ -38,29 +38,8 @@ describe("próxima carta", () => {
   });
 });
 
-describe("perfil de jogador", () => {
-  it("arquétipo pelo gênero mais curtido e os 3 gêneros com porcentagem", () => {
-    const liked = [g("a", ["RPG"]), g("b", ["RPG", "Aventura"]), g("c", ["RPG"]), g("d", ["Plataforma"])];
-    const p = playerProfile(liked);
-    expect(p.archetype.name).toBe("Herói de RPG");
-    expect(p.top).toEqual([
-      { genre: "RPG", percent: 60 },
-      { genre: "Aventura", percent: 20 },
-      { genre: "Plataforma", percent: 20 },
-    ]);
-  });
-
-  it("gostos bem espalhados: eclético", () => {
-    const liked = ["RPG", "Tiro", "Corrida", "Luta", "Simulador"].map((x, i) => g(`j${i}`, [x]));
-    expect(playerProfile(liked).archetype.name).toBe("Jogador eclético");
-  });
-
-  it("gêneros parecidos contam juntos para o arquétipo", () => {
-    const liked = [g("a", ["Estratégia por turnos"]), g("b", ["Tático"]), g("c", ["RPG"])];
-    expect(playerProfile(liked).archetype.name).toBe("Estrategista");
-  });
-
-  it("o resultado aparece depois de algumas cartas", () => {
+describe("resultado", () => {
+  it("os jogos parecidos aparecem depois de algumas cartas", () => {
     expect(RESULT_AT).toBe(15);
   });
 });

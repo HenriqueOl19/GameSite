@@ -28,6 +28,7 @@ import {
   getCurtosBemAvaliados,
   getCandidatosClube,
   getBaralhoMatch,
+  getParecidos,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -186,6 +187,17 @@ describe("jogos curtos e tempo para zerar", () => {
     expect(bodyFor("game_time_to_beats")).toContain("hastily <= 54000");
     expect(bodyFor("games")).toContain("total_rating >= 80 & total_rating_count >= 50");
     expect(games.map((g) => g.slug)).toEqual(["c"]);
+  });
+
+  it("parecidos: os similar_games de cada jogo, sem versões nem adultos", async () => {
+    igdbQuery.mockResolvedValue([
+      { name: "Hades", similar_games: [{ id: 2, slug: "bastion", name: "Bastion" }, { id: 3, slug: "edicao", name: "Edição", version_parent: 9 }] },
+    ]);
+    const out = await getParecidos(["hades", "celeste"]);
+    expect(bodyFor("games")).toContain('where slug = ("hades","celeste")');
+    expect(out).toHaveLength(1);
+    expect(out[0].source).toBe("Hades");
+    expect(out[0].similar.map((g) => g.slug)).toEqual(["bastion"]);
   });
 
   it("baralho do match: populares e bem avaliados, só com capa", async () => {

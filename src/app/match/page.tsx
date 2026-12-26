@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { MatchDeck } from "@/components/match/MatchDeck";
 import { getBaralhoMatch } from "@/lib/catalog/catalog";
 import type { GameSummary } from "@/lib/catalog/types";
-import { RESULT_AT } from "@/lib/match/motor";
 
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "Match de jogos: descubra seu perfil de jogador — SavePoint",
-  description: "Arraste capas de jogos para a direita ou para a esquerda, monte sua lista em um minuto e descubra que tipo de jogador você é.",
+  title: "Match de jogos: ache jogos parecidos com os que você curte — SavePoint",
+  description: "Arraste capas de jogos para a direita ou para a esquerda, monte sua lista em um minuto e ganhe sugestões de jogos parecidos com os que você curtiu.",
 };
 
 export default async function MatchPage() {
@@ -23,7 +22,7 @@ export default async function MatchPage() {
       <div className="text-center">
         <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Match de jogos</h1>
         <p className="mx-auto mt-2 max-w-xl text-zinc-400">
-          Para a direita, vai para a sua lista. Para a esquerda, fica para depois. Em {RESULT_AT} cartas você descobre seu perfil de jogador.
+          Para a direita, vai para a sua lista. Para a esquerda, fica para depois. No fim, você ganha uma lista de jogos parecidos com os que curtiu.
         </p>
       </div>
       {deck.length > 0 ? (
