@@ -1,5 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { myPlatformsStore } from "@/lib/browser/plataformas";
 import { PlatformStrip } from "../PlatformStrip";
 import type { PlatformAvailability } from "@/lib/catalog/types";
 
@@ -12,6 +13,30 @@ const ELDEN: PlatformAvailability[] = [
 ];
 
 const NONE: PlatformAvailability[] = ELDEN.map((p) => ({ ...p, available: false, versions: [] }));
+
+afterEach(() => act(() => myPlatformsStore.set([])));
+
+describe("PlatformStrip com os meus consoles", () => {
+  it("destaca o console que a pessoa tem e diz as versões", () => {
+    act(() => myPlatformsStore.set(["playstation"]));
+    render(<PlatformStrip platforms={ELDEN} otherPlatforms={[]} />);
+    expect(screen.getByText("Tem no seu PlayStation: PS4, PS5")).toBeInTheDocument();
+    const ps = screen.getByText("PlayStation: disponível em PS4, PS5").closest("li")!;
+    expect(ps).toHaveAttribute("data-mine", "true");
+    expect(within(ps).getByText("Você tem")).toBeInTheDocument();
+  });
+
+  it("avisa quando o jogo não sai em nenhum dos consoles da pessoa", () => {
+    act(() => myPlatformsStore.set(["mobile", "nintendo"]));
+    render(<PlatformStrip platforms={ELDEN.map((p) => (p.family === "nintendo" ? { ...p, available: false, versions: [] } : p))} otherPlatforms={[]} />);
+    expect(screen.getByText("Não sai nos seus consoles (Nintendo, Celular)")).toBeInTheDocument();
+  });
+
+  it("sem consoles marcados: sem destaque nem aviso", () => {
+    render(<PlatformStrip platforms={ELDEN} otherPlatforms={[]} />);
+    expect(screen.queryByText(/Tem no seu|Não sai nos seus/)).toBeNull();
+  });
+});
 
 describe("PlatformStrip", () => {
   it("mostra as 5 famílias, com as versões das disponíveis", () => {

@@ -283,3 +283,6 @@ create table if not exists daily_results (
   players integer not null default 0,
   primary key (day, attempts)
 );
+
+-- Meus consoles: as plataformas que a pessoa tem (pc, playstation, xbox, nintendo, mobile).
+alter table profile_settings add column if not exists platforms text[] not null default '{}';

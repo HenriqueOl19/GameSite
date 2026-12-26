@@ -4,6 +4,8 @@ import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
 import { SurprisePicker } from "@/components/SurprisePicker";
 import { MatchPromo } from "@/components/match/MatchPromo";
 import { DailyPromo } from "@/components/desafio/DailyPromo";
+import { MyPlatformRows } from "@/components/plataformas/MyPlatformRows";
+import { PlatformPrompt } from "@/components/plataformas/PlatformPrompt";
 import { getHomeData } from "@/lib/catalog/home";
 import { weeklyFinished, type WeeklyFinished } from "@/lib/comunidade/semana";
 import type { Db } from "@/lib/conta/dados";
@@ -39,10 +41,12 @@ export default async function Home() {
     <>
       <h1 className="sr-only">Jogos em alta agora</h1>
       <HeroCarousel games={data.heroes} />
+      <PlatformPrompt />
       <MatchPromo />
       <DailyPromo />
       <SurprisePicker />
       <RecentlyViewedRow />
+      <MyPlatformRows />
       <GameRow title="Top 10 em alta" games={data.top10} ranked />
       <GameRow
         title="Mais zerados da semana no SavePoint"
