@@ -1,14 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { GameSummary } from "@/lib/catalog/types";
 import { useList } from "@/lib/browser/lista";
 import { markResultSeen, matchStore, resetMatch, swipe, undo } from "@/lib/browser/match";
-import { shareQuery } from "@/lib/match/compartilhar";
-import { nextCard, playerProfile, RESULT_AT, type MatchAction } from "@/lib/match/motor";
-import { PlayerCard } from "./PlayerCard";
+import { nextCard, RESULT_AT, type MatchAction } from "@/lib/match/motor";
+import { useMyPlatforms } from "@/lib/browser/plataformas";
+import { MatchSuggestions } from "./MatchSuggestions";
+
+/** Com quantos curtidos o botão "Ver jogos parecidos" aparece. */
+const MIN_LIKED = 3;
 
 /** Arrastar mais que isso decide a carta. */
 const THRESHOLD = 110;
@@ -116,6 +118,7 @@ function RoundButton({ label, icon, onClick, tone, big = false, disabled = false
 export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   const state = matchStore.useValue();
   const list = useList();
+  const mine = useMyPlatforms();
   const [seed] = useState(() => Math.random());
   const [pinned, setPinned] = useState<GameSummary | null>(null);
   const [leaving, setLeaving] = useState<MatchAction | null>(null);
@@ -127,15 +130,16 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
     if (!state || !list) return null;
     const seen = new Set([...state.seen, ...Object.keys(list)]);
     if (pinned && !seen.has(pinned.slug)) return pinned;
-    return nextCard(deck, seen, state.weights, seeded(seed + state.swipes / 1000));
-  }, [deck, state, list, pinned, seed]);
-
-  const profile = useMemo(() => playerProfile(state?.liked.map((l) => ({ ...l, id: 0, year: null, rating: null, platformFamilies: [] })) ?? []), [state]);
+    // Com consoles marcados, só jogos que saem neles.
+    const playable = mine && mine.length > 0 ? deck.filter((g) => g.platformFamilies.some((f) => mine.includes(f))) : deck;
+    return nextCard(playable, seen, state.weights, seeded(seed + state.swipes / 1000));
+  }, [deck, state, list, pinned, seed, mine]);
 
   const decide = (action: MatchAction) => {
     if (!current || leaving || !state) return;
     const commit = () => {
-      const reachesResult = state.swipes + 1 === RESULT_AT && !state.resultSeen;
+      const likedAfter = state.liked.length + (action === "pular" ? 0 : 1);
+      const reachesResult = state.swipes + 1 >= RESULT_AT && !state.resultSeen && likedAfter > 0;
       swipe(current, action);
       setPinned(null);
       setLeaving(null);
@@ -175,29 +179,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
 
   if (!state || !list) return <div role="status" aria-label="Embaralhando" className="mx-auto mt-8 aspect-[3/4] w-full max-w-sm animate-pulse rounded-3xl bg-zinc-800/60 motion-reduce:animate-none" />;
 
-  if (showResult) {
-    const added = state.liked.length;
-    return (
-      <div className="mx-auto mt-8 max-w-2xl space-y-5">
-        <PlayerCard profile={profile} />
-        <p className="text-sm text-zinc-400">
-          {added === 0 ? "Nenhum jogo foi para a sua lista ainda." : added === 1 ? "1 jogo foi para a sua lista." : `${added} jogos foram para a sua lista.`}{" "}
-          <Link href="/minha-lista" className="font-semibold text-cyan-200 underline hover:text-white">Ver Minha lista</Link>
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href={`/match/perfil?${shareQuery(profile)}`}
-            className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            Abrir meu cartão para compartilhar
-          </Link>
-          <button type="button" onClick={() => setShowResult(false)} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
-            Continuar descobrindo
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (showResult) return <MatchSuggestions state={state} onBack={() => setShowResult(false)} />;
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (leaving) return;
@@ -220,14 +202,14 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   return (
     <div className="mx-auto mt-6 flex max-w-[19rem] flex-col items-center sm:max-w-sm">
       <div className="mb-4 flex w-full items-center justify-between gap-3 text-xs sm:text-sm">
-        {state.swipes < RESULT_AT ? (
-          <p className="text-zinc-400">
-            {progress} de {RESULT_AT} para descobrir seu perfil
-          </p>
-        ) : (
+        {state.liked.length >= MIN_LIKED || (state.swipes >= RESULT_AT && state.liked.length > 0) ? (
           <button type="button" onClick={() => setShowResult(true)} className="font-semibold text-cyan-200 underline hover:text-white">
-            Ver meu perfil de jogador
+            Ver jogos parecidos
           </button>
+        ) : (
+          <p className="text-zinc-400">
+            {progress} de {RESULT_AT} para ver jogos parecidos
+          </p>
         )}
         <span aria-hidden="true" className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-white/10 sm:w-24">
           <span className="bg-brand-gradient block h-full transition-all" style={{ width: `${(progress / RESULT_AT) * 100}%` }} />

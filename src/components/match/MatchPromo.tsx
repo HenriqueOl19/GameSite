@@ -14,7 +14,7 @@ export function MatchPromo() {
           <h2 id="match-promo" className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
             Que tipo de jogador é você?
           </h2>
-          <p className="mt-2 text-zinc-300">Arraste capas de jogos no Match: o que você curtir vai para a sua lista, e no fim sai o seu perfil de jogador para compartilhar.</p>
+          <p className="mt-2 text-zinc-300">Arraste capas de jogos no Match: o que você curtir vai para a sua lista, e no fim sai uma lista de jogos parecidos com os que você curtiu.</p>
           <Link
             href="/match"
             className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"

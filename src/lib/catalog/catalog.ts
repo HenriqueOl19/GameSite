@@ -3,7 +3,7 @@ import { nameContainsQuery, POPULARITY_FIELD, rankTextResults, type TextRow } fr
 import { igdbQuery } from "@/lib/igdb/client";
 import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
 import { escapeApicalypse } from "@/lib/igdb/escape";
-import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary } from "./mappers";
+import { GAME_DETAIL_FIELDS, GAME_SUMMARY_FIELDS, heroImageUrl, mapGameDetail, mapGameSummary, passesCommonFilters } from "./mappers";
 import { baseFilters, rankByPopularity, recentCutoff, releasedBy } from "./ranking";
 import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
@@ -418,6 +418,30 @@ export async function getBaralhoMatch(): Promise<GameSummary[]> {
     { revalidate: REVALIDATE.game },
   );
   return raw.map(mapGameSummary).filter((g) => g.slug !== "" && g.coverUrl !== null);
+}
+
+const SIMILAR_FIELDS = [
+  "name,slug",
+  "similar_games.name,similar_games.slug,similar_games.cover.image_id,similar_games.first_release_date",
+  "similar_games.total_rating,similar_games.genres.id,similar_games.genres.name,similar_games.themes",
+  "similar_games.game_type,similar_games.version_parent,similar_games.platforms.id,similar_games.platforms.platform_family",
+].join(",");
+
+/** Os "jogos parecidos" do IGDB de cada jogo dado (pelo slug), com o nome do jogo de origem. */
+export async function getParecidos(slugs: string[]): Promise<{ source: string; similar: GameSummary[] }[]> {
+  if (slugs.length === 0) return [];
+  const raw = await igdbQuery<{ name?: unknown; similar_games?: unknown }>(
+    "games",
+    `fields ${SIMILAR_FIELDS}; where slug = (${slugs.map((s) => `"${escapeApicalypse(s)}"`).join(",")}); limit ${slugs.length};`,
+    { revalidate: REVALIDATE.game },
+  );
+  return raw.map((r) => ({
+    source: typeof r.name === "string" ? r.name : "",
+    similar: (Array.isArray(r.similar_games) ? r.similar_games : [])
+      .filter(passesCommonFilters)
+      .map(mapGameSummary)
+      .filter((g) => g.slug !== ""),
+  }));
 }
 
 /** "Curtinhos e bem avaliados": história principal até 10 h, nota 80+ com pelo menos 20 avaliações. */

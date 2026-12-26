@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameSummary } from "@/lib/catalog/types";
 import { listStore } from "@/lib/browser/lista";
 import { matchStore, resetMatch } from "@/lib/browser/match";
+import { myPlatformsStore } from "@/lib/browser/plataformas";
 import { RESULT_AT } from "@/lib/match/motor";
 import { MatchDeck } from "../match/MatchDeck";
 
@@ -17,8 +18,10 @@ const shown = () => `j${card().getAttribute("aria-label")!.replace("Carta: Jogo 
 beforeEach(() => {
   act(() => {
     listStore.set({});
+    myPlatformsStore.set([]);
     resetMatch();
   });
+  vi.restoreAllMocks();
   vi.spyOn(Math, "random").mockReturnValue(0.99);
   window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
 });
@@ -30,7 +33,7 @@ describe("Match de jogos", () => {
     fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
     expect(listStore.get()?.[first]?.status).toBe("quero");
     expect(shown()).not.toBe(first);
-    expect(screen.getByText(`1 de ${RESULT_AT} para descobrir seu perfil`)).toBeInTheDocument();
+    expect(screen.getByText(`1 de ${RESULT_AT} para ver jogos parecidos`)).toBeInTheDocument();
   });
 
   it("teclado: ← pula, → quero jogar, ↑ já zerei", () => {
@@ -61,15 +64,42 @@ describe("Match de jogos", () => {
     expect(card()).toHaveAccessibleName("Carta: Jogo 2");
   });
 
-  it(`depois de ${RESULT_AT} cartas mostra o perfil de jogador com link para compartilhar`, () => {
+  it(`depois de ${RESULT_AT} cartas mostra jogos parecidos com os curtidos`, async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ suggestions: [{ game: { ...g(90), slug: "parecido", name: "Jogo Parecido" }, reason: "Parecido com Jogo 1 e Jogo 2" }] })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
     render(<MatchDeck deck={DECK} />);
     for (let i = 0; i < RESULT_AT; i++) fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
-    expect(screen.getByRole("heading", { name: "Herói de RPG" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir meu cartão para compartilhar" })).toHaveAttribute("href", "/match/perfil?a=rpg&g=RPG%3A100");
+    expect(screen.getByRole("heading", { name: "Jogos parecidos para você" })).toBeInTheDocument();
+    expect(await screen.findByText("Parecido com Jogo 1 e Jogo 2")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Jogo Parecido/ })).toHaveAttribute("href", "/jogo/parecido");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/match/parecidos");
+    const body = JSON.parse(init.body);
+    expect(body.jogos).toHaveLength(RESULT_AT);
+    expect(body.excluir).toHaveLength(RESULT_AT);
     expect(matchStore.get()!.resultSeen).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Continuar descobrindo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar arrastando" }));
     expect(card()).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ver meu perfil de jogador" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver jogos parecidos" })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it("parecidos fora do ar: aviso claro", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 503 })));
+    render(<MatchDeck deck={DECK} />);
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver jogos parecidos" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível buscar jogos parecidos agora"));
+    vi.unstubAllGlobals();
+  });
+
+  it("com consoles marcados, só aparecem jogos que saem neles", () => {
+    act(() => myPlatformsStore.set(["playstation"]));
+    const deck = [{ ...g(1), platformFamilies: ["pc" as const] }, { ...g(2), platformFamilies: ["playstation" as const] }];
+    render(<MatchDeck deck={deck} />);
+    expect(card()).toHaveAccessibleName("Carta: Jogo 2");
   });
 
   it("baralho acabou: convite para recomeçar", () => {
