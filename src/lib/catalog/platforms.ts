@@ -36,6 +36,8 @@ function rawPlatforms(raw: unknown): RawPlatform[] {
 export function mapPlatforms(raw: unknown): { platforms: PlatformAvailability[]; otherPlatforms: string[] } {
   const versions = new Map<PlatformFamily, string[]>(PLATFORM_FAMILIES.map((f) => [f, []]));
   const otherPlatforms: string[] = [];
+  // Disponível mesmo sem o nome da versão (os dados resumidos só trazem id e família).
+  const available = new Set<PlatformFamily>();
   const add = (list: string[], value: string | null) => {
     if (value && !list.includes(value)) list.push(value);
   };
@@ -44,19 +46,22 @@ export function mapPlatforms(raw: unknown): { platforms: PlatformAvailability[];
     const id = int(p.id);
     const known = id !== null ? BY_PLATFORM_ID[id] : undefined;
     if (known) {
+      available.add(known.family);
       add(versions.get(known.family)!, known.version);
       continue;
     }
     const familyId = int(p.platform_family);
     const family = familyId !== null ? BY_FAMILY_ID[familyId] : undefined;
-    if (family) add(versions.get(family)!, text(p.abbreviation) ?? text(p.name));
-    else add(otherPlatforms, text(p.name));
+    if (family) {
+      available.add(family);
+      add(versions.get(family)!, text(p.abbreviation) ?? text(p.name));
+    } else add(otherPlatforms, text(p.name));
   }
 
   return {
     platforms: PLATFORM_FAMILIES.map((family) => {
       const list = versions.get(family)!;
-      return { family, available: list.length > 0, versions: list };
+      return { family, available: available.has(family), versions: list };
     }),
     otherPlatforms,
   };

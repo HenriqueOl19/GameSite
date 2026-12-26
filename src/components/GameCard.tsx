@@ -4,7 +4,7 @@ import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
 import { CardActions } from "./CardActions";
-import { PlatformIcon } from "./PlatformIcon";
+import { CardPlatforms } from "./CardPlatforms";
 
 const TONE_CLASS: Record<RatingTone, string> = {
   high: "bg-emerald-600 text-white",
@@ -113,14 +113,7 @@ export function GameCard({
             </p>
           )
         )}
-        {game.platformFamilies.length > 0 && (
-          <p className="mt-1 flex items-center gap-1.5 text-zinc-400">
-            <span className="sr-only">Disponível em: {platforms}</span>
-            {game.platformFamilies.map((f) => (
-              <PlatformIcon key={f} family={f} className="h-3.5 w-3.5" />
-            ))}
-          </p>
-        )}
+        {game.platformFamilies.length > 0 && <CardPlatforms families={game.platformFamilies} />}
       </div>
     </Link>
       {/* Ao lado do link (nunca dentro): botões dentro de <a> não são válidos. Com ranking, alinham à capa. */}

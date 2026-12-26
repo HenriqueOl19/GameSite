@@ -33,4 +33,5 @@ export const cloud = {
   clearViews: () => send("/api/conta/vistos", "DELETE"),
   saveGoal: (year: number, target: number | null) => send("/api/conta/metas", "PUT", { year, target }),
   setShowGoal: (showGoal: boolean) => send("/api/conta/metas", "PUT", { showGoal }),
+  savePlatforms: (platforms: string[]) => send("/api/conta/plataformas", "PUT", { platforms }),
 };

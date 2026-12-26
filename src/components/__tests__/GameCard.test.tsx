@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { myPlatformsStore } from "@/lib/browser/plataformas";
 import { GameCard } from "../GameCard";
 import type { GameSummary } from "@/lib/catalog/types";
 
@@ -13,6 +14,19 @@ const ELDEN: GameSummary = {
   genres: ["RPG"],
   platformFamilies: [],
 };
+
+afterEach(() => act(() => myPlatformsStore.set([])));
+
+describe("GameCard com os meus consoles", () => {
+  it("o console da pessoa vem primeiro e em destaque", () => {
+    act(() => myPlatformsStore.set(["playstation"]));
+    const { container } = render(<GameCard game={{ ...ELDEN, platformFamilies: ["pc", "xbox", "playstation"] }} />);
+    const icons = [...container.querySelectorAll("[data-platform]")];
+    expect(icons.map((i) => i.getAttribute("data-platform"))).toEqual(["playstation", "pc", "xbox"]);
+    expect(icons[0]).toHaveAttribute("data-mine", "true");
+    expect(screen.getByRole("link")).toHaveTextContent("Disponível em: PC, Xbox, PlayStation (você tem PlayStation)");
+  });
+});
 
 describe("GameCard", () => {
   it("é um link para a página do jogo, com capa, nome e nota", () => {

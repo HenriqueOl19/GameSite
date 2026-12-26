@@ -48,6 +48,11 @@ describe("mapPlatforms", () => {
 });
 
 describe("platformFamiliesOf", () => {
+  it("dados resumidos (só id e família, sem nome da versão) também contam os consoles", () => {
+    const raw = { platforms: [{ id: 167, platform_family: 1 }, { id: 169, platform_family: 2 }, { id: 6 }] };
+    expect(platformFamiliesOf(raw)).toEqual(["pc", "playstation", "xbox"]);
+  });
+
   it("devolve só as famílias disponíveis, na ordem", () => {
     expect(platformFamiliesOf(ELDEN_RING)).toEqual(["pc", "playstation", "xbox", "nintendo"]);
     expect(platformFamiliesOf({})).toEqual([]);
