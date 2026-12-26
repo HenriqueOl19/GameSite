@@ -7,7 +7,7 @@ type User = NonNullable<Awaited<ReturnType<typeof getSessionUser>>>;
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /** Mudanças só do próprio site: o navegador sempre manda Origin em POST/PUT/DELETE. */
-function sameOrigin(request: Request): boolean {
+export function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   try {
