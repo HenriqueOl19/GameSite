@@ -275,3 +275,11 @@ create table if not exists user_follows (
   check (follower_id <> followee_id)
 );
 create index if not exists user_follows_followee_idx on user_follows (followee_id);
+
+-- Desafio diário "Que jogo é esse?": só contagens anônimas por dia (tentativas 1–6; 0 = não acertou).
+create table if not exists daily_results (
+  day text not null,
+  attempts smallint not null check (attempts between 0 and 6),
+  players integer not null default 0,
+  primary key (day, attempts)
+);
