@@ -30,7 +30,7 @@ export function PlatformStrip({
     <div className="mt-5">
       {anyAvailable && (
         <>
-          <p id="plataformas-titulo" className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <p id="plataformas-titulo" className="mb-2 text-sm font-bold text-zinc-300">
             Plataformas
           </p>
           <ul aria-labelledby="plataformas-titulo" className="flex flex-wrap gap-2">

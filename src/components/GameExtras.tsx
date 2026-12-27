@@ -39,7 +39,7 @@ export function GameExtras({ extras }: { extras: Extras }) {
       <div className="space-y-5">
         {groups.map((g) => (
           <div key={g.key}>
-            <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-300">{g.title}</h3>
+            <h3 className="mb-2 text-sm font-bold text-zinc-300">{g.title}</h3>
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {extras[g.key].map((game) => (
                 <ExtraItem key={game.id} game={game} />

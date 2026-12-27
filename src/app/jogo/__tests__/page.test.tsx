@@ -17,6 +17,9 @@ vi.mock("@/components/GameSummaryText", () => ({
   SummarySkeleton: () => null,
 }));
 
+// As avaliações carregam do navegador; aqui só marcam onde a seção fica na página.
+vi.mock("@/components/GameReviews", () => ({ GameReviews: () => <h2>Avaliações da comunidade</h2> }));
+
 const traduzirResumo = vi.fn(async (text: string) => ({ text: `PT: ${text}`, translated: true }));
 vi.mock("@/lib/translate/deepl", () => ({ traduzirResumo: (t: string) => traduzirResumo(t) }));
 
@@ -173,6 +176,30 @@ describe("página do jogo", () => {
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
     expect(screen.getByRole("button", { name: "Assistir: Gameplay" })).toBeInTheDocument();
+  });
+
+  it("trailers e imagens vêm antes da parte da comunidade", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    const h2 = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(h2.indexOf("Trailers e imagens")).toBeGreaterThanOrEqual(0);
+    expect(h2.indexOf("Trailers e imagens")).toBeLessThan(h2.indexOf("Avaliações da comunidade"));
+  });
+
+  it("abre com a arte do jogo nítida no topo, como foto de matéria", async () => {
+    getJogo.mockResolvedValue(FULL);
+    const { container } = await renderPage("elden-ring");
+    const hero = container.querySelector<HTMLImageElement>("[data-hero] img");
+    expect(hero).not.toBeNull();
+    expect(decodeURIComponent(hero!.getAttribute("src")!)).toContain("t_1080p/ar.jpg");
+    expect(hero!.className).not.toContain("blur");
+  });
+
+  it("sem arte de fundo, a página abre direto na capa e no nome", async () => {
+    getJogo.mockResolvedValue({ ...FULL, heroUrl: null, screenshots: [] });
+    const { container } = await renderPage("elden-ring");
+    expect(container.querySelector("[data-hero]")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
   });
 
   it("sem jogos da franquia e do estúdio, essas fileiras somem", async () => {
