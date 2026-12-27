@@ -78,6 +78,18 @@ describe("datas e ordem do backlog", () => {
     expect(order()).toEqual(["c", "a", "b"]);
   });
 
+  it("pôr no topo da fila", () => {
+    for (const [s, t] of [["a", 1], ["b", 2], ["c", 3]] as const) {
+      vi.spyOn(Date, "now").mockReturnValue(t);
+      lista.saveToList(game(s), "quero");
+    }
+    const order = () => lista.backlogOrder(Object.values(stored().jogos) as never).map((i: { slug: string }) => i.slug);
+    lista.moveToTopOfBacklog("c");
+    expect(order()).toEqual(["c", "a", "b"]);
+    lista.moveToTopOfBacklog("c");
+    expect(order()).toEqual(["c", "a", "b"]);
+  });
+
   it("posições iguais não travam a troca", () => {
     vi.spyOn(Date, "now").mockReturnValue(7);
     lista.saveToList(game("a"), "quero");
