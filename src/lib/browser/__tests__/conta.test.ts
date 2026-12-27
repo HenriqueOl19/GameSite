@@ -29,7 +29,7 @@ function stubApi(conta: unknown, sincronizar?: unknown) {
   );
 }
 // A leitura das metas no login (GET, ou POST no 1º login) é sincronização, não mudança.
-const isGoalSync = (c: Call) => (c.url === "/api/conta/metas" || c.url === "/api/conta/plataformas") && c.method !== "PUT";
+const isGoalSync = (c: Call) => (c.url === "/api/conta/metas" || c.url === "/api/conta/plataformas" || c.url === "/api/conta/gosto") && c.method !== "PUT";
 const mutations = () => calls.filter((c) => c.url !== "/api/conta" && c.url !== "/api/conta/sincronizar" && !isGoalSync(c));
 
 beforeEach(() => {

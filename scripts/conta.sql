@@ -286,3 +286,6 @@ create table if not exists daily_results (
 
 -- Meus consoles: as plataformas que a pessoa tem (pc, playstation, xbox, nintendo, mobile).
 alter table profile_settings add column if not exists platforms text[] not null default '{}';
+
+-- Gosto do jogador (configuração de /comecar): estilos que curte/dispensa, jogos amados e quando terminou/pulou.
+alter table profile_settings add column if not exists taste jsonb;

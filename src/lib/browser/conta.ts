@@ -5,6 +5,7 @@ import type { Provider } from "@/lib/conta/config";
 import { deleteAuthUser, signOutAuth } from "./authClient";
 import { listStore, setListFromCloud } from "./lista";
 import { clearGoals, syncGoals } from "./metas";
+import { syncTaste } from "./gosto";
 import { syncPlatforms } from "./plataformas";
 import { setCloudUser } from "./nuvem";
 import { recentStore, setRecentFromCloud } from "./vistos";
@@ -97,6 +98,7 @@ export async function loadConta(): Promise<void> {
     setCloudUser(user.email);
     await syncGoals(firstLogin);
     await syncPlatforms();
+    await syncTaste();
   } catch {
     // Sem sincronizar agora: as mudanças ficam no navegador e entram no próximo 1º login.
     setCloudUser(null);
