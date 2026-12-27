@@ -20,7 +20,7 @@ export default async function MatchPage() {
   return (
     <div className="pt-8">
       <div className="text-center">
-        <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Match de jogos</h1>
+        <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Match de jogos</h1>
         <p className="mx-auto mt-2 max-w-xl text-zinc-400">
           Para a direita, vai para a sua lista. Para a esquerda, fica para depois. No fim, você ganha uma lista de jogos parecidos com os que curtiu.
         </p>

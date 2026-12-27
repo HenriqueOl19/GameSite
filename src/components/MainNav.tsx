@@ -20,17 +20,24 @@ const byName = (source: StyleSource) =>
   );
 
 const itemClass = (active: boolean) =>
-  `relative rounded-md px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+  `group/item relative rounded-md py-2 pl-6 pr-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
     active ? "text-white" : "text-zinc-300 hover:text-white"
   }`;
 
-function ActiveBar({ show }: { show: boolean }) {
-  return show ? (
+/** Cursor ▶ de menu de jogo: pisca fixo no item da página atual; nos outros, aparece sob o mouse, no foco ou aberto. */
+function MenuCursor({ active, open = false }: { active: boolean; open?: boolean }) {
+  const state = active
+    ? "animate-cursor"
+    : open
+      ? "opacity-100"
+      : "opacity-0 group-hover/item:opacity-100 group-hover/item:animate-cursor group-focus-visible/item:opacity-100";
+  return (
     <span
+      data-cursor
       aria-hidden="true"
-      className="bg-brand-gradient absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full"
+      className={`font-pixel absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-cyan-400 before:content-['▶'] ${state}`}
     />
-  ) : null;
+  );
 }
 
 function Chevron({ open }: { open: boolean }) {
@@ -54,7 +61,7 @@ function MenuButton({ label, open, active, controls, onClick, buttonRef }: { lab
     >
       {label}
       <Chevron open={open} />
-      <ActiveBar show={active} />
+      <MenuCursor active={active} open={open} />
     </button>
   );
 }
@@ -239,7 +246,7 @@ export function MainNav() {
         >
           Minha lista
           <WishlistDealBadge />
-          <ActiveBar show={myListActive} />
+          <MenuCursor active={myListActive} />
         </Link>
       </div>
     </nav>

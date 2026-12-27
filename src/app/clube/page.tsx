@@ -35,7 +35,7 @@ export default async function ClubePage() {
   const r = await load();
   return (
     <div className="pt-8">
-      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Clube do jogo do mês</h1>
+      <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Clube do jogo do mês</h1>
       <p className="mt-2 max-w-2xl text-zinc-400">Todo mês a comunidade joga o mesmo jogo, conversa a cada semana e vota no próximo.</p>
       {r === "off" ? (
         <p className="mt-6 text-zinc-300">O clube ainda não está disponível.</p>

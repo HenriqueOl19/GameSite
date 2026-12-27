@@ -3,10 +3,10 @@ import { Bricolage_Grotesque, Pixelify_Sans, Silkscreen } from "next/font/google
 import { AccountSync } from "@/components/AccountSync";
 import { LoginErrorToast } from "@/components/LoginErrorToast";
 import { CompareBar } from "@/components/CompareBar";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
 import { SaveToast } from "@/components/SaveToast";
+import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeToast } from "@/components/conquistas/BadgeToast";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { WishlistDealsBanner } from "@/components/WishlistDeals";
@@ -53,16 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <WishlistDealsBanner />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">{children}</main>
-        <footer className="border-t border-white/5 py-6 text-center text-xs text-zinc-500">
-          Dados de jogos fornecidos pelo{" "}
-          <a href="https://www.igdb.com" className="underline hover:text-zinc-300" target="_blank" rel="noreferrer">
-            IGDB
-          </a>
-          .{" "}·{" "}
-          <Link href="/privacidade" className="underline hover:text-zinc-300">
-            Privacidade
-          </Link>
-        </footer>
+        <SiteFooter />
         <CompareBar />
         <AccountSync />
         <LoginErrorToast />

@@ -176,7 +176,7 @@ export default async function CompararPage({ searchParams }: Props) {
     return (
       <div className="pt-8">
         {!failed && <CompareSync items={[]} />}
-        <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Comparar jogos</h1>
+        <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Comparar jogos</h1>
         {failed ? (
           <p className="mt-8 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
         ) : (
@@ -234,7 +234,7 @@ export default async function CompararPage({ searchParams }: Props) {
   return (
     <div className="pt-8">
       {!failed && <CompareSync items={syncItems(games)} />}
-      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Comparar jogos</h1>
+      <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Comparar jogos</h1>
       <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
         <table className="w-full min-w-[40rem] border-collapse text-sm">
           <thead>

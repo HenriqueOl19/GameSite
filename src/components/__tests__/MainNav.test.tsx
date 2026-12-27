@@ -53,6 +53,9 @@ describe("MainNav", () => {
     const { unmount } = render(<MainNav />);
     expect(screen.getByRole("button", { name: "Descobrir" })).toHaveAttribute("data-active", "true");
     expect(screen.getByRole("button", { name: "Comunidade" })).not.toHaveAttribute("data-active");
+    // O cursor ▶ pisca fixo no grupo da página atual; nos outros, só aparece sob o mouse.
+    expect(screen.getByRole("button", { name: "Descobrir" }).querySelector("[data-cursor]")).toHaveClass("animate-cursor");
+    expect(screen.getByRole("button", { name: "Comunidade" }).querySelector("[data-cursor]")).toHaveClass("opacity-0");
     fireEvent.click(screen.getByRole("button", { name: "Descobrir" }));
     expect(screen.getByRole("link", { name: /Em alta/ })).toHaveAttribute("aria-current", "page");
     unmount();

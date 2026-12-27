@@ -7,7 +7,8 @@ import type { StorePrice } from "@/lib/precos/types";
 import { MyList } from "../MyList";
 import { WishlistDealBadge, WishlistDealsBanner } from "../WishlistDeals";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+const nav = vi.hoisted(() => ({ path: "/em-alta" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 
 const game = (slug: string): GameSummary => ({ id: slug.length, slug, name: slug.toUpperCase(), coverUrl: null, year: 2020, rating: 80, genres: [], platformFamilies: [] });
 const price = (store: StorePrice["store"], label: string, final: number, initial: number): StorePrice => ({
@@ -82,6 +83,19 @@ describe("aviso de promoção da lista de desejos", () => {
     render(<WishlistDealsBanner />);
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("na home não aparece: lá o Cris já dá o recado", async () => {
+    stubPrices({ "d4-hades": [price("steam", "Steam", 2500, 10000)] });
+    save("d4-hades", "desejo");
+    nav.path = "/";
+    try {
+      render(<WishlistDealsBanner />);
+      await new Promise((r) => setTimeout(r, 20));
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      nav.path = "/em-alta";
+    }
   });
 
   it("sem lista de desejos não busca nada", async () => {

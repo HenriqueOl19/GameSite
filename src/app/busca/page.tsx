@@ -52,7 +52,7 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <div className="pt-8">
-      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">
+      <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">
         {f.q ? `Resultados para “${f.q}”` : "Buscar jogos"}
       </h1>
       <SearchFiltersForm filters={f} now={now} />
