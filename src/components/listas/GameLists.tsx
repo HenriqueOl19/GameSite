@@ -22,8 +22,7 @@ export function GameLists({ slug, gameName }: { slug: string; gameName: string }
   return (
     <section aria-labelledby="aparece-listas" className="mt-12">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="aparece-listas" className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-          <span aria-hidden="true" className="save-gem" />
+        <h2 id="aparece-listas" className="tab">
           Aparece nas listas
         </h2>
         <Link href="/listas/nova" className="text-sm font-semibold text-cyan-200 hover:text-white">

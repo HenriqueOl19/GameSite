@@ -72,8 +72,7 @@ export default async function SharedListPage({ searchParams }: Props) {
         const id = `grupo-${s}`;
         return (
           <section key={s} aria-labelledby={id} className="mt-10">
-            <h2 id={id} className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-              <span aria-hidden="true" className="save-gem" />
+            <h2 id={id} className="mb-4 tab">
               {label} ({group.length})
             </h2>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">

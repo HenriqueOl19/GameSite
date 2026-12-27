@@ -185,8 +185,7 @@ export default async function GamePage({ params }: Props) {
 
       {hasMedia && (
         <section className="mt-12">
-          <h2 className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-            <span aria-hidden="true" className="save-gem" />
+          <h2 className="mb-4 tab">
             Trailers e imagens
           </h2>
           <VideoTabs videos={game.videos} gameName={game.name} />
