@@ -74,6 +74,12 @@ describe("getEmAlta", () => {
     expect(games[0]).toBe(games[games.length - 1]);
   });
 
+  it("com vários consoles, o jogo precisa estar em pelo menos um deles", async () => {
+    mockRanking([1, 2, 3]);
+    await getEmAlta(21, NOW, ["pc", "nintendo"]);
+    expect(bodyFor("games")).toContain("(platforms = (6,14,3) | platforms.platform_family = 5)");
+  });
+
   it("pede a popularidade do tipo 3 em ordem decrescente", async () => {
     mockRanking([1, 2, 3]);
     await getEmAlta(21, NOW);

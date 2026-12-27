@@ -7,6 +7,9 @@ vi.mock("@/components/FollowButton", () => ({
   FollowButton: ({ game, variant }: { game: { name: string }; variant: string }) => <button type="button">{`${variant}:${game.name}`}</button>,
 }));
 
+const getMyConsoles = vi.fn(async () => [] as string[]);
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../calendario/page";
 
 const game = (slug: string, release: object) => ({ id: slug.length, slug, name: slug.toUpperCase(), coverUrl: `https://img/${slug}.jpg`, year: 2027, rating: null, genres: [], platformFamilies: ["pc"], release });
@@ -23,7 +26,7 @@ beforeEach(() => {
 describe("/lancamentos/calendario", () => {
   it("meses com os dias, jogos sem dia e 'Mais para frente', cada um com 'Me avise'", async () => {
     render(await Page({ searchParams: Promise.resolve({ plataforma: "pc" }) }));
-    expect(getCalendario).toHaveBeenCalledWith(expect.any(Date), "pc");
+    expect(getCalendario).toHaveBeenCalledWith(expect.any(Date), ["pc"]);
     expect(screen.getByRole("heading", { level: 1, name: "Calendário de lançamentos" })).toBeInTheDocument();
     const jan = screen.getByRole("region", { name: "Janeiro de 2027" });
     const dia = within(jan).getByRole("listitem", { name: "8 de janeiro, sex" });

@@ -36,4 +36,14 @@ describe("filtros da página do estilo", () => {
     expect(activeChips("/e", "em-alta", parseFilters({}, NOW))).toEqual([]);
     expect(activeChips("/e", "em-alta", parseFilters({ duracao: "20" }, NOW))).toEqual([{ label: "Até 20 h", href: "/e?ordem=em-alta" }]);
   });
+
+  it("com os consoles da pessoa, a etiqueta 'Seus consoles' leva a todas as plataformas", () => {
+    const f = { ...parseFilters({ nota: "80" }, NOW), mine: ["playstation" as const, "nintendo" as const] };
+    const chips = activeChips("/estilo/rpg", "melhores", f);
+    expect(chips.map((c) => c.label)).toEqual(["Seus consoles", "Nota 80+"]);
+    expect(chips[0].href).toBe("/estilo/rpg?ordem=melhores&plataforma=todas&nota=80");
+    const todas = { ...parseFilters({ plataforma: "todas" }, NOW), mine: ["playstation" as const] };
+    expect(activeChips("/estilo/rpg", "melhores", todas)).toEqual([]);
+    expect(styleHref("/estilo/rpg", "melhores", todas)).toBe("/estilo/rpg?ordem=melhores&plataforma=todas");
+  });
 });

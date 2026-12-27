@@ -5,6 +5,9 @@ import type { StorePrice } from "@/lib/precos/types";
 const getPromocoes = vi.fn();
 vi.mock("@/lib/precos/promocoes", () => ({ getPromocoes: () => getPromocoes() }));
 
+const getMyConsoles = vi.fn(async () => [] as string[]);
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../page";
 
 const game = (id: number, slug: string, name: string) => ({ id, slug, name, coverUrl: null, year: 2020, rating: 80, genres: [], platformFamilies: [] });
@@ -47,6 +50,16 @@ describe("/promocoes", () => {
     expect(screen.getByRole("link", { name: "Menor preço" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Maior desconto" })).toHaveAttribute("href", "/promocoes?plataforma=xbox");
     expect(screen.getByRole("link", { name: /PC/ })).toHaveAttribute("href", "/promocoes?plataforma=pc&ordem=preco");
+  });
+
+  it("com consoles escolhidos, mostra só as lojas deles e 'Todas' mantém a escolha na ordem", async () => {
+    getMyConsoles.mockResolvedValueOnce(["xbox"]);
+    await renderPage();
+    expect(screen.getByText("1 jogo em promoção")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Meus consoles" })).toHaveAttribute("aria-current", "page");
+    getMyConsoles.mockResolvedValueOnce(["xbox"]);
+    await renderPage({ plataforma: "todas" });
+    expect(screen.getAllByRole("link", { name: "Menor preço" }).at(-1)).toHaveAttribute("href", "/promocoes?plataforma=todas&ordem=preco");
   });
 
   it("sem promoções avisa", async () => {

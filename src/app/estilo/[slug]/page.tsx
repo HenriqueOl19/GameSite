@@ -8,8 +8,8 @@ import { getJogosDoEstilo, type StylePage, type StyleSort } from "@/lib/catalog/
 import { filtersToParams, parseFilters } from "@/lib/catalog/filtros";
 import { activeChips, styleHref } from "@/lib/catalog/filtrosEstilo";
 import { getStyle } from "@/lib/catalog/styles";
+import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 
-export const revalidate = 86400;
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -47,7 +47,12 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
   const basePath = `/estilo/${style.slug}`;
   const now = new Date();
   // Os mesmos filtros da busca; "ordem" e "pagina" são da página do estilo, e o estilo é o da página.
-  const filters = { ...parseFilters({ ...query, ordem: undefined, pagina: undefined }, now), q: "", style: null };
+  const filters = {
+    ...parseFilters({ ...query, ordem: undefined, pagina: undefined }, now),
+    q: "",
+    style: null,
+    mine: await getMyConsoles(),
+  };
   const filterQuery = filtersToParams({ ...filters, sort: "populares" });
   const filtered = activeChips(basePath, sort, filters).length > 0;
 
@@ -80,7 +85,7 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
                 “Em alta agora” só olha os lançamentos recentes. Experimente “Mais bem avaliados” ou “Lançamentos”, que olham todos os anos.
               </p>
             )}
-            <Link href={`${basePath}?ordem=${sort}`} className="mt-3 inline-block text-sm font-semibold text-cyan-300 hover:text-cyan-200">
+            <Link href={`${basePath}?ordem=${sort}${filters.mine.length > 0 ? "&plataforma=todas" : ""}`} className="mt-3 inline-block text-sm font-semibold text-cyan-300 hover:text-cyan-200">
               Limpar filtros
             </Link>
           </div>

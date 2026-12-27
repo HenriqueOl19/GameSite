@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const explorarJogos = vi.fn();
 vi.mock("@/lib/catalog/catalog", () => ({ explorarJogos: (f: unknown) => explorarJogos(f) }));
 
+const getMyConsoles = vi.fn();
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../page";
 
 const renderPage = async (searchParams: Record<string, string>) =>
@@ -13,6 +16,7 @@ const game = (id: number, name: string) => ({ id, slug: `j${id}`, name, coverUrl
 
 beforeEach(() => {
   explorarJogos.mockReset().mockResolvedValue({ games: [game(1, "Hades")], hasMore: false });
+  getMyConsoles.mockReset().mockResolvedValue([]);
 });
 
 describe("página de busca com filtros", () => {
@@ -91,5 +95,31 @@ describe("página de busca com filtros", () => {
   it("sorteio sem resultado mostra o aviso", async () => {
     await renderPage({ plataforma: "pc", surpresa: "vazio" });
     expect(screen.getByRole("status")).toHaveTextContent("Nenhum jogo para sortear com esses filtros.");
+  });
+
+  it("com consoles salvos, busca só neles e a etiqueta 'Seus consoles' leva a todas", async () => {
+    getMyConsoles.mockResolvedValue(["playstation", "nintendo"]);
+    await renderPage({ nota: "80" });
+    expect(explorarJogos).toHaveBeenCalledWith(expect.objectContaining({ mine: ["playstation", "nintendo"], allPlatforms: false }));
+    expect(screen.getByRole("link", { name: "Remover filtro: Seus consoles" })).toHaveAttribute("href", "/busca?plataforma=todas&nota=80");
+    const select = screen.getByRole("combobox", { name: "Plataforma" });
+    expect(select).toHaveValue("");
+    expect(screen.getByRole("option", { name: "Meus consoles" })).toHaveValue("");
+    expect(screen.getByRole("option", { name: "Todas" })).toHaveValue("todas");
+    expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute("href", "/busca?plataforma=todas");
+  });
+
+  it("com 'todas', mostra todas as plataformas e sem a etiqueta dos consoles", async () => {
+    getMyConsoles.mockResolvedValue(["playstation"]);
+    await renderPage({ plataforma: "todas" });
+    expect(explorarJogos).toHaveBeenCalledWith(expect.objectContaining({ allPlatforms: true }));
+    expect(screen.queryByRole("link", { name: "Remover filtro: Seus consoles" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Plataforma" })).toHaveValue("todas");
+  });
+
+  it("sem consoles salvos, o seletor só tem 'Todas' vazio", async () => {
+    await renderPage({});
+    expect(screen.queryByRole("option", { name: "Meus consoles" })).toBeNull();
+    expect(screen.getByRole("option", { name: "Todas" })).toHaveValue("");
   });
 });

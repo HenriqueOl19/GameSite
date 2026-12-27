@@ -4,9 +4,10 @@ import { GameGrid } from "@/components/GameGrid";
 import { SearchFiltersForm } from "@/components/SearchFiltersForm";
 import { SurpriseLink } from "@/components/SurpriseLink";
 import { explorarJogos } from "@/lib/catalog/catalog";
-import { filtersToParams, parseFilters, type SearchFilters, FRIENDS_LABEL } from "@/lib/catalog/filtros";
+import { filtersToParams, parseFilters, usesMyConsoles, type SearchFilters, FRIENDS_LABEL } from "@/lib/catalog/filtros";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { searchStyles } from "@/lib/catalog/styles";
+import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 import type { GameSummary } from "@/lib/catalog/types";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -25,6 +26,7 @@ const href = (f: SearchFilters, overrides: Partial<SearchFilters> = {}) => {
 function activeChips(f: SearchFilters): { label: string; href: string }[] {
   const chips: { label: string; href: string }[] = [];
   if (f.platform) chips.push({ label: PLATFORM_LABEL[f.platform], href: href(f, { platform: null }) });
+  else if (usesMyConsoles(f)) chips.push({ label: "Seus consoles", href: href(f, { allPlatforms: true }) });
   if (f.style) chips.push({ label: f.style.name, href: href(f, { style: null }) });
   if (f.from !== null) chips.push({ label: `De ${f.from}`, href: href(f, { from: null }) });
   if (f.to !== null) chips.push({ label: `Até ${f.to}`, href: href(f, { to: null }) });
@@ -39,7 +41,7 @@ function activeChips(f: SearchFilters): { label: string; href: string }[] {
 export default async function SearchPage({ searchParams }: Props) {
   const now = new Date();
   const params = await searchParams;
-  const f = parseFilters(params, now);
+  const f = { ...parseFilters(params, now), mine: await getMyConsoles() };
   const surpriseEmpty = params.surpresa === "vazio";
   const styles = f.q.length >= 2 ? searchStyles(f.q, 10) : [];
   let result: { games: GameSummary[]; hasMore: boolean } | null;

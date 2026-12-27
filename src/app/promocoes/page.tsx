@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GameCard } from "@/components/GameCard";
 import { PlatformFilter } from "@/components/PlatformFilter";
-import { parsePlatform, platformSlug } from "@/lib/catalog/platforms";
+import { platformSlug } from "@/lib/catalog/platforms";
+import { ALL_PLATFORMS_PARAM, resolvePlatforms } from "@/lib/plataformas/consoles";
+import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 import { formatBRL } from "@/lib/precos/formato";
 import { getPromocoes } from "@/lib/precos/promocoes";
 import { DEAL_SORTS, filterDeals, type DealSort } from "@/lib/precos/promocoesFiltro";
@@ -21,15 +23,17 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default async function PromocoesPage({ searchParams }: Props) {
   const sp = await searchParams;
-  const platform = parsePlatform(sp.plataforma);
+  const mine = await getMyConsoles();
+  const { families, active } = resolvePlatforms(sp.plataforma, mine);
   const ordem = first(sp.ordem);
   const sort: DealSort = (DEAL_SORTS as string[]).includes(ordem ?? "") ? (ordem as DealSort) : "desconto";
   const all = await getPromocoes();
-  const deals = filterDeals(all, platform, sort);
+  const deals = filterDeals(all, families, sort);
 
   const sortHref = (s: DealSort) => {
     const p = new URLSearchParams();
-    if (platform) p.set("plataforma", platformSlug(platform));
+    if (active === "todas" && mine.length > 0) p.set("plataforma", ALL_PLATFORMS_PARAM);
+    else if (active !== "todas" && active !== "meus") p.set("plataforma", platformSlug(active));
     if (s !== "desconto") p.set("ordem", s);
     const q = p.toString();
     return q ? `/promocoes?${q}` : "/promocoes";
@@ -43,7 +47,7 @@ export default async function PromocoesPage({ searchParams }: Props) {
           Jogos populares com desconto nas lojas brasileiras. Preços atualizados a cada 6 horas; podem mudar.
         </p>
       </header>
-      <PlatformFilter basePath="/promocoes" active={platform} extraQuery={sort !== "desconto" ? `ordem=${sort}` : ""} />
+      <PlatformFilter basePath="/promocoes" active={active} mine={mine} extraQuery={sort !== "desconto" ? `ordem=${sort}` : ""} />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-zinc-400">
           {deals.length === 1 ? "1 jogo em promoção" : `${deals.length} jogos em promoção`}

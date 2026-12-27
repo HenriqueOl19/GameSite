@@ -92,6 +92,12 @@ describe("filterDeals", () => {
     expect(filterDeals(deals, "nintendo", "desconto")).toEqual([]);
   });
 
+  it("vários consoles: só as lojas deles, com a melhor oferta entre elas", () => {
+    const mine = filterDeals(deals, ["playstation", "xbox"], "desconto");
+    expect(mine.map((d) => [d.game.slug, d.best.store])).toEqual([["a", "playstation"], ["b", "xbox"]]);
+    expect(filterDeals(deals, [], "desconto")).toHaveLength(3);
+  });
+
   it("todas: maior desconto primeiro, ou menor preço primeiro", () => {
     expect(filterDeals(deals, null, "desconto").map((d) => d.game.slug)).toEqual(["a", "c", "b"]);
     expect(filterDeals(deals, null, "preco").map((d) => [d.game.slug, d.best.final])).toEqual([["b", 1000], ["a", 2000], ["c", 9000]]);

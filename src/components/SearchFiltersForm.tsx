@@ -27,8 +27,9 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="f-plataforma" className={label}>Plataforma</label>
-          <select id="f-plataforma" name="plataforma" defaultValue={f.platform ? platformSlug(f.platform) : ""} className={field}>
-            <option value="">Todas</option>
+          <select id="f-plataforma" name="plataforma" defaultValue={f.platform ? platformSlug(f.platform) : f.allPlatforms && f.mine.length > 0 ? "todas" : ""} className={field}>
+            {f.mine.length > 0 && <option value="">Meus consoles</option>}
+            <option value={f.mine.length > 0 ? "todas" : ""}>Todas</option>
             {PLATFORM_FAMILIES.map((p) => (
               <option key={p} value={platformSlug(p)}>{PLATFORM_LABEL[p]}</option>
             ))}
@@ -119,7 +120,7 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
         <button type="submit" className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
           Buscar
         </button>
-        <Link href="/busca" className="text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
+        <Link href={f.mine.length > 0 ? "/busca?plataforma=todas" : "/busca"} className="text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
           Limpar filtros
         </Link>
       </div>

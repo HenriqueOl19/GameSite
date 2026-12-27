@@ -21,8 +21,9 @@ export function StyleFilters({ styleName, basePath, sort, filters: f, now }: Pro
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label htmlFor="ef-plataforma" className={label}>Plataforma</label>
-              <select id="ef-plataforma" name="plataforma" defaultValue={f.platform ? platformSlug(f.platform) : ""} className={field}>
-                <option value="">Todas</option>
+              <select id="ef-plataforma" name="plataforma" defaultValue={f.platform ? platformSlug(f.platform) : f.allPlatforms && f.mine.length > 0 ? "todas" : ""} className={field}>
+                {f.mine.length > 0 && <option value="">Meus consoles</option>}
+                <option value={f.mine.length > 0 ? "todas" : ""}>Todas</option>
                 {PLATFORM_FAMILIES.map((p) => (
                   <option key={p} value={platformSlug(p)}>{PLATFORM_LABEL[p]}</option>
                 ))}
@@ -88,7 +89,7 @@ export function StyleFilters({ styleName, basePath, sort, filters: f, now }: Pro
               Aplicar filtros
             </button>
             {chips.length > 0 && (
-              <Link href={`${basePath}?ordem=${sort}`} className="text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
+              <Link href={`${basePath}?ordem=${sort}${f.mine.length > 0 ? "&plataforma=todas" : ""}`} className="text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
                 Limpar filtros
               </Link>
             )}
