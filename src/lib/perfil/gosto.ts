@@ -1,4 +1,4 @@
-import { getStyle } from "@/lib/catalog/styles";
+import { STYLES, getStyle } from "@/lib/catalog/styles";
 
 /** Jogo marcado como "já amei" na configuração do jogador. */
 export type LovedGame = { id: number; slug: string; name: string; coverUrl: string | null };
@@ -12,9 +12,18 @@ export type Gosto = {
   feitoEm: number | null;
   /** Quando pulou a configuração (ms). */
   puladoEm: number | null;
+  /** Jogos marcados como "não curti" (slugs, os mais recentes no fim). */
+  naoCurti: string[];
+  /** Quantos jogos de cada estilo (slug de gênero) a pessoa já marcou como "não curti". */
+  rejeicoes: Record<string, number>;
+  /** Estilos que a pessoa preferiu continuar vendo quando o site perguntou. */
+  mantidos: string[];
 };
 
-export const EMPTY_GOSTO: Gosto = { gosta: [], evita: [], amados: [], feitoEm: null, puladoEm: null };
+export const EMPTY_GOSTO: Gosto = { gosta: [], evita: [], amados: [], feitoEm: null, puladoEm: null, naoCurti: [], rejeicoes: {}, mantidos: [] };
+export const MAX_NAO_CURTI = 300;
+/** Com quantos "não curti" do mesmo estilo o site pergunta se é para dispensar o estilo. */
+export const REJECTS_TO_ASK = 3;
 export const MAX_AMADOS = 12;
 /** Quem pula volta a ver a configuração depois destes dias. */
 export const SKIP_DAYS = 7;
@@ -74,8 +83,36 @@ export function parseGosto(raw: unknown): Gosto | null {
     amados: lovedList(raw.amados),
     feitoEm: time(raw.feitoEm),
     puladoEm: time(raw.puladoEm),
+    naoCurti: Array.isArray(raw.naoCurti)
+      ? [...new Set(raw.naoCurti.filter((s): s is string => typeof s === "string" && SLUG.test(s)))].slice(-MAX_NAO_CURTI)
+      : [],
+    rejeicoes: isRecord(raw.rejeicoes)
+      ? Object.fromEntries(
+          Object.entries(raw.rejeicoes).filter(([k, n]) => getStyle(k) !== undefined && Number.isInteger(n) && (n as number) > 0 && (n as number) < 10_000),
+        ) as Record<string, number>
+      : {},
+    mantidos: styleList(raw.mantidos),
   };
 }
+
+const GENRE_SLUG = new Map(STYLES.filter((s) => s.source === "genre").map((s) => [s.name, s.slug]));
+
+/**
+ * "Não curti" num jogo: ele entra em naoCurti e conta para os estilos dele. Devolve o estilo a perguntar
+ * ("quer dispensar?") quando chega a REJECTS_TO_ASK e a pessoa ainda não decidiu sobre ele.
+ */
+export function rejectGame(g: Gosto, game: { slug: string; genres: string[] }): { gosto: Gosto; ask: string | null } {
+  const naoCurti = [...g.naoCurti.filter((s) => s !== game.slug), game.slug].slice(-MAX_NAO_CURTI);
+  const rejeicoes = { ...g.rejeicoes };
+  const styles = [...new Set(game.genres.map((n) => GENRE_SLUG.get(n)).filter((s): s is string => !!s))];
+  for (const slug of styles) rejeicoes[slug] = (rejeicoes[slug] ?? 0) + 1;
+  const decided = new Set([...g.gosta, ...g.evita, ...g.mantidos]);
+  const ask = styles.find((s) => rejeicoes[s] >= REJECTS_TO_ASK && !decided.has(s)) ?? null;
+  return { gosto: { ...g, naoCurti, rejeicoes }, ask };
+}
+
+/** A pessoa quer continuar vendo o estilo: o site não pergunta mais. */
+export const keepStyle = (g: Gosto, slug: string): Gosto => (g.mantidos.includes(slug) ? g : { ...g, mantidos: [...g.mantidos, slug] });
 
 export const serializeGosto = (g: Gosto) => ({ v: 1, ...g });
 

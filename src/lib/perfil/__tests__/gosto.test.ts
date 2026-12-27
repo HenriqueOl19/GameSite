@@ -5,7 +5,10 @@ import {
   MAX_AMADOS,
   ONBOARDING_STYLES,
   SKIP_DAYS,
+  REJECTS_TO_ASK,
   isBot,
+  keepStyle,
+  rejectGame,
   parseGosto,
   safeReturnPath,
   serializeGosto,
@@ -27,7 +30,12 @@ describe("perfil de gosto", () => {
       feitoEm: 123,
       puladoEm: "ontem",
     };
-    expect(parseGosto(raw)).toEqual({ gosta: ["rpg"], evita: ["terror"], amados: [game(1)], feitoEm: 123, puladoEm: null });
+    expect(parseGosto(raw)).toEqual({ ...EMPTY_GOSTO, gosta: ["rpg"], evita: ["terror"], amados: [game(1)], feitoEm: 123 });
+    expect(parseGosto({ v: 1, naoCurti: ["fifa", "Ruim!"], rejeicoes: { esporte: 2, x: 4, rpg: -1 }, mantidos: ["luta", "x"] })).toMatchObject({
+      naoCurti: ["fifa"],
+      rejeicoes: { esporte: 2 },
+      mantidos: ["luta"],
+    });
     expect(parseGosto({ v: 2 })).toBeNull();
     expect(parseGosto("lixo")).toBeNull();
   });
@@ -80,5 +88,32 @@ describe("perfil de gosto", () => {
   it("os estilos sugeridos existem", () => {
     expect(ONBOARDING_STYLES.length).toBeGreaterThanOrEqual(16);
     for (const slug of ONBOARDING_STYLES) expect(getStyle(slug), slug).toBeDefined();
+  });
+
+  it("'não curti': o jogo sai e, no 3º do mesmo estilo, pergunta se quer dispensar o estilo", () => {
+    const fifa = (n: number) => ({ slug: `fifa-${n}`, genres: ["Esporte", "Simulador"] });
+    let r = rejectGame(EMPTY_GOSTO, fifa(1));
+    expect(r.gosto.naoCurti).toEqual(["fifa-1"]);
+    expect(r.ask).toBeNull();
+    r = rejectGame(r.gosto, fifa(2));
+    expect(r.ask).toBeNull();
+    r = rejectGame(r.gosto, fifa(3));
+    expect(REJECTS_TO_ASK).toBe(3);
+    expect(r.ask).toBe("esporte");
+    expect(r.gosto.rejeicoes).toEqual({ esporte: 3, simulador: 3 });
+  });
+
+  it("não pergunta de estilo curtido, já dispensado ou que a pessoa quis manter", () => {
+    const g = { ...EMPTY_GOSTO, gosta: ["esporte"], rejeicoes: { esporte: 5, simulador: 5, luta: 5 }, evita: ["simulador"], mantidos: ["luta"] };
+    expect(rejectGame(g, { slug: "x", genres: ["Esporte", "Simulador", "Luta"] }).ask).toBeNull();
+    expect(keepStyle(EMPTY_GOSTO, "luta").mantidos).toEqual(["luta"]);
+  });
+
+  it("guarda no máximo os últimos jogos dispensados, sem repetir", () => {
+    let g = EMPTY_GOSTO;
+    for (let i = 0; i < 400; i++) g = rejectGame(g, { slug: `j${i}`, genres: [] }).gosto;
+    g = rejectGame(g, { slug: "j399", genres: [] }).gosto;
+    expect(g.naoCurti).toHaveLength(300);
+    expect(g.naoCurti.at(-1)).toBe("j399");
   });
 });

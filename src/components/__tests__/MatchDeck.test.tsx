@@ -133,6 +133,23 @@ describe("Match de jogos", () => {
     vi.unstubAllGlobals();
   });
 
+  it("no resultado, 'Não curti' tira a sugestão e os já dispensados não viram carta", async () => {
+    act(() => gostoStore.set({ ...EMPTY_GOSTO, naoCurti: ["j1"] }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ suggestions: [{ game: { ...g(81), name: "Aventura Boa" }, reason: "Parecido com Jogo 2" }] })),
+    ));
+    render(<MatchDeck deck={DECK.slice(0, 6)} />);
+    for (let i = 0; i < 3; i++) {
+      expect(shown()).not.toBe("j1");
+      fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Ver jogos parecidos" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Não curti Aventura Boa" }));
+    expect(screen.queryByRole("link", { name: /Aventura Boa/ })).toBeNull();
+    expect(gostoStore.get()?.naoCurti).toEqual(["j1", "j81"]);
+    vi.unstubAllGlobals();
+  });
+
   it("com consoles marcados, só aparecem jogos que saem neles", () => {
     act(() => myPlatformsStore.set(["playstation"]));
     const deck = [{ ...g(1), platformFamilies: ["pc" as const] }, { ...g(2), platformFamilies: ["playstation" as const] }];

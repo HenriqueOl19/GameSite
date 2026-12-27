@@ -7,6 +7,7 @@ import { useMyPlatforms } from "@/lib/browser/plataformas";
 import type { GameSummary } from "@/lib/catalog/types";
 import { avoids } from "@/lib/perfil/sugestoes";
 import { GameRow } from "../GameRow";
+import { NaoCurtiButton, useNaoCurti } from "./NaoCurti";
 
 type Suggestion = { game: GameSummary; reason: string };
 const MAX = 12;
@@ -16,6 +17,7 @@ export function ParaVoceRow() {
   const gosto = useGosto();
   const list = useList();
   const mine = useMyPlatforms();
+  const { dismiss, prompt } = useNaoCurti();
   const [found, setFound] = useState<{ key: string; suggestions: Suggestion[] } | null>(null);
 
   const loved = gosto?.amados.map((a) => a.slug) ?? [];
@@ -42,6 +44,14 @@ export function ParaVoceRow() {
   }, [key]);
 
   if (!gosto || !found || found.key !== key) return null;
-  const shown = found.suggestions.filter((s) => !avoids(gosto, s.game)).slice(0, MAX);
-  return <GameRow title="Para você" games={shown.map((s) => s.game)} captions={shown.map((s) => s.reason)} />;
+  const shown = found.suggestions.filter((s) => !avoids(gosto, s.game) && !gosto.naoCurti.includes(s.game.slug)).slice(0, MAX);
+  return (
+    <GameRow
+      title="Para você"
+      games={shown.map((s) => s.game)}
+      captions={shown.map((s) => s.reason)}
+      notice={prompt}
+      actions={(game) => <NaoCurtiButton game={game} onClick={dismiss} />}
+    />
+  );
 }

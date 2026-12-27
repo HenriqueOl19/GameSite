@@ -49,7 +49,7 @@ export function Recommendations({ slugs }: { slugs: string[] }) {
         </p>
       </Shell>
     );
-  const games = state.key === key ? state.games : null;
+  const games = state.key === key && state.games ? state.games.filter((g) => !gosto?.naoCurti.includes(g.slug)) : null;
   if (games === null)
     return (
       <Shell>

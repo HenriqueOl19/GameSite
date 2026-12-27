@@ -1,7 +1,7 @@
 "use client";
 
 import { isRecord } from "@/lib/isRecord";
-import { EMPTY_GOSTO, parseGosto, serializeGosto, toggleLoved, toggleStyle, type Gosto, type LovedGame } from "@/lib/perfil/gosto";
+import { EMPTY_GOSTO, keepStyle, parseGosto, rejectGame, serializeGosto, toggleLoved, toggleStyle, type Gosto, type LovedGame } from "@/lib/perfil/gosto";
 import { createLocalStore } from "./localStore";
 import { cloud } from "./nuvem";
 
@@ -37,5 +37,17 @@ export async function syncTaste(): Promise<void> {
 
 export const toggleGostoStyle = (slug: string, list: "gosta" | "evita") => update((g) => toggleStyle(g, slug, list));
 export const toggleLovedGame = (game: LovedGame) => update((g) => toggleLoved(g, game));
+/** "Não curti": devolve o estilo a perguntar ("quer ver menos?"), se houver. */
+export function rejectGameAction(game: { slug: string; genres: string[] }): string | null {
+  let ask: string | null = null;
+  update((g) => {
+    const r = rejectGame(g, game);
+    ask = r.ask;
+    return r.gosto;
+  });
+  return ask;
+}
+export const keepStyleAction = (slug: string) => update((g) => keepStyle(g, slug));
+export const avoidStyleAction = (slug: string) => update((g) => (g.evita.includes(slug) ? g : toggleStyle(g, slug, "evita")));
 export const finishOnboarding = () => update((g) => ({ ...g, feitoEm: Date.now(), puladoEm: null }));
 export const skipOnboarding = () => update((g) => ({ ...g, puladoEm: Date.now() }));
