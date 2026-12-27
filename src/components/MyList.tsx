@@ -21,6 +21,7 @@ import type { StorePrice } from "@/lib/precos/types";
 import { RatingBadge } from "./GameCard";
 import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
+import { PlayerCardButton } from "./PlayerCardButton";
 import { SteamImport } from "./SteamImport";
 import { formatSteamTime } from "@/lib/browser/steam";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
@@ -566,6 +567,7 @@ export function MyList() {
             Conquistas
           </Link>
           <SteamImport />
+          <PlayerCardButton items={items} />
           <ShareListButton items={items} />
         </div>
       </div>
