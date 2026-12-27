@@ -41,3 +41,28 @@ export function rankTextResults<T extends TextRow>(term: string, searchRows: T[]
   all.sort((a, b) => a.tier - b.tier || b.pop - a.pop || a.order - b.order);
   return all.slice(0, limit).map((x) => x.row);
 }
+
+const startsWord = (term: string, row: TextRow) => {
+  const q = normalizeName(term);
+  const name = normalizeName(typeof row.name === "string" ? row.name : "");
+  return q !== "" && (name.startsWith(q) || name.includes(` ${q}`));
+};
+
+/** Avaliações mínimas para um nome achado contar como "a pessoa acertou o nome". */
+export const KNOWN_MIN_RATINGS = 20;
+
+/**
+ * Algum jogo conhecido tem uma palavra começando pelo texto? Sem isso, a pessoa provavelmente
+ * escreveu diferente do nome ("rezident evil" só acha um jogo obscuro com esse nome).
+ */
+export function hasKnownWordStart(term: string, rows: TextRow[]): boolean {
+  return rows.some((r) => startsWord(term, r) && typeof r.total_rating_count === "number" && r.total_rating_count >= KNOWN_MIN_RATINGS);
+}
+
+/** Junta os achados pelo som: depois dos nomes que começam exatamente pelo texto, antes do resto. */
+export function mergeSoundResults<T extends TextRow>(term: string, ranked: T[], bySound: T[]): T[] {
+  const q = normalizeName(term);
+  const exact = ranked.filter((r) => normalizeName(typeof r.name === "string" ? r.name : "").startsWith(q));
+  const rest = ranked.filter((r) => !exact.includes(r));
+  return [...exact, ...bySound, ...rest];
+}

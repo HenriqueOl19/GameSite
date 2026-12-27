@@ -454,7 +454,7 @@ describe("buscarJogos", () => {
   });
 
   it("escapa o termo e aplica os filtros comuns nas duas consultas", async () => {
-    igdbQuery.mockResolvedValue([{ id: 1, slug: "elden-ring", name: "Elden Ring" }]);
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "elden-ring", name: "Elden Ring", total_rating_count: 5000 }]);
     const res = await buscarJogos('elden "ring');
     const bodies = igdbQuery.mock.calls.map((c) => c[1] as string);
     expect(bodies[0]).toContain('search "elden ring";');
@@ -473,6 +473,51 @@ describe("buscarJogos", () => {
     const res = await buscarJogos("hollo");
     expect(res).toHaveLength(8);
     expect(res[0].slug).toBe("hk-1");
+  });
+
+  it("busca por som: sem nome começando pelo texto, acha pelo som e põe na frente (ioei → Ghost of Yōtei)", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "popularity_primitives") return [];
+      if (body.startsWith("search")) return [{ id: 70, slug: "boieiro", name: "Boieiro", total_rating_count: 3 }];
+      if (body.includes("name ~")) return [];
+      if (body.startsWith("fields id,name,total_rating_count;"))
+        return [
+          { id: 1, name: "Ghost of Yōtei", total_rating_count: 900 },
+          { id: 2, name: "Hades", total_rating_count: 3000 },
+        ];
+      if (body.includes("where id = (1)")) return [{ id: 1, slug: "ghost-of-yotei", name: "Ghost of Yōtei" }];
+      return [];
+    });
+    const res = await buscarJogos("ioei");
+    expect(res.map((g) => g.slug)).toEqual(["ghost-of-yotei", "boieiro"]);
+  });
+
+  it("se só jogos quase sem avaliações começam pelo texto, também procura pelo som", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "popularity_primitives") return [];
+      if (body.startsWith("search")) return [{ id: 70, slug: "rezident", name: "Rezident Evil: It Is Escape", total_rating_count: 1 }];
+      if (body.includes("name ~")) return [];
+      if (body.startsWith("fields id,name,total_rating_count;")) return [{ id: 3, name: "Resident Evil", total_rating_count: 900 }];
+      if (body.includes("where id = (3)")) return [{ id: 3, slug: "resident-evil", name: "Resident Evil" }];
+      return [];
+    });
+    const res = await buscarJogos("rezident evil");
+    expect(res.map((g) => g.slug)).toEqual(["rezident", "resident-evil"]);
+  });
+
+  it("com nome começando pelo texto, não procura pelo som", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "hades", name: "Hades", total_rating_count: 3000 }]);
+    await buscarJogos("hades");
+    expect(igdbQuery.mock.calls.some((c) => String(c[1]).startsWith("fields id,name,total_rating_count;"))).toBe(false);
+  });
+
+  it("se a busca por som falhar, fica com a busca normal", async () => {
+    igdbQuery.mockImplementation(async (_e: string, body: string) => {
+      if (body.startsWith("search")) return [{ id: 70, slug: "boieiro", name: "Boieiro" }];
+      if (body.includes("name ~")) return [];
+      throw new Error("IGDB");
+    });
+    expect((await buscarJogos("ioei")).map((g) => g.slug)).toEqual(["boieiro"]);
   });
 
   it("se uma das consultas falhar, usa a outra", async () => {

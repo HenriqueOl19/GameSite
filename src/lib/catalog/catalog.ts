@@ -1,5 +1,6 @@
 import "server-only";
-import { nameContainsQuery, POPULARITY_FIELD, rankTextResults, type TextRow } from "./buscaTexto";
+import { hasKnownWordStart, mergeSoundResults, nameContainsQuery, POPULARITY_FIELD, rankTextResults, type TextRow } from "./buscaTexto";
+import { matchBySound, type SoundEntry } from "./buscaSom";
 import { igdbQuery } from "@/lib/igdb/client";
 import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
 import { escapeApicalypse } from "@/lib/igdb/escape";
@@ -636,7 +637,67 @@ async function textSearch(term: string, where: string, limit: number): Promise<T
     igdbQuery<TextRow>("games", nameContainsQuery(term, GAME_SUMMARY_FIELDS, where, limit), { revalidate: REVALIDATE.search }),
   ]);
   if (bySearch.status === "rejected" && byName.status === "rejected") throw bySearch.reason;
-  return rankTextResults(term, bySearch.status === "fulfilled" ? bySearch.value : [], byName.status === "fulfilled" ? byName.value : []);
+  const ranked = rankTextResults(term, bySearch.status === "fulfilled" ? bySearch.value : [], byName.status === "fulfilled" ? byName.value : []);
+  if (hasKnownWordStart(term, ranked)) return ranked;
+  // Nenhum jogo conhecido começa pelo texto: a pessoa pode ter escrito como ouve ("ioei" → Yōtei).
+  const bySound = await soundSearch(term, where, fields, ranked).catch(() => []);
+  return mergeSoundResults(term, ranked, bySound);
+}
+
+/** Mais avaliados guardados para a busca por som (4 páginas = 2.000), além dos em alta. */
+const SOUND_RATED_PAGES = 4;
+const SOUND_TRENDING_PAGES = 3;
+const SOUND_LIMIT = 10;
+const SOUND_FIELDS = "id,name,total_rating_count";
+
+type SoundRow = { id?: unknown; name?: unknown; total_rating_count?: unknown };
+
+const toSoundEntries = (rows: SoundRow[]): SoundEntry[] =>
+  rows.flatMap((r) =>
+    typeof r.id === "number" && typeof r.name === "string"
+      ? [{ id: r.id, name: r.name, pop: typeof r.total_rating_count === "number" ? r.total_rating_count : 0 }]
+      : [],
+  );
+
+/** Nomes dos jogos mais conhecidos e dos em alta: onde a busca por som procura. Guardado por um dia. */
+async function getSoundIndex(): Promise<SoundEntry[]> {
+  const opts = { revalidate: REVALIDATE.game };
+  const [rated, popularity] = await Promise.all([
+    Promise.all(
+      Array.from({ length: SOUND_RATED_PAGES }, (_, page) =>
+        igdbQuery<SoundRow>(
+          "games",
+          `fields ${SOUND_FIELDS}; where ${baseFilters()} & total_rating_count > 0; sort total_rating_count desc; limit ${MAX_LIMIT}; offset ${page * MAX_LIMIT};`,
+          opts,
+        ),
+      ),
+    ),
+    getPopularity({ pages: SOUND_TRENDING_PAGES }).catch(() => new Map<number, number>()),
+  ]);
+  // Páginas podem se repetir se a ordem mudar entre uma consulta e outra.
+  const byId = new Map(toSoundEntries(rated.flat()).map((e) => [e.id, e]));
+  const entries = [...byId.values()];
+  const known = new Set(byId.keys());
+  const missing = [...popularity.keys()].filter((id) => !known.has(id));
+  const trending = await Promise.all(
+    chunks(missing, MAX_LIMIT).map((ids) =>
+      igdbQuery<SoundRow>("games", `fields ${SOUND_FIELDS}; where id = (${ids.join(",")}) & ${baseFilters()}; limit ${MAX_LIMIT};`, opts),
+    ),
+  );
+  const hot = (e: SoundEntry): SoundEntry => (popularity.has(e.id) ? { ...e, hot: true } : e);
+  return [...entries, ...toSoundEntries(trending.flat())].map(hot);
+}
+
+/** Jogos cujo nome soa como o texto (fora os já achados), na ordem do mais parecido, respeitando os filtros. */
+async function soundSearch(term: string, where: string, fields: string, already: TextRow[]): Promise<TextRow[]> {
+  const seen = new Set(already.map((r) => r.id));
+  const ids = matchBySound(term, await getSoundIndex(), SOUND_LIMIT).filter((id) => !seen.has(id));
+  if (ids.length === 0) return [];
+  const rows = await igdbQuery<TextRow>("games", `fields ${fields}; where id = (${ids.join(",")}) & ${where}; limit ${ids.length};`, {
+    revalidate: REVALIDATE.search,
+  });
+  const order = new Map(ids.map((id, i) => [id, i]));
+  return [...rows].sort((a, b) => (order.get(a.id as number) ?? 0) - (order.get(b.id as number) ?? 0));
 }
 
 const STEAM_IMPORT_MAX = 2000;
