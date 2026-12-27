@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useConta } from "@/lib/browser/conta";
 import { finishOnboarding, skipOnboarding, toggleGostoStyle, toggleLovedGame, useGosto } from "@/lib/browser/gosto";
 import { dismissPlatformPrompt, useMyPlatforms } from "@/lib/browser/plataformas";
 import { STYLES } from "@/lib/catalog/styles";
 import { EMPTY_GOSTO, MAX_AMADOS, ONBOARDING_STYLES, type LovedGame } from "@/lib/perfil/gosto";
 import { consolesCookieValue } from "@/lib/plataformas/consoles";
+import { SignInPrompt } from "../forum/SignInPrompt";
 import { MyPlatformsPicker } from "../plataformas/MyPlatformsPicker";
 
 const STEPS = [
@@ -182,6 +184,7 @@ function LovedGamesPicker({ platforms, loved }: { platforms: string; loved: Love
 /** Configuração do jogador em 4 passos: consoles, estilos que curte, que dispensa e jogos amados. */
 export function Comecar({ voltar }: { voltar: string }) {
   const router = useRouter();
+  const conta = useConta();
   const gosto = useGosto() ?? EMPTY_GOSTO;
   const platforms = useMyPlatforms() ?? [];
   const [step, setStep] = useState(0);
@@ -207,6 +210,28 @@ export function Comecar({ voltar }: { voltar: string }) {
     router.push(voltar);
   };
   const last = step === STEPS.length - 1;
+
+  // A configuração é para quem tem conta: o gosto fica salvo nela.
+  if (conta.status !== "user") {
+    return (
+      <div className="mx-auto max-w-4xl pt-8">
+        <span className="tab">Novo jogo</span>
+        <h1 className="mt-4 font-menu text-3xl font-semibold text-white sm:text-4xl">Seus consoles e seu gosto</h1>
+        <p className="mt-2 max-w-2xl text-zinc-400">
+          Conte em quais consoles você joga, que estilos curte e quais jogos já amou. As sugestões do site passam a seguir o seu gosto, em qualquer aparelho.
+        </p>
+        <div className="mt-6">
+          {conta.status === "loading" ? (
+            <div role="status" aria-label="Carregando" className="h-16 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />
+          ) : conta.status === "anon" ? (
+            <SignInPrompt providers={conta.providers} text="Entre para configurar." />
+          ) : (
+            <p className="text-sm text-zinc-400">As contas estão indisponíveis agora. Tente de novo mais tarde.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-4xl pt-8">

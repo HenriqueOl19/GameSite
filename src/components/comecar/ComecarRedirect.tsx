@@ -2,17 +2,19 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useConta } from "@/lib/browser/conta";
 import { useGosto } from "@/lib/browser/gosto";
 import { isBot, shouldOnboard } from "@/lib/perfil/gosto";
 
-/** Na primeira visita (ou sem configuração), leva a pessoa para /comecar e depois de volta para cá. */
+/** Quem está conectado e ainda não configurou vai para /comecar e depois volta para cá. Sem conta, nada. */
 export function ComecarRedirect() {
   const router = useRouter();
   const pathname = usePathname();
   const gosto = useGosto();
+  const signedIn = useConta().status === "user";
   useEffect(() => {
-    if (gosto === null || !shouldOnboard(gosto, Date.now()) || isBot(navigator.userAgent)) return;
+    if (!signedIn || gosto === null || !shouldOnboard(gosto, Date.now()) || isBot(navigator.userAgent)) return;
     router.replace(`/comecar?voltar=${encodeURIComponent(pathname)}`);
-  }, [gosto, pathname, router]);
+  }, [signedIn, gosto, pathname, router]);
   return null;
 }

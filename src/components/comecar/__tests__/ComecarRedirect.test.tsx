@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }), usePathname: () => "/match" }));
 
+import { contaStore } from "@/lib/browser/conta";
 import { gostoStore } from "@/lib/browser/gosto";
 import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { ComecarRedirect } from "../ComecarRedirect";
@@ -14,6 +15,7 @@ const setUa = (v: string) => Object.defineProperty(navigator, "userAgent", { val
 beforeEach(() => {
   replace.mockClear();
   localStorage.clear();
+  contaStore.set({ status: "user", providers: ["google"], user: { name: "Ana", email: "a@x.com", image: null } });
   setUa("Mozilla/5.0 (Windows NT 10.0) Chrome/130 Safari/537.36");
 });
 afterEach(() => setUa(ua));
@@ -29,6 +31,15 @@ describe("ComecarRedirect", () => {
     gostoStore.set({ ...EMPTY_GOSTO, feitoEm: Date.now() });
     render(<ComecarRedirect />);
     gostoStore.set({ ...EMPTY_GOSTO, puladoEm: Date.now() });
+    render(<ComecarRedirect />);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("quem não está conectado não é desviado", () => {
+    gostoStore.set(EMPTY_GOSTO);
+    contaStore.set({ status: "anon", providers: ["google"] });
+    render(<ComecarRedirect />);
+    contaStore.set({ status: "loading" });
     render(<ComecarRedirect />);
     expect(replace).not.toHaveBeenCalled();
   });
