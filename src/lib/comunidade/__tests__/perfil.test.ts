@@ -49,7 +49,7 @@ describe("perfil público", () => {
     await setShowList(db, "u1", true);
     expect(await getShowList(db, "u1")).toBe(true);
     const p = await getProfile(db, "u1");
-    expect(p!.list!.counts).toEqual({ zerei: 2, jogando: 1, desejo: 1, quero: 0 });
+    expect(p!.list!.counts).toEqual({ zerei: 2, jogando: 1, pausado: 0, desejo: 1, quero: 0 });
     expect(p!.list!.finished.map((g) => g.slug).sort()).toEqual(["celeste", "hades"]);
     expect(p!.list!.finished[0]).toHaveProperty("coverUrl");
     await setShowList(db, "u1", false);

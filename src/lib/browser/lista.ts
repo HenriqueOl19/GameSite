@@ -5,7 +5,7 @@ import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 import { cloud } from "./nuvem";
 
-export type ListStatus = "quero" | "jogando" | "desejo" | "zerei";
+export type ListStatus = "quero" | "jogando" | "pausado" | "desejo" | "zerei";
 /**
  * `target`: preço-alvo em centavos (lista de desejos). `finishedAt`: quando foi marcado "Zerei" (ms).
  * `position`: ordem no "Quero jogar" (crescente; sem ela, vale `addedAt`). `steamMinutes`: horas jogadas na Steam (min).
@@ -16,6 +16,7 @@ export type ListMap = Record<string, ListItem>;
 export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
   quero: "Quero jogar",
   jogando: "Jogando",
+  pausado: "Pausado",
   desejo: "Lista de desejos",
   zerei: "Zerei",
 };

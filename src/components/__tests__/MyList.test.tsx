@@ -74,6 +74,21 @@ describe("MyList", () => {
     expect(screen.getByRole("link", { name: "Conquistas" })).toHaveAttribute("href", "/minha-lista/conquistas");
   });
 
+  it("pausados: seção só aparece com jogos, entre Jogando e Quero jogar; Pausar e Retomar", () => {
+    fill();
+    render(<MyList />);
+    expect(screen.queryByRole("region", { name: "Pausados" })).not.toBeInTheDocument();
+    act(() => fireEvent.click(screen.getByRole("button", { name: "Pausar Hades" })));
+    expect(listStore.get()?.hades?.status).toBe("pausado");
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.slice(0, 3)).toEqual(["Jogando agora", "Pausados", "Quero jogar"]);
+    const pausados = screen.getByRole("region", { name: "Pausados" });
+    expect(within(pausados).getByRole("combobox", { name: "Situação de Hades" })).toHaveValue("pausado");
+    act(() => fireEvent.click(within(pausados).getByRole("button", { name: "Retomar Hades" })));
+    expect(listStore.get()?.hades?.status).toBe("jogando");
+    expect(within(screen.getByRole("navigation", { name: "Resumo da lista" })).queryByText(/pausado/)).not.toBeInTheDocument();
+  });
+
   it("o resumo do topo leva a cada seção", () => {
     fill();
     render(<MyList />);

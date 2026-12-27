@@ -294,6 +294,24 @@ function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: n
               Marcar como zerado
             </button>
           )}
+          {item.status === "jogando" && (
+            <button type="button" onClick={() => saveToList(item, "pausado")} aria-label={`Pausar ${item.name}`} className={ACT}>
+              Pausar
+            </button>
+          )}
+          {item.status === "pausado" && (
+            <button
+              type="button"
+              onClick={() => {
+                saveToList(item, "jogando");
+                announceSaved(item.name, "jogando");
+              }}
+              aria-label={`Retomar ${item.name}`}
+              className={ACT_MAIN}
+            >
+              Retomar
+            </button>
+          )}
           {item.status === "quero" && (
             <button
               type="button"
@@ -385,6 +403,18 @@ const SECTIONS: Record<ListStatus, SectionCopy> = {
     chip: "bg-emerald-400 text-zinc-950",
     tab: "!bg-emerald-400",
   },
+  pausado: {
+    title: "Pausados",
+    subtitle: "Ficaram para depois enquanto você joga outro. Retome quando quiser.",
+    empty: "Nenhum jogo pausado.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M7 4.5h3.5v15H7a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1Zm6.5 0H17a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-3.5v-15Z" />
+      </svg>
+    ),
+    chip: "bg-orange-300 text-zinc-950",
+    tab: "!bg-orange-300",
+  },
   quero: {
     title: "Quero jogar",
     subtitle: "Já é seu, falta jogar. O primeiro da fila é o próximo.",
@@ -422,7 +452,9 @@ const SECTIONS: Record<ListStatus, SectionCopy> = {
     tab: "!bg-sky-300",
   },
 };
-const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
+const SECTION_ORDER: ListStatus[] = ["jogando", "pausado", "quero", "desejo", "zerei"];
+/** Seções que só aparecem quando têm jogos (a maioria das listas não tem pausados). */
+const ONLY_WHEN_FILLED: ListStatus[] = ["pausado"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
 
 type BacklogSort = "minha" | "curtos" | "nota";
@@ -511,6 +543,7 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
 
 const SUMMARY_WORD: Record<ListStatus, [string, string]> = {
   jogando: ["jogando", "jogando"],
+  pausado: ["pausado", "pausados"],
   quero: ["na fila", "na fila"],
   desejo: ["desejo", "desejos"],
   zerei: ["zerado", "zerados"],
@@ -554,7 +587,8 @@ export function MyList() {
   }
 
   const byStatus = (st: ListStatus) => items.filter((i) => i.status === st);
-  const parts = SECTION_ORDER.map((st) => {
+  const shown = SECTION_ORDER.filter((st) => !ONLY_WHEN_FILLED.includes(st) || byStatus(st).length > 0);
+  const parts = shown.map((st) => {
     const n = byStatus(st).length;
     return { st, n, text: `${n} ${SUMMARY_WORD[st][n === 1 ? 0 : 1]}` };
   });
@@ -587,7 +621,7 @@ export function MyList() {
         </div>
       </div>
       <nav aria-label="Resumo da lista" className="mt-5">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <ul className={`grid grid-cols-2 gap-3 ${parts.length > 4 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
           {parts.map((p) => {
             const sec = SECTIONS[p.st];
             return (
@@ -610,7 +644,7 @@ export function MyList() {
       </nav>
       <PlayNow items={items} />
       <div className="mt-10 space-y-12">
-        {SECTION_ORDER.map((st) => (
+        {shown.map((st) => (
           <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals, lowest } : undefined} />
         ))}
       </div>

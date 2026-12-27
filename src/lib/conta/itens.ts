@@ -3,7 +3,7 @@ import type { GameSummary } from "@/lib/catalog/types";
 import { isRecord } from "@/lib/isRecord";
 
 /** Situações da Minha lista (as mesmas de lib/browser/lista.ts). */
-export const CONTA_STATUSES = ["quero", "jogando", "desejo", "zerei"] as const;
+export const CONTA_STATUSES = ["quero", "jogando", "pausado", "desejo", "zerei"] as const;
 export type ContaStatus = (typeof CONTA_STATUSES)[number];
 export type ContaItem = GameSummary & { status: ContaStatus; addedAt: number; target?: number; finishedAt?: number; position?: number; steamMinutes?: number };
 export type ContaVisto = GameSummary & { viewedAt: number };

@@ -13,13 +13,13 @@ beforeEach(() => {
 });
 
 describe("SaveToListButton", () => {
-  it("abre o menu com as quatro situações", () => {
+  it("abre o menu com as cinco situações", () => {
     render(<SaveToListButton game={ELDEN} />);
     const button = screen.getByRole("button", { name: "Salvar na lista" });
     expect(button).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["Quero jogar", "Jogando", "Lista de desejos", "Zerei"]);
+    expect(screen.getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["Quero jogar", "Jogando", "Pausado", "Lista de desejos", "Zerei"]);
     expect(screen.queryByRole("menuitem", { name: "Remover da lista" })).not.toBeInTheDocument();
   });
 
