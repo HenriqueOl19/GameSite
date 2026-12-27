@@ -149,6 +149,18 @@ export function moveInBacklog(slug: string, dir: -1 | 1): void {
   cloud.saveItem(nextB);
 }
 
+/** Põe um jogo do "Quero jogar" no topo da fila. */
+export function moveToTopOfBacklog(slug: string): void {
+  const list = listStore.get() ?? {};
+  const item = list[slug];
+  if (!item || item.status !== "quero") return;
+  const order = backlogOrder(Object.values(list).filter((i) => i.status === "quero"));
+  if (order[0]?.slug === slug) return;
+  const next = { ...item, position: backlogKey(order[0]) - 1 };
+  listStore.set({ ...list, [slug]: next });
+  cloud.saveItem(next);
+}
+
 export function removeFromList(slug: string): void {
   const list = listStore.get() ?? {};
   if (!(slug in list)) return;
