@@ -210,6 +210,8 @@ export function Comecar({ voltar }: { voltar: string }) {
     router.push(voltar);
   };
   const last = step === STEPS.length - 1;
+  // Quem já terminou a configuração está editando: nada de "pular", e o fim é "Salvar".
+  const editing = gosto.feitoEm !== null;
 
   // A configuração é para quem tem conta: o gosto fica salvo nela.
   if (conta.status !== "user") {
@@ -236,9 +238,9 @@ export function Comecar({ voltar }: { voltar: string }) {
   return (
     <div className="mx-auto max-w-4xl pt-8">
       <div className="flex items-center justify-between gap-4">
-        <span className="tab">Novo jogo</span>
-        <button type="button" onClick={() => leave(false)} className="text-sm text-zinc-400 hover:text-white">
-          Pular por agora
+        <span className="tab">{editing ? "Meu gosto" : "Novo jogo"}</span>
+        <button type="button" onClick={() => (editing ? router.push(voltar) : leave(false))} className="text-sm text-zinc-400 hover:text-white">
+          {editing ? "Fechar" : "Pular por agora"}
         </button>
       </div>
 
@@ -281,7 +283,7 @@ export function Comecar({ voltar }: { voltar: string }) {
           onClick={() => (last ? leave(true) : go(step + 1))}
           className="bg-brand-gradient ml-auto rounded-full px-6 py-2.5 text-sm font-bold text-zinc-950 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
         >
-          {last ? "Terminar" : "Continuar"}
+          {last ? (editing ? "Salvar" : "Terminar") : "Continuar"}
         </button>
       </div>
     </div>
