@@ -52,6 +52,7 @@ describe("botão da conta no cabeçalho", () => {
     const menu = screen.getByRole("menu");
     expect(menu).toHaveTextContent("ana@x.com");
     expect(within(menu).getByRole("menuitem", { name: "Minha conta" })).toHaveAttribute("href", "/conta");
+    expect(within(menu).getByRole("menuitem", { name: "Meu gosto" })).toHaveAttribute("href", "/comecar");
     fireEvent.click(within(menu).getByRole("menuitem", { name: "Sair" }));
     await waitFor(() => expect(signOutAuth).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument());

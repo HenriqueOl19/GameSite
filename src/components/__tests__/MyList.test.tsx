@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeListLink } from "@/lib/catalog/listaLink";
+import { contaStore } from "@/lib/browser/conta";
 import { listStore, saveToList } from "@/lib/browser/lista";
 import type { GameSummary } from "@/lib/catalog/types";
 import { MyList } from "../MyList";
@@ -48,6 +49,18 @@ describe("MyList", () => {
     const jogando = screen.getByRole("region", { name: "Jogando agora" });
     expect(within(jogando).getByText("1 jogo")).toBeInTheDocument();
     expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+  });
+
+  it("conectado: link para editar o gosto; sem conta, nada", () => {
+    saveToList(game(1, "hades", "Hades"), "quero");
+    contaStore.set({ status: "anon", providers: ["google"] });
+    const { unmount } = render(<MyList />);
+    expect(screen.queryByRole("link", { name: "Meu gosto" })).toBeNull();
+    unmount();
+    contaStore.set({ status: "user", providers: ["google"], user: { name: "Ana", email: "a@x.com", image: null } });
+    render(<MyList />);
+    expect(screen.getByRole("link", { name: "Meu gosto" })).toHaveAttribute("href", "/comecar?voltar=%2Fminha-lista");
+    contaStore.set({ status: "loading" });
   });
 
   it("leva à retrospectiva e às conquistas", () => {

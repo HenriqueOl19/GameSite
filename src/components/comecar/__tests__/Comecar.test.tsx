@@ -92,6 +92,24 @@ describe("Comecar: configuração do jogador", () => {
     expect(screen.queryByText("Passo 1 de 4")).toBeNull();
   });
 
+  it("quem já configurou edita: vem preenchido, 'Fechar' não marca como pulado e o fim é 'Salvar'", () => {
+    gostoStore.set({ ...EMPTY_GOSTO, gosta: ["rpg"], feitoEm: 5 });
+    render(<Comecar voltar="/minha-lista" />);
+    expect(screen.getByText("Meu gosto")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pular por agora" })).toBeNull();
+    next();
+    expect(screen.getByRole("button", { name: "RPG" })).toHaveAttribute("aria-pressed", "true");
+    next();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(gostoStore.get()?.feitoEm).toBeGreaterThan(5);
+    expect(push).toHaveBeenCalledWith("/minha-lista");
+    push.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    expect(gostoStore.get()?.puladoEm).toBeNull();
+    expect(push).toHaveBeenCalledWith("/minha-lista");
+  });
+
   it("'Pular por agora' guarda que pulou e volta", () => {
     render(<Comecar voltar="/" />);
     fireEvent.click(screen.getByRole("button", { name: "Pular por agora" }));
