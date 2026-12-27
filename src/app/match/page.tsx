@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ComecarRedirect } from "@/components/comecar/ComecarRedirect";
 import { MatchDeck } from "@/components/match/MatchDeck";
 import { getBaralhoMatch } from "@/lib/catalog/catalog";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -19,6 +20,7 @@ export default async function MatchPage() {
   }
   return (
     <div className="pt-8">
+      <ComecarRedirect />
       <div className="text-center">
         <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Match de jogos</h1>
         <p className="mx-auto mt-2 max-w-xl text-zinc-400">

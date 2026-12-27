@@ -1,4 +1,5 @@
 import { GameRow } from "@/components/GameRow";
+import { ComecarRedirect } from "@/components/comecar/ComecarRedirect";
 import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
 import { MyPlatformRows } from "@/components/plataformas/MyPlatformRows";
 import { PlatformPrompt } from "@/components/plataformas/PlatformPrompt";
@@ -84,6 +85,7 @@ export default async function Home() {
 
   return (
     <>
+      <ComecarRedirect />
       <h1 className="sr-only">Jogos em alta agora</h1>
       <Masthead edition={weeklyEdition(now)} />
       <div className="mt-7 grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-11">
