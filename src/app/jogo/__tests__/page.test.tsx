@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FULL } from "./fixture";
 
 const getJogo = vi.fn();
-vi.mock("@/lib/catalog/catalog", () => ({ getJogo: (slug: string) => getJogo(slug) }));
+const getJogoBase = vi.fn<(slug: string) => Promise<unknown>>(async () => null);
+vi.mock("@/lib/catalog/catalog", () => ({
+  getJogo: (slug: string) => getJogo(slug),
+  getJogoBase: (slug: string) => getJogoBase(slug),
+}));
 
 const notFound = vi.fn(() => {
   throw new Error("NEXT_NOT_FOUND");
@@ -56,6 +60,26 @@ describe("título da página do jogo", () => {
     await expect(generateMetadata({ params: Promise.resolve({ slug: "elden-ring" }) })).resolves.toEqual({
       title: "SavePoint",
     });
+  });
+});
+
+describe("tradução adiantada", () => {
+  it("começa a traduzir o resumo assim que o básico do jogo chega, sem esperar franquia e estúdio", async () => {
+    traduzirResumo.mockClear();
+    getJogoBase.mockResolvedValueOnce({ ...FULL });
+    let finish: (v: unknown) => void = () => {};
+    getJogo.mockReturnValue(new Promise((r) => (finish = r)));
+    const page = Page({ params: Promise.resolve({ slug: "elden-ring" }) });
+    await vi.waitFor(() => expect(traduzirResumo).toHaveBeenCalledWith(FULL.summary));
+    finish(FULL);
+    await page;
+  });
+
+  it("se o básico falhar, a página segue normalmente", async () => {
+    getJogoBase.mockRejectedValueOnce(new Error("IGDB"));
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.getByRole("heading", { level: 1, name: "Elden Ring" })).toBeInTheDocument();
   });
 });
 
