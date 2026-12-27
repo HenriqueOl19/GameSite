@@ -6,7 +6,7 @@ import { MyPlatformsPicker } from "./MyPlatformsPicker";
 export function ConsolesSection() {
   return (
     <section aria-labelledby="conta-consoles" className="mt-6 panel p-6">
-      <h2 id="conta-consoles" className="font-display text-lg font-bold text-white">
+      <h2 id="conta-consoles" className="font-menu text-lg font-semibold text-white">
         Meus consoles
       </h2>
       <p className="mt-1 text-sm text-zinc-400">

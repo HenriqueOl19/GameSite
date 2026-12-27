@@ -82,7 +82,7 @@ export function ForumTopics({ slug, gameName }: { slug: string; gameName: string
       {writing && <TopicForm onSubmit={publish} onCancel={() => setWriting(false)} />}
 
       {!data ? (
-        <div role="status" aria-label="Carregando tópicos" className="h-40 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />
+        <div role="status" aria-label="Carregando tópicos" className="h-40 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />
       ) : data.topics.length === 0 ? (
         <p className="text-sm text-zinc-400">Ninguém abriu um tópico ainda.</p>
       ) : (

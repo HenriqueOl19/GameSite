@@ -30,7 +30,7 @@ function Group({ title, hint, games }: { title: string; hint: string; games: Com
   if (games.length === 0) return null;
   return (
     <section aria-labelledby={id} className={card}>
-      <h2 id={id} className="font-display text-base font-bold text-white">
+      <h2 id={id} className="font-menu text-base font-semibold text-white">
         {title}
       </h2>
       <p className="mt-1 text-sm text-zinc-400">{hint}</p>
@@ -54,7 +54,7 @@ function Ratings({ person, ratings }: { person: Person; ratings: CompareResult["
   if (ratings.length === 0) return null;
   return (
     <section aria-labelledby="comparar-notas" className={card}>
-      <h2 id="comparar-notas" className="font-display text-base font-bold text-white">
+      <h2 id="comparar-notas" className="font-menu text-base font-semibold text-white">
         Notas dos dois
       </h2>
       <ul className="mt-3 divide-y divide-white/10">
@@ -113,7 +113,7 @@ export function CompareLists({ handle }: { handle: string }) {
     );
   }
   if (!signedIn || state.status === "loading") {
-    return <div role="status" aria-label="Comparando listas" className="h-60 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+    return <div role="status" aria-label="Comparando listas" className="h-60 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   }
   if (state.status === "hidden") return <p className={`${card} max-w-xl text-zinc-300`}>Essa pessoa não mostra a lista no perfil, então não dá para comparar.</p>;
   if (state.status === "missing") return <p className={`${card} max-w-xl text-zinc-300`}>Perfil não encontrado.</p>;

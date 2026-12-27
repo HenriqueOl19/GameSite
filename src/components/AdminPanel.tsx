@@ -123,8 +123,8 @@ export function AdminPanel() {
           </button>
         ))}
       </div>
-      <h2 className="mt-6 font-display text-xl font-bold text-white">Escondidos por denúncias — {current.label}</h2>
-      {state.status === "loading" && <div role="status" aria-label="Carregando" className="mt-4 h-32 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />}
+      <h2 className="mt-6 font-menu text-xl font-semibold text-white">Escondidos por denúncias — {current.label}</h2>
+      {state.status === "loading" && <div role="status" aria-label="Carregando" className="mt-4 h-32 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />}
       {state.status === "error" && (
         <p role="alert" className="mt-4 text-rose-300">
           Não foi possível carregar agora.

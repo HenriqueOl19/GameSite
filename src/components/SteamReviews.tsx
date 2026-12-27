@@ -100,7 +100,7 @@ export function SteamReviewsSkeleton() {
       <div className="h-6 w-72 animate-pulse rounded-md bg-zinc-800/70 motion-reduce:animate-none" />
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {[0, 1].map((i) => (
-          <div key={i} className="h-40 animate-pulse rounded-2xl bg-zinc-800/70 motion-reduce:animate-none" />
+          <div key={i} className="h-40 animate-pulse rounded-sm bg-zinc-800/70 motion-reduce:animate-none" />
         ))}
       </div>
     </div>

@@ -73,7 +73,7 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" });
   }, [loaded]);
 
-  if (state.status === "loading") return <div role="status" aria-label="Carregando tópico" className="mt-6 h-48 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  if (state.status === "loading") return <div role="status" aria-label="Carregando tópico" className="mt-6 h-48 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   if (state.status === "missing") return <p className="mt-6 text-zinc-300">Tópico não encontrado.</p>;
   if (state.status === "error") return <p role="alert" className="mt-6 text-rose-300">Não foi possível carregar o tópico agora.</p>;
 
@@ -191,7 +191,7 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
         </section>
       )}
 
-      <h2 className="pt-2 font-display text-lg font-bold text-white">
+      <h2 className="pt-2 font-menu text-lg font-semibold text-white">
         {page.replies.length === 0 && !page.hasMore ? "Nenhuma resposta ainda" : topic.replies === 1 ? "1 resposta" : `${topic.replies} respostas`}
       </h2>
 

@@ -38,7 +38,7 @@ export function ClubVote({ month, candidates }: { month: string; candidates: Gam
           const mine = me?.vote === c.slug;
           const pct = results && total > 0 ? Math.round(((results[c.slug] ?? 0) / total) * 100) : null;
           return (
-            <li key={c.slug} className={`overflow-hidden rounded-2xl border ${mine ? "border-cyan-300/70" : "border-white/10"} bg-white/[0.03]`}>
+            <li key={c.slug} className={`overflow-hidden rounded-sm border ${mine ? "border-cyan-300/70" : "border-white/10"} bg-white/[0.03]`}>
               <div className="relative aspect-[3/4] bg-zinc-800">
                 {c.coverUrl ? (
                   <Image src={c.coverUrl} alt="" fill sizes="(max-width: 1024px) 45vw, 240px" className="object-cover" />

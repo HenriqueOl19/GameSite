@@ -50,7 +50,7 @@ export function Recommendations({ slugs }: { slugs: string[] }) {
   if (games === null)
     return (
       <Shell>
-        <div role="status" aria-label="Carregando recomendações" className="h-56 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />
+        <div role="status" aria-label="Carregando recomendações" className="h-56 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />
       </Shell>
     );
   if (games.length === 0) return null;

@@ -39,7 +39,7 @@ function ProfileSettings({ fallbackHandle }: { fallbackHandle?: string }) {
   return (
     <section className={box} aria-labelledby="conta-perfil">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="conta-perfil" className="font-display text-lg font-bold text-white">
+        <h2 id="conta-perfil" className="font-menu text-lg font-semibold text-white">
           Perfil público
         </h2>
         {handle && (
@@ -75,7 +75,7 @@ function FollowedGames() {
   const follows = useFollows();
   return (
     <section className={box} aria-labelledby="conta-seguidos">
-      <h2 id="conta-seguidos" className="font-display text-lg font-bold text-white">
+      <h2 id="conta-seguidos" className="font-menu text-lg font-semibold text-white">
         Jogos que você segue
       </h2>
       <p className="mt-2 text-sm text-zinc-400">Você recebe um aviso no sininho quando eles lançam e quando alguém abre um tópico no fórum deles.</p>
@@ -129,7 +129,7 @@ export function ContaPanel() {
     );
   }
   if (conta.status === "loading") {
-    return <div role="status" aria-label="Carregando sua conta" className="mt-6 h-40 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+    return <div role="status" aria-label="Carregando sua conta" className="mt-6 h-40 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   }
   if (conta.status === "off") {
     return <p className={`${box} text-zinc-300`}>As contas ainda não estão disponíveis no site. Sua lista continua salva neste navegador.</p>;
@@ -137,7 +137,7 @@ export function ContaPanel() {
   if (conta.status === "anon") {
     return (
       <section className={box} aria-labelledby="conta-entrar">
-        <h2 id="conta-entrar" className="font-display text-xl font-bold text-white">
+        <h2 id="conta-entrar" className="font-menu text-xl font-semibold text-white">
           Entre para levar sua lista para qualquer aparelho
         </h2>
         <p className="mt-2 text-sm text-zinc-400">
@@ -195,7 +195,7 @@ export function ContaPanel() {
       <ProfileSettings fallbackHandle={user.handle} />
       <FollowedGames />
       <section className={box} aria-labelledby="conta-guardado">
-        <h2 id="conta-guardado" className="font-display text-lg font-bold text-white">
+        <h2 id="conta-guardado" className="font-menu text-lg font-semibold text-white">
           O que fica na sua conta
         </h2>
         <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-zinc-300">
@@ -211,7 +211,7 @@ export function ContaPanel() {
         </p>
       </section>
       <section className={`${box} border-rose-400/20`} aria-labelledby="conta-excluir">
-        <h2 id="conta-excluir" className="font-display text-lg font-bold text-rose-100">
+        <h2 id="conta-excluir" className="font-menu text-lg font-semibold text-rose-100">
           Excluir conta
         </h2>
         <p className="mt-2 text-sm text-zinc-400">Apaga sua conta e tudo que está guardado nela. Não dá para desfazer.</p>

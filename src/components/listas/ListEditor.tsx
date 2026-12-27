@@ -46,10 +46,10 @@ export function ListEditor({ id, initial }: { id?: number; initial?: ListInput }
     };
   }, [query]);
 
-  if (conta.status === "loading") return <div role="status" aria-label="Carregando" className="mt-8 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
+  if (conta.status === "loading") return <div role="status" aria-label="Carregando" className="mt-8 h-64 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />;
   if (conta.status !== "user")
     return (
-      <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center">
+      <div className="mt-8 rounded-sm border border-dashed border-white/15 p-8 text-center">
         <p className="text-zinc-300">Entre na sua conta para criar listas.</p>
         {conta.status === "anon" && conta.providers[0] && (
           <button type="button" onClick={() => void signInWith(conta.providers[0])} className="bg-brand-gradient mt-4 rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">

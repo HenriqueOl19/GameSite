@@ -64,7 +64,7 @@ export default async function PromocoesPage({ searchParams }: Props) {
         </nav>
       </div>
       {deals.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center text-zinc-300">
+        <p className="mt-8 rounded-sm border border-dashed border-white/15 bg-white/[0.03] p-8 text-center text-zinc-300">
           {all.length === 0 ? "Nenhuma promoção encontrada agora. Volte mais tarde." : "Nenhuma promoção para essa plataforma agora."}
         </p>
       ) : (

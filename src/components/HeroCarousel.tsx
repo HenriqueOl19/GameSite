@@ -136,7 +136,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 <span className="font-pixel text-sm text-cyan-300">
                   #{i + 1} em alta
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">{game.name}</h2>
+                <h2 className="mt-2 font-menu text-3xl font-semibold leading-tight text-white sm:text-5xl">{game.name}</h2>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                   <RatingBadge rating={game.rating} />
                   {game.genres.slice(0, 2).map((g) => (

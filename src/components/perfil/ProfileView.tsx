@@ -18,7 +18,7 @@ import { badge } from "../forum/TopicRow";
 import { ProfileLists } from "../listas/ProfileLists";
 
 const card = "panel p-5";
-const sectionTitle = "font-display text-lg font-bold text-white";
+const sectionTitle = "font-menu text-lg font-semibold text-white";
 const since = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { month: "short", year: "numeric", timeZone: "America/Sao_Paulo" });
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const decimal = (n: number) => n.toFixed(1).replace(".", ",");
@@ -65,7 +65,7 @@ function PlayingNow({ games }: { games: NonNullable<Profile["list"]>["playing"] 
 function Hero({ p, mine }: { p: Profile; mine: boolean }) {
   const covers = shelfCovers(p);
   return (
-    <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-zinc-950">
+    <header className="relative overflow-hidden rounded-sm border border-white/10 bg-zinc-950">
       <div aria-hidden="true" className="absolute inset-0">
         {covers.length > 0 ? (
           <div className="absolute -left-10 -top-16 flex w-[140%] -rotate-6 gap-3 opacity-45">
@@ -365,7 +365,7 @@ export function ProfileView({ handle }: { handle: string }) {
     };
   }, [handle, router]);
 
-  if (state.status === "loading") return <div role="status" aria-label="Carregando perfil" className="h-60 animate-pulse rounded-3xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  if (state.status === "loading") return <div role="status" aria-label="Carregando perfil" className="h-60 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   if (state.status === "missing" || state.status === "off") return <p className={`${card} text-zinc-300`}>Perfil não encontrado</p>;
   if (state.status === "error") return <p role="alert" className="text-rose-300">Não foi possível carregar o perfil agora.</p>;
 

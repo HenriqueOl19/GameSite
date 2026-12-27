@@ -9,7 +9,7 @@ import { NoticeList } from "./NoticeList";
 export function AllNotices() {
   const conta = useConta();
   const { status, items, unread } = useNotices(100);
-  if (conta.status === "loading") return <div role="status" aria-label="Carregando avisos" className="mt-6 h-40 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  if (conta.status === "loading") return <div role="status" aria-label="Carregando avisos" className="mt-6 h-40 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   if (conta.status !== "user")
     return (
       <p className="mt-6 panel p-6 text-zinc-300">

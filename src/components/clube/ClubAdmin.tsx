@@ -50,7 +50,7 @@ export function ClubAdmin() {
   if (!data) return null;
   return (
     <section aria-labelledby="admin-clube" className="mt-10 panel p-5">
-      <h2 id="admin-clube" className="font-display text-xl font-bold text-white">
+      <h2 id="admin-clube" className="font-menu text-xl font-semibold text-white">
         Clube do jogo do mês
       </h2>
       <p className="mt-1 text-sm text-zinc-300">
