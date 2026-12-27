@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameSummary } from "@/lib/catalog/types";
+import { gostoStore } from "@/lib/browser/gosto";
 import { listStore } from "@/lib/browser/lista";
 import { matchStore, resetMatch } from "@/lib/browser/match";
 import { myPlatformsStore } from "@/lib/browser/plataformas";
 import { RESULT_AT } from "@/lib/match/motor";
+import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { MatchDeck } from "../match/MatchDeck";
 
 vi.mock("@/lib/browser/nuvem", () => ({ cloud: { saveItem: vi.fn(), removeItem: vi.fn() } }));
@@ -19,6 +21,7 @@ beforeEach(() => {
   act(() => {
     listStore.set({});
     myPlatformsStore.set([]);
+    gostoStore.set(EMPTY_GOSTO);
     resetMatch();
   });
   vi.restoreAllMocks();
@@ -92,6 +95,41 @@ describe("Match de jogos", () => {
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
     fireEvent.click(screen.getByRole("button", { name: "Ver jogos parecidos" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível buscar jogos parecidos agora"));
+    vi.unstubAllGlobals();
+  });
+
+  it("pelo perfil: estilos curtidos vêm primeiro e os dispensados nem aparecem", () => {
+    act(() => gostoStore.set({ ...EMPTY_GOSTO, gosta: ["corrida"], evita: ["esporte"] }));
+    render(<MatchDeck deck={[g(1, ["Esporte"]), g(2, ["RPG"]), g(3, ["Corrida"])]} />);
+    expect(card()).toHaveAccessibleName("Carta: Jogo 3");
+    fireEvent.click(screen.getByRole("button", { name: "Pular" }));
+    expect(card()).toHaveAccessibleName("Carta: Jogo 2");
+    fireEvent.click(screen.getByRole("button", { name: "Pular" }));
+    expect(screen.queryByRole("group", { name: /^Carta:/ })).toBeNull();
+  });
+
+  it("jogos que você já amou não viram carta e entram na busca dos parecidos; dispensados saem do resultado", async () => {
+    act(() => gostoStore.set({ ...EMPTY_GOSTO, evita: ["esporte"], amados: [{ id: 1, slug: "j1", name: "Jogo 1", coverUrl: null }] }));
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ suggestions: [
+        { game: { ...g(80, ["Esporte"]), name: "Futebol" }, reason: "Parecido com Jogo 1" },
+        { game: { ...g(81), name: "Aventura Boa" }, reason: "Parecido com Jogo 2" },
+      ] })),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MatchDeck deck={DECK.slice(0, 5)} />);
+    const first = shown();
+    expect(first).not.toBe("j1");
+    fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
+    const second = shown();
+    expect(second).not.toBe("j1");
+    // 2 curtidos + 1 amado já bastam para ver os parecidos.
+    fireEvent.click(screen.getByRole("button", { name: "Quero jogar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ver jogos parecidos" }));
+    expect(await screen.findByRole("link", { name: /Aventura Boa/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Futebol/ })).toBeNull();
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.jogos).toEqual([first, second, "j1"]);
     vi.unstubAllGlobals();
   });
 

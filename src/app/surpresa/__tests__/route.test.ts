@@ -54,4 +54,13 @@ describe("GET /surpresa", () => {
     await call("?gosto=x");
     expect(sortearJogo.mock.calls[0][3]).toBeUndefined();
   });
+
+  it("sorteia só nos consoles do cookie, a não ser que peça todas", async () => {
+    sortearJogo.mockResolvedValue("mario");
+    const withCookie = (qs: string) => GET(new Request(`http://localhost:3000/surpresa${qs}`, { headers: { cookie: "x=1; gamesite-consoles=nintendo" } }));
+    await withCookie("");
+    expect(sortearJogo.mock.calls[0][0]).toMatchObject({ mine: ["nintendo"], allPlatforms: false });
+    await withCookie("?plataforma=todas");
+    expect(sortearJogo.mock.calls[1][0]).toMatchObject({ mine: ["nintendo"], allPlatforms: true });
+  });
 });

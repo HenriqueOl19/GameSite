@@ -6,7 +6,10 @@ import type { GameSummary } from "@/lib/catalog/types";
 import { useList } from "@/lib/browser/lista";
 import { markResultSeen, matchStore, resetMatch, swipe, undo } from "@/lib/browser/match";
 import { nextCard, RESULT_AT, type MatchAction } from "@/lib/match/motor";
+import { useGosto } from "@/lib/browser/gosto";
 import { useMyPlatforms } from "@/lib/browser/plataformas";
+import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
+import { avoids, mergeWeights, tasteWeights } from "@/lib/perfil/sugestoes";
 import { MatchSuggestions } from "./MatchSuggestions";
 
 /** Com quantos curtidos o botão "Ver jogos parecidos" aparece. */
@@ -119,6 +122,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   const state = matchStore.useValue();
   const list = useList();
   const mine = useMyPlatforms();
+  const gosto = useGosto() ?? EMPTY_GOSTO;
   const [seed] = useState(() => Math.random());
   const [pinned, setPinned] = useState<GameSummary | null>(null);
   const [leaving, setLeaving] = useState<MatchAction | null>(null);
@@ -128,12 +132,14 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
 
   const current = useMemo(() => {
     if (!state || !list) return null;
-    const seen = new Set([...state.seen, ...Object.keys(list)]);
+    // Os jogos que a pessoa já disse que amou não precisam virar carta.
+    const seen = new Set([...state.seen, ...Object.keys(list), ...gosto.amados.map((a) => a.slug)]);
     if (pinned && !seen.has(pinned.slug)) return pinned;
     // Com consoles marcados, só jogos que saem neles.
-    const playable = mine && mine.length > 0 ? deck.filter((g) => g.platformFamilies.some((f) => mine.includes(f))) : deck;
-    return nextCard(playable, seen, state.weights, seeded(seed + state.swipes / 1000));
-  }, [deck, state, list, pinned, seed, mine]);
+    // Com consoles marcados, só jogos que saem neles; estilos dispensados no perfil ficam de fora.
+    const playable = deck.filter((g) => (!mine?.length || g.platformFamilies.some((f) => mine.includes(f))) && !avoids(gosto, g));
+    return nextCard(playable, seen, mergeWeights(tasteWeights(gosto), state.weights), seeded(seed + state.swipes / 1000));
+  }, [deck, state, list, pinned, seed, mine, gosto]);
 
   const decide = (action: MatchAction) => {
     if (!current || leaving || !state) return;
@@ -202,7 +208,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   return (
     <div className="mx-auto mt-6 flex max-w-[19rem] flex-col items-center sm:max-w-sm">
       <div className="mb-4 flex w-full items-center justify-between gap-3 text-xs sm:text-sm">
-        {state.liked.length >= MIN_LIKED || (state.swipes >= RESULT_AT && state.liked.length > 0) ? (
+        {state.liked.length + gosto.amados.length >= MIN_LIKED || (state.swipes >= RESULT_AT && state.liked.length > 0) ? (
           <button type="button" onClick={() => setShowResult(true)} className="font-semibold text-cyan-200 underline hover:text-white">
             Ver jogos parecidos
           </button>

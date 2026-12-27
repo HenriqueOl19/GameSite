@@ -1,5 +1,6 @@
 import { GameRow } from "@/components/GameRow";
 import { ComecarRedirect } from "@/components/comecar/ComecarRedirect";
+import { ParaVoceRow } from "@/components/comecar/ParaVoceRow";
 import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
 import { MyPlatformRows } from "@/components/plataformas/MyPlatformRows";
 import { PlatformPrompt } from "@/components/plataformas/PlatformPrompt";
@@ -105,6 +106,7 @@ export default async function Home() {
         <MatchBox />
       </div>
       <PlatformPrompt />
+      <ParaVoceRow />
       <RecentlyViewedRow />
       <MyPlatformRows />
       <GameRow title="Curtinhos e bem avaliados" games={data.short} />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useGosto } from "@/lib/browser/gosto";
 import type { GameSummary } from "@/lib/catalog/types";
 import { GameCard } from "./GameCard";
 import { RowScroller } from "./RowScroller";
@@ -22,20 +23,23 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 /** Fileira de recomendações pelo gosto da lista (sem conta). Com menos de 3 jogos, convida a salvar mais. */
 export function Recommendations({ slugs }: { slugs: string[] }) {
-  const key = [...slugs].sort().join(",");
+  const gosto = useGosto();
+  // Os estilos do perfil vão junto; mudar o perfil refaz o pedido.
+  const profile = gosto && (gosto.gosta.length > 0 || gosto.evita.length > 0) ? JSON.stringify({ gosta: gosto.gosta, evita: gosto.evita }) : "";
+  const key = [...slugs].sort().join(",") + (profile ? `|${profile}` : "");
   const enough = slugs.length >= MIN_GAMES;
   const [state, setState] = useState<{ key: string; games: Recommended[] | null }>({ key: "", games: null });
   useEffect(() => {
     if (!enough) return;
     let alive = true;
-    fetch("/api/recomendacoes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jogos: key.split(",") }) })
+    fetch("/api/recomendacoes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jogos: key.split("|")[0].split(","), ...(profile ? JSON.parse(profile) : {}) }) })
       .then((r) => (r.ok ? (r.json() as Promise<{ games?: Recommended[] }>) : { games: [] }))
       .catch(() => ({ games: [] as Recommended[] }))
       .then((b) => alive && setState({ key, games: Array.isArray(b.games) ? b.games : [] }));
     return () => {
       alive = false;
     };
-  }, [key, enough]);
+  }, [key, enough, profile]);
 
   if (!enough)
     return (
