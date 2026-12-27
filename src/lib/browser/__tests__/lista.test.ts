@@ -198,6 +198,6 @@ describe("lista no navegador", () => {
   });
 
   it("rótulos dos status", () => {
-    expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", desejo: "Lista de desejos", zerei: "Zerei" });
+    expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", pausado: "Pausado", desejo: "Lista de desejos", zerei: "Zerei" });
   });
 });

@@ -25,6 +25,20 @@ describe("CardActions", () => {
     expect(listStore.get()).toEqual({});
   });
 
+  it("zerei marca o jogo como zerado; desmarcar volta para Jogando", () => {
+    render(<CardActions game={ELDEN} />);
+    fireEvent.click(screen.getByRole("button", { name: "Marcar Elden Ring como zerado" }));
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("zerei");
+    expect(listStore.get()?.["elden-ring"]?.finishedAt).toEqual(expect.any(Number));
+    fireEvent.click(screen.getByRole("button", { name: "Desmarcar Elden Ring como zerado" }));
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("jogando");
+  });
+
+  it("sem o coração, também sem o zerei", () => {
+    render(<CardActions game={ELDEN} showSave={false} />);
+    expect(screen.queryByRole("button", { name: "Marcar Elden Ring como zerado" })).not.toBeInTheDocument();
+  });
+
   it("comparar adiciona e troca o nome do botão", () => {
     render(<CardActions game={ELDEN} />);
     fireEvent.click(screen.getByRole("button", { name: "Comparar Elden Ring" }));

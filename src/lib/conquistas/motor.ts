@@ -5,7 +5,7 @@ import { clubMonth } from "@/lib/clube/datas";
 export type MotorItem = {
   id: number;
   slug: string;
-  status: "quero" | "jogando" | "desejo" | "zerei";
+  status: "quero" | "jogando" | "pausado" | "desejo" | "zerei";
   addedAt: number;
   finishedAt?: number;
   genres: string[];

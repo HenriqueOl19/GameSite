@@ -9,6 +9,12 @@ describe("link da lista", () => {
     expect(decodeListLink(l)).toEqual(items);
   });
 
+  it("pausado vai como 'p'", () => {
+    const l = encodeListLink([{ slug: "hades", status: "pausado" }]);
+    expect(Buffer.from(l, "base64url").toString()).toBe("hades:p");
+    expect(decodeListLink(l)).toEqual([{ slug: "hades", status: "pausado" }]);
+  });
+
   it("lista de desejos vai como 'd'", () => {
     const l = encodeListLink([{ slug: "hades", status: "desejo" }]);
     expect(Buffer.from(l, "base64url").toString()).toBe("hades:d");

@@ -2,7 +2,7 @@
 create table if not exists list_items (
   user_id text not null references "user"(id) on delete cascade,
   slug text not null,
-  status text not null check (status in ('quero', 'jogando', 'desejo', 'zerei')),
+  status text not null check (status in ('quero', 'jogando', 'pausado', 'desejo', 'zerei')),
   added_at bigint not null,
   target integer check (target is null or target > 0),
   game jsonb not null,
@@ -289,3 +289,7 @@ alter table profile_settings add column if not exists platforms text[] not null 
 
 -- Gosto do jogador (configuração de /comecar): estilos que curte/dispensa, jogos amados e quando terminou/pulou.
 alter table profile_settings add column if not exists taste jsonb;
+
+-- Situação "pausado" na lista (o check acima só vale para tabelas novas).
+alter table list_items drop constraint if exists list_items_status_check;
+alter table list_items add constraint list_items_status_check check (status in ('quero', 'jogando', 'pausado', 'desejo', 'zerei'));

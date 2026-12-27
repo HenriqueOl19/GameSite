@@ -172,9 +172,17 @@ describe("perfil público", () => {
     render(<ProfileView handle="pessoa-u9" />);
     const list = await screen.findByRole("region", { name: "Lista de jogos" });
     expect(within(list).getByText("Zerados")).toBeInTheDocument();
+    expect(within(list).queryByText("Pausados")).not.toBeInTheDocument();
     expect(within(list).getByText("RPG")).toBeInTheDocument();
     expect(within(list).getByRole("link", { name: "Celeste" })).toHaveAttribute("href", "/jogo/celeste");
     expect(within(screen.getByRole("list", { name: "Conquistas" })).getByText("Zerador")).toBeInTheDocument();
+  });
+
+  it("pausados entram nas contagens quando há algum", async () => {
+    route(() => res({ enabled: true, profile: { ...PROFILE, list: { counts: { zerei: 0, jogando: 1, pausado: 2, desejo: 0, quero: 0 }, finished: [], genres: [] } } }));
+    render(<ProfileView handle="pessoa-u9" />);
+    const list = await screen.findByRole("region", { name: "Lista de jogos" });
+    expect(within(list).getByText("Pausados").nextElementSibling).toHaveTextContent("2");
   });
 
   it("jogando agora: aparece no topo com links; sem jogos, não aparece", async () => {

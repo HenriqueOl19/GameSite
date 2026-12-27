@@ -5,7 +5,7 @@ import { clearRecentDb, getDados, mergeDados, recordRecentDb, removeItemDb, save
 import { parseContaItem, parseContaVisto } from "../itens";
 
 const game = (slug: string) => ({ id: slug.length, slug, name: slug.toUpperCase(), coverUrl: null, year: 2020, rating: 80, genres: ["RPG"], platformFamilies: ["pc" as const] });
-const item = (slug: string, status: "quero" | "jogando" | "desejo" | "zerei", addedAt = 1, target?: number) => ({ ...game(slug), status, addedAt, ...(target ? { target } : {}) });
+const item = (slug: string, status: "quero" | "jogando" | "pausado" | "desejo" | "zerei", addedAt = 1, target?: number) => ({ ...game(slug), status, addedAt, ...(target ? { target } : {}) });
 const visto = (slug: string, viewedAt: number) => ({ ...game(slug), viewedAt });
 
 let db: Db;
@@ -24,6 +24,7 @@ describe("validação do que chega do navegador", () => {
     expect(parseContaItem({ ...item("hades", "quero"), target: -1 })).toEqual(item("hades", "quero"));
     expect(parseContaItem({ ...item("Bad Slug", "quero") })).toBeNull();
     expect(parseContaItem(null)).toBeNull();
+    expect(parseContaItem(item("hades", "pausado"))).toEqual(item("hades", "pausado"));
   });
   it("data em que zerou e posição na fila", () => {
     expect(parseContaItem({ ...item("hades", "zerei"), finishedAt: 50, position: 7 })).toEqual({ ...item("hades", "zerei"), finishedAt: 50, position: 7 });
@@ -41,6 +42,8 @@ describe("dados da conta no banco", () => {
     await saveItemDb(db, "u1", item("hades", "desejo", 10, 5000));
     await saveItemDb(db, "u2", item("celeste", "zerei"));
     expect((await getDados(db, "u1")).lista).toEqual([item("hades", "desejo", 10, 5000)]);
+    await saveItemDb(db, "u1", item("hades", "pausado", 10));
+    expect((await getDados(db, "u1")).lista[0].status).toBe("pausado");
     await removeItemDb(db, "u1", "hades");
     expect((await getDados(db, "u1")).lista).toEqual([]);
     expect((await getDados(db, "u2")).lista).toHaveLength(1);

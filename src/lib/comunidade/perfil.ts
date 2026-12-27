@@ -8,7 +8,7 @@ export type ProfileReview = { id: number; slug: string; gameName: string; stars:
 export type ProfileReply = { id: number; topicId: number; slug: string; gameName: string; topicTitle: string; body: string; spoiler: boolean; createdAt: number; helpful: number; solution: boolean };
 export type ProfileStats = { reviews: number; averageStars: number | null; topics: number; replies: number; helpfulReceived: number; solutions: number };
 export type ProfileTopic = { id: number; slug: string; gameName: string; title: string; tag: ForumTag; replies: number; solved: boolean; createdAt: number };
-export type ListStatus = "zerei" | "jogando" | "desejo" | "quero";
+export type ListStatus = "zerei" | "jogando" | "pausado" | "desejo" | "quero";
 export type ProfileGame = { slug: string; name: string; coverUrl: string | null };
 export type ProfileList = {
   counts: Record<ListStatus, number>;
@@ -144,7 +144,7 @@ export async function getProfile(db: Db, code: string): Promise<Profile | null> 
     );
     const clubGames = await db.query<{ month: string; slug: string }>(`select month, slug from club_months`);
     badges = gameBadges(motorItems, { now, goals, maxListLikes: likes.rows[0]?.max ?? 0, clubGames: clubGames.rows }).filter((b) => b.earned);
-    const counts: Record<ListStatus, number> = { zerei: 0, jogando: 0, desejo: 0, quero: 0 };
+    const counts: Record<ListStatus, number> = { zerei: 0, jogando: 0, pausado: 0, desejo: 0, quero: 0 };
     for (const i of items.rows) if (i.status in counts) counts[i.status]++;
     const toGame = (i: ItemRow): ProfileGame => ({ slug: i.slug, name: String(i.game?.name ?? i.slug), coverUrl: typeof i.game?.coverUrl === "string" ? i.game.coverUrl : null });
     const finished = items.rows.filter((i) => i.status === "zerei").map(toGame);
