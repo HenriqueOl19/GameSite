@@ -6,6 +6,11 @@ const CHUNK = 100;
 
 /** Tempo para zerar (segundos, por id do IGDB) dos jogos dados; {} enquanto carrega ou se falhar. */
 export function useTimesToBeat(ids: number[]): Record<number, number> {
+  return useTimesToBeatLoaded(ids) ?? {};
+}
+
+/** Como useTimesToBeat, mas null enquanto carrega (sem jogos, {} na hora). */
+export function useTimesToBeatLoaded(ids: number[]): Record<number, number> | null {
   const key = [...new Set(ids)].sort((a, b) => a - b).join(",");
   const [state, setState] = useState<{ key: string; times: Record<number, number> }>({ key: "", times: {} });
   useEffect(() => {
@@ -30,5 +35,6 @@ export function useTimesToBeat(ids: number[]): Record<number, number> {
       alive = false;
     };
   }, [key]);
-  return state.key === key ? state.times : {};
+  if (!key) return {};
+  return state.key === key ? state.times : null;
 }

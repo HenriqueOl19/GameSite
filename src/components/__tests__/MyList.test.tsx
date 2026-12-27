@@ -67,6 +67,7 @@ describe("MyList", () => {
     fill();
     render(<MyList />);
     expect(screen.getByRole("link", { name: "Minha retrospectiva" })).toHaveAttribute("href", "/minha-lista/retrospectiva");
+    expect(screen.getByRole("link", { name: "Calculadora de férias" })).toHaveAttribute("href", "/minha-lista/ferias");
     expect(screen.getByRole("link", { name: "Conquistas" })).toHaveAttribute("href", "/minha-lista/conquistas");
   });
 
