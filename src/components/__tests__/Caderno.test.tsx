@@ -15,7 +15,33 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Minha lista como caderno", () => {
+describe("Minha lista: arquivos salvos com as ações do caderno", () => {
+  it("resumo em quadros: número e nome de cada parte, levando à seção", () => {
+    listStore.set({
+      a: item(1, "a", "Primeiro", { status: "jogando" }),
+      c: item(4, "celeste", "Celeste", { status: "zerei" }),
+    });
+    render(<MyList />);
+    const nav = screen.getByRole("navigation", { name: "Resumo da lista" });
+    const zerei = within(nav).getByRole("link", { name: "1 zerado" });
+    expect(zerei).toHaveTextContent("1Zerei");
+    expect(zerei).toHaveAttribute("href", "#lista-zerei");
+    expect(within(nav).getByRole("link", { name: "0 na fila" })).toHaveTextContent("0Quero jogar");
+  });
+
+  it("jogando e quero jogar viram arquivos numerados", () => {
+    listStore.set({
+      a: item(1, "a", "Primeiro", { status: "jogando", addedAt: 2 }),
+      b: item(3, "b", "Segundo", { status: "jogando", addedAt: 1 }),
+      c: item(5, "c", "Fila", { status: "quero" }),
+    });
+    render(<MyList />);
+    const jogando = within(screen.getByRole("region", { name: "Jogando agora" })).getAllByRole("listitem");
+    expect(jogando[0]).toHaveTextContent("Arquivo 01");
+    expect(jogando[1]).toHaveTextContent("Arquivo 02");
+    expect(within(screen.getByRole("region", { name: "Quero jogar" })).getAllByRole("listitem")[0]).toHaveTextContent("Arquivo 01");
+  });
+
   it("jogando: cartão com plataforma, link para o jogo e marcar como zerado", () => {
     listStore.set({
       a: item(1, "a", "Primeiro", { status: "jogando", addedAt: Date.UTC(2026, 11, 3, 15), platformFamilies: ["playstation"] }),
