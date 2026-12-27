@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: push, refresh: vi.fn() }) }));
 
+import { contaStore } from "@/lib/browser/conta";
 import { gostoStore } from "@/lib/browser/gosto";
 import { myPlatformsStore, platformPromptStore } from "@/lib/browser/plataformas";
 import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
@@ -18,6 +19,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   push.mockClear();
   localStorage.clear();
+  contaStore.set({ status: "user", providers: ["google"], user: { name: "Ana", email: "a@x.com", image: null } });
   myPlatformsStore.set([]);
   gostoStore.set(EMPTY_GOSTO);
   platformPromptStore.set(false);
@@ -81,6 +83,13 @@ describe("Comecar: configuração do jogador", () => {
     expect(gostoStore.get()?.feitoEm).toEqual(expect.any(Number));
     expect(platformPromptStore.get()).toBe(true);
     expect(push).toHaveBeenCalledWith("/match");
+  });
+
+  it("sem conta: convida a entrar em vez de mostrar os passos", () => {
+    contaStore.set({ status: "anon", providers: ["google"] });
+    render(<Comecar voltar="/" />);
+    expect(screen.getByRole("button", { name: "Entrar com Google" })).toBeInTheDocument();
+    expect(screen.queryByText("Passo 1 de 4")).toBeNull();
   });
 
   it("'Pular por agora' guarda que pulou e volta", () => {
