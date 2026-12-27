@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { LIST_STATUS_LABEL, removeFromList, saveToList, useListItem, type ListStatus } from "@/lib/browser/lista";
+import { announceSaved } from "@/lib/browser/salvoAviso";
 import type { GameSummary } from "@/lib/catalog/types";
 import { PILL_ACTION } from "./CompareButton";
 import { CheckIcon, HeartIcon } from "./icons";
@@ -54,6 +55,7 @@ export function SaveToListButton({ game, compact = false }: { game: GameSummary;
 
   const choose = (status: ListStatus) => {
     saveToList(game, status);
+    announceSaved(game.name, status);
     close();
   };
 

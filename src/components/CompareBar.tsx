@@ -101,7 +101,7 @@ export function CompareBar() {
           {ready ? (
             <Link
               href={href}
-              className="bg-brand-gradient rounded-full px-4 py-2 text-sm font-bold text-zinc-950 shadow-lg shadow-violet-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="bg-brand-gradient rounded-full px-4 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               Comparar agora
             </Link>
