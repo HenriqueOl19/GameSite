@@ -5,7 +5,10 @@ import { useEffect, useState } from "react";
 import type { GameSummary } from "@/lib/catalog/types";
 import { useList } from "@/lib/browser/lista";
 import type { MatchState } from "@/lib/browser/match";
+import { useGosto } from "@/lib/browser/gosto";
 import { useMyPlatforms } from "@/lib/browser/plataformas";
+import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
+import { avoids } from "@/lib/perfil/sugestoes";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { GameCard } from "../GameCard";
 
@@ -16,9 +19,12 @@ type Load = { status: "loading" } | { status: "error" } | { status: "ok"; sugges
 export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack: () => void }) {
   const list = useList();
   const mine = useMyPlatforms() ?? [];
+  const gosto = useGosto() ?? EMPTY_GOSTO;
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const liked = state.liked.map((l) => l.slug);
-  const key = `${liked.join(",")}|${mine.join(",")}`;
+  // Os jogos que a pessoa amou (na configuração) também servem de base para os parecidos.
+  const sources = [...new Set([...liked, ...gosto.amados.map((a) => a.slug)])];
+  const key = `${sources.join(",")}|${mine.join(",")}`;
 
   useEffect(() => {
     let alive = true;
@@ -43,7 +49,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
 
   // Quem entrou na lista depois (pelo coração do card) some da sugestão só na próxima vez: aqui fica marcado.
   const inList = list ?? {};
-  const suggestions = load.status === "ok" ? load.suggestions : [];
+  const suggestions = load.status === "ok" ? load.suggestions.filter((s) => !avoids(gosto, s.game)) : [];
 
   return (
     <div className="mx-auto mt-8 max-w-5xl">
@@ -51,7 +57,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
         <div>
           <h2 className="font-menu text-2xl font-semibold text-white sm:text-3xl">Jogos parecidos para você</h2>
           <p className="mt-1 text-zinc-400">
-            Com base nos {liked.length === 1 ? "1 jogo" : `${liked.length} jogos`} que você curtiu
+            Com base nos {sources.length === 1 ? "1 jogo" : `${sources.length} jogos`} que você curtiu
             {mine.length > 0 ? `, só nos seus consoles (${mine.map((f) => PLATFORM_LABEL[f]).join(", ")})` : ""}. Toque no coração para salvar.
           </p>
         </div>

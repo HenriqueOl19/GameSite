@@ -1,11 +1,14 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { gostoStore } from "@/lib/browser/gosto";
+import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { Recommendations } from "../Recommendations";
 
 const g = (slug: string, reason: string) => ({ id: slug.length, slug, name: slug.toUpperCase(), coverUrl: null, year: 2020, rating: 90, genres: [], platformFamilies: [], reason });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  gostoStore.set(EMPTY_GOSTO);
 });
 
 describe("Recomendados para você", () => {
@@ -31,5 +34,18 @@ describe("Recomendados para você", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
     const { container } = render(<Recommendations slugs={["a", "b", "c"]} />);
     await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+
+  it("manda junto os estilos do perfil", async () => {
+    gostoStore.set({ ...EMPTY_GOSTO, gosta: ["rpg"], evita: ["esporte"] });
+    const fetchMock = vi.fn(async () => Response.json({ games: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Recommendations slugs={["a", "b", "c"]} />);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/recomendacoes",
+        expect.objectContaining({ body: JSON.stringify({ jogos: ["a", "b", "c"], gosta: ["rpg"], evita: ["esporte"] }) }),
+      ),
+    );
   });
 });

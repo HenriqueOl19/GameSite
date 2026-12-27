@@ -30,6 +30,20 @@ describe("POST /api/recomendacoes", () => {
     expect(c.recomendados).toHaveBeenCalledWith(12, ["ja-tenho", "x", "y"], expect.any(Number));
   });
 
+  it("o perfil manda: estilos curtidos entram primeiro e os dispensados saem", async () => {
+    c.gosto.mockResolvedValue({ genreIds: [12, 5], exclude: [] });
+    c.recomendados.mockImplementation(async (id: number) =>
+      id === 10 ? [g("kart")] : id === 12 ? [{ ...g("rpg-de-tiro"), genres: ["RPG", "Tiro"] }, g("rpg")] : [g("fps")],
+    );
+    const res = await POST(req({ jogos: ["x", "y", "z"], gosta: ["corrida", "nao-existe"], evita: ["tiro"] }));
+    const body = await res.json();
+    expect(body.games.map((x: { slug: string; reason: string }) => [x.slug, x.reason])).toEqual([
+      ["kart", "Porque você curte Corrida"],
+      ["rpg", "Porque você curte RPG"],
+    ]);
+    expect(c.recomendados).not.toHaveBeenCalledWith(5, expect.anything(), expect.anything());
+  });
+
   it("sem gosto ou dados inválidos", async () => {
     c.gosto.mockResolvedValue({ genreIds: [], exclude: [] });
     expect(await (await POST(req({ jogos: ["a", "b", "c"] }))).json()).toEqual({ games: [] });
