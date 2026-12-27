@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decodeListLink } from "@/lib/catalog/listaLink";
@@ -60,6 +60,8 @@ describe("MyList", () => {
     contaStore.set({ status: "user", providers: ["google"], user: { name: "Ana", email: "a@x.com", image: null } });
     render(<MyList />);
     expect(screen.getByRole("link", { name: "Meu gosto" })).toHaveAttribute("href", "/comecar?voltar=%2Fminha-lista");
+    act(() => contaStore.set({ status: "user", providers: ["google"], user: { name: "Ana", email: "a@x.com", image: null, handle: "ana-u1" } }));
+    expect(screen.getByRole("link", { name: "Meu gosto" })).toHaveAttribute("href", "/u/ana-u1#perfil-gosto");
     contaStore.set({ status: "loading" });
   });
 

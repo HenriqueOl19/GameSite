@@ -96,9 +96,12 @@ export function AccountButton() {
                   Meu perfil
                 </Link>
               )}
-              <Link role="menuitem" href="/comecar" onClick={() => setOpen(false)} className={ITEM}>
-                Meu gosto
-              </Link>
+              {/* Com perfil, o gosto aparece numa seção do próprio perfil. */}
+              {!user.handle && (
+                <Link role="menuitem" href="/comecar" onClick={() => setOpen(false)} className={ITEM}>
+                  Meu gosto
+                </Link>
+              )}
               <Link role="menuitem" href="/conta" onClick={() => setOpen(false)} className={ITEM}>
                 Minha conta
               </Link>

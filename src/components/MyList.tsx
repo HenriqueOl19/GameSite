@@ -524,7 +524,9 @@ export function MyList() {
   const prices = useWishlistPrices();
   const lowest = useLowestNow(list ? Object.values(list).filter((i) => i.status === "desejo").map((i) => i.slug) : []);
   const baseId = useId().replace(/:/g, "");
-  const signedIn = useConta().status === "user";
+  const conta = useConta();
+  const signedIn = conta.status === "user";
+  const tasteHref = conta.status === "user" && conta.user.handle ? `/u/${conta.user.handle}#perfil-gosto` : "/comecar?voltar=%2Fminha-lista";
 
   const note = <p className="mt-12 text-xs text-zinc-500">A lista fica salva neste navegador. Entre com o Google para ter a mesma lista em outro aparelho.</p>;
 
@@ -575,7 +577,7 @@ export function MyList() {
             Duelo de jogos
           </Link>
           {signedIn && (
-            <Link href="/comecar?voltar=%2Fminha-lista" className={TOP_LINK}>
+            <Link href={tasteHref} className={TOP_LINK}>
               Meu gosto
             </Link>
           )}

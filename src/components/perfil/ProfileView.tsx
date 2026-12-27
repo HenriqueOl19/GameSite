@@ -1,5 +1,6 @@
 "use client";
 
+import { MyTaste } from "./MyTaste";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -386,6 +387,7 @@ export function ProfileView({ handle }: { handle: string }) {
       <Hero p={p} mine={mine} />
       <Stats p={p} />
       <Badges p={p} />
+      {mine && <MyTaste handle={p.handle} />}
       <div className={aside ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]" : ""}>
         <div>{empty ? <p className={`${card} text-sm text-zinc-400`}>Ainda não participou da comunidade.</p> : <Activity p={p} />}</div>
         {aside && <aside className="space-y-4 lg:order-last">{aside}</aside>}
