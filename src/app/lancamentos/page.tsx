@@ -5,7 +5,8 @@ import { GameCard } from "@/components/GameCard";
 import { PlatformFilter } from "@/components/PlatformFilter";
 import { getAcabaramDeSair, getEmBreve } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
-import { parsePlatform } from "@/lib/catalog/platforms";
+import { resolvePlatforms } from "@/lib/plataformas/consoles";
+import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 import type { GameSummary } from "@/lib/catalog/types";
 
 export const revalidate = 21600;
@@ -41,11 +42,12 @@ function Section({ id, title, hint, items }: { id: string; title: string; hint: 
 type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
 
 export default async function LancamentosPage({ searchParams }: Props) {
-  const platform = parsePlatform((await searchParams).plataforma) ?? undefined;
+  const mine = await getMyConsoles();
+  const { families, active } = resolvePlatforms((await searchParams).plataforma, mine);
   const now = new Date();
   const [recent, upcoming] = await Promise.allSettled([
-    getAcabaramDeSair(undefined, undefined, platform),
-    getEmBreve(undefined, undefined, platform),
+    getAcabaramDeSair(undefined, undefined, families),
+    getEmBreve(undefined, undefined, families),
   ]);
   const recentItems = recent.status === "fulfilled" ? recent.value.map((game) => ({ game })) : null;
   const upcomingItems =
@@ -70,7 +72,7 @@ export default async function LancamentosPage({ searchParams }: Props) {
           Ver calendário de lançamentos
         </Link>
       </header>
-      <PlatformFilter basePath="/lancamentos" active={platform ?? null} />
+      <PlatformFilter basePath="/lancamentos" active={active} mine={mine} />
       <Section id="acabaram-de-sair" title="Acabaram de sair" hint="Lançados nos últimos 30 dias, dos mais jogados para os menos." items={recentItems} />
       <Section id="em-breve" title="Em breve" hint="Os mais aguardados dos próximos 6 meses." items={upcomingItems} />
     </div>

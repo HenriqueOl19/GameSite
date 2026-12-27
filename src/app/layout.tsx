@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeToast } from "@/components/conquistas/BadgeToast";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { WishlistDealsBanner } from "@/components/WishlistDeals";
+import { ConsolesCookieSync } from "@/components/plataformas/ConsolesCookieSync";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ScrollToTop />
         </Suspense>
         <Header />
+        <ConsolesCookieSync />
         <WishlistDealsBanner />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">{children}</main>
         <SiteFooter />

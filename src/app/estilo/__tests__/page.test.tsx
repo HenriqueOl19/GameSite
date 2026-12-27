@@ -11,6 +11,9 @@ const notFound = vi.fn(() => {
 });
 vi.mock("next/navigation", () => ({ notFound: () => notFound() }));
 
+const getMyConsoles = vi.fn();
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../[slug]/page";
 
 const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl: null, year: 2026, rating: null, genres: [], platformFamilies: [] });
@@ -21,6 +24,7 @@ const renderPage = async (slug: string, searchParams: Record<string, string> = {
 beforeEach(() => {
   getJogosDoEstilo.mockReset().mockResolvedValue({ games: [game(1)], hasMore: false });
   notFound.mockClear();
+  getMyConsoles.mockReset().mockResolvedValue([]);
 });
 
 describe("página do estilo", () => {
@@ -122,5 +126,16 @@ describe("página do estilo", () => {
       await renderPage("soulslike");
       expect(screen.queryByRole("list", { name: "Filtros ativos" })).toBeNull();
     });
+  });
+
+  it("com consoles salvos, filtra por eles e 'Limpar filtros' leva a todas as plataformas", async () => {
+    getMyConsoles.mockResolvedValue(["nintendo"]);
+    getJogosDoEstilo.mockResolvedValue({ games: [], hasMore: false });
+    await renderPage("soulslike", { ordem: "melhores" });
+    expect(getJogosDoEstilo).toHaveBeenCalledWith(expect.anything(), "melhores", 1, expect.any(Date), expect.objectContaining({ mine: ["nintendo"] }));
+    expect(screen.getByRole("link", { name: "Tirar filtro: Seus consoles" })).toHaveAttribute("href", "/estilo/soulslike?ordem=melhores&plataforma=todas");
+    for (const link of screen.getAllByRole("link", { name: "Limpar filtros" })) {
+      expect(link).toHaveAttribute("href", "/estilo/soulslike?ordem=melhores&plataforma=todas");
+    }
   });
 });

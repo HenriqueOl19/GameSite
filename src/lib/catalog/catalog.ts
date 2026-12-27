@@ -11,14 +11,19 @@ import { findStyle, styleWhereClause } from "./styles";
 import { mapTimeToBeat } from "./ficha";
 import { mapRelease } from "./detalhes";
 import { filtersWhere, type SearchFilters } from "./filtros";
-import { platformWhere } from "./platforms";
+import { platformsWhere } from "@/lib/plataformas/consoles";
 import { getGamePassIds } from "@/lib/precos/assinaturas";
 import { mapStoreIds } from "@/lib/precos/ids";
 import type { StoreIds } from "@/lib/precos/types";
 import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
 
-const withPlatform = (where: string, platform?: PlatformFamily | null) =>
-  platform ? `${where} & ${platformWhere(platform)}` : where;
+/** Uma plataforma, várias (basta estar em uma) ou nenhuma (todas). */
+export type PlatformFilterArg = PlatformFamily | PlatformFamily[] | null | undefined;
+const asFamilies = (p: PlatformFilterArg): PlatformFamily[] => (p ? (Array.isArray(p) ? p : [p]) : []);
+const withPlatform = (where: string, platform?: PlatformFilterArg) => {
+  const cond = platformsWhere(asFamilies(platform));
+  return cond ? `${where} & ${cond}` : where;
+};
 
 export type TrendingGame = GameSummary & { heroUrl: string | null };
 export type UpcomingGame = GameSummary & { release: ReleaseInfo };
@@ -80,7 +85,7 @@ async function rankedGames(extraWhere: string, fields: string, limit: number, pa
 export async function getEmAlta(
   limit = 21,
   now: Date = new Date(),
-  platform?: PlatformFamily | null,
+  platform?: PlatformFilterArg,
 ): Promise<TrendingGame[]> {
   const raw = await rankedGames(
     withPlatform(`first_release_date >= ${recentCutoff(now)}`, platform),
@@ -95,7 +100,7 @@ export async function getEmAlta(
 export async function getAcabaramDeSair(
   limit = 24,
   now: Date = new Date(),
-  platform?: PlatformFamily | null,
+  platform?: PlatformFilterArg,
 ): Promise<GameSummary[]> {
   const end = releasedBy(now);
   const start = end - DAY_S - JUST_RELEASED_DAYS * DAY_S;
@@ -113,7 +118,7 @@ export async function getAcabaramDeSair(
 export async function getEmBreve(
   limit = 24,
   now: Date = new Date(),
-  platform?: PlatformFamily | null,
+  platform?: PlatformFilterArg,
 ): Promise<UpcomingGame[]> {
   const start = releasedBy(now);
   const end = start + UPCOMING_DAYS * DAY_S;
@@ -131,7 +136,7 @@ export async function getEmBreve(
 const CALENDAR_MIN_HYPES = 3;
 
 /** Lançamentos de hoje até 6 meses, em ordem de data, para o calendário (até 500). */
-export async function getCalendario(now: Date = new Date(), platform?: PlatformFamily | null): Promise<UpcomingGame[]> {
+export async function getCalendario(now: Date = new Date(), platform?: PlatformFilterArg): Promise<UpcomingGame[]> {
   const start = releasedBy(now) - DAY_S;
   const end = start + UPCOMING_DAYS * DAY_S;
   const raw = await igdbQuery<unknown>(

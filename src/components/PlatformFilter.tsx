@@ -1,9 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import { PLATFORM_FAMILIES, PLATFORM_LABEL, platformSlug } from "@/lib/catalog/platforms";
 import type { PlatformFamily } from "@/lib/catalog/types";
-import { useMyPlatforms } from "@/lib/browser/plataformas";
+import { ALL_PLATFORMS_PARAM, type PlatformChoice } from "@/lib/plataformas/consoles";
 import { PlatformIcon } from "./PlatformIcon";
 
 const chip = (active: boolean) =>
@@ -14,21 +12,39 @@ const chip = (active: boolean) =>
   }`;
 
 /**
- * Fileira de filtros: Todas + as 5 plataformas, com os consoles da pessoa primeiro.
- * A escolha fica na URL (?plataforma=...); `extraQuery` mantém outros filtros.
+ * Fileira de filtros. Com consoles escolhidos: "Meus consoles" (o padrão da página), "Todas" e cada plataforma;
+ * sem consoles: "Todas" e cada plataforma. A escolha fica na URL (?plataforma=...); `extraQuery` mantém outros filtros.
+ * `mine` vem do servidor (cookie), para os links baterem com a lista que ele montou.
  */
-export function PlatformFilter({ basePath, active, extraQuery = "" }: { basePath: string; active: PlatformFamily | null; extraQuery?: string }) {
-  const mine = useMyPlatforms() ?? [];
+export function PlatformFilter({
+  basePath,
+  active,
+  mine,
+  extraQuery = "",
+}: {
+  basePath: string;
+  active: PlatformChoice;
+  mine: PlatformFamily[];
+  extraQuery?: string;
+}) {
   const ordered = [...PLATFORM_FAMILIES.filter((f) => mine.includes(f)), ...PLATFORM_FAMILIES.filter((f) => !mine.includes(f))];
   const href = (plataforma?: string) => {
     const q = [plataforma ? `plataforma=${plataforma}` : "", extraQuery].filter(Boolean).join("&");
     return q ? `${basePath}?${q}` : basePath;
   };
+  const hasMine = mine.length > 0;
   return (
     <nav aria-label="Filtrar por plataforma" className="mt-6">
       <ul className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+        {hasMine && (
+          <li>
+            <Link href={href()} aria-current={active === "meus" ? "page" : undefined} className={chip(active === "meus")}>
+              Meus consoles
+            </Link>
+          </li>
+        )}
         <li>
-          <Link href={href()} aria-current={active === null ? "page" : undefined} className={chip(active === null)}>
+          <Link href={href(hasMine ? ALL_PLATFORMS_PARAM : undefined)} aria-current={active === "todas" ? "page" : undefined} className={chip(active === "todas")}>
             Todas
           </Link>
         </li>

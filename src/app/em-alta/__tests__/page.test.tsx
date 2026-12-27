@@ -6,6 +6,9 @@ vi.mock("@/lib/catalog/catalog", () => ({
   getEmAlta: (n: number, now: unknown, p: unknown) => getEmAlta(n, now, p),
 }));
 
+const getMyConsoles = vi.fn(async () => [] as string[]);
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../page";
 import Loading from "../loading";
 
@@ -13,13 +16,14 @@ const game = (id: number) => ({ id, slug: `j${id}`, name: `Jogo ${id}`, coverUrl
 
 beforeEach(() => {
   getEmAlta.mockReset();
+  getMyConsoles.mockResolvedValue([]);
 });
 
 describe("/em-alta", () => {
   it("título, frase e cards numerados", async () => {
     getEmAlta.mockResolvedValue([game(1), game(2), game(3)]);
     render(await Page({ searchParams: Promise.resolve({}) }));
-    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, undefined);
+    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, []);
     expect(screen.getByRole("heading", { level: 1, name: "Em alta agora" })).toBeInTheDocument();
     expect(screen.getByText("Os jogos lançados nos últimos 12 meses que mais gente está jogando agora.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^1º lugar: Jogo 1/ })).toHaveAttribute("href", "/jogo/j1");
@@ -40,7 +44,7 @@ describe("/em-alta", () => {
   it("filtro por plataforma: links, destaque e consulta filtrada", async () => {
     getEmAlta.mockResolvedValue([game(1)]);
     render(await Page({ searchParams: Promise.resolve({ plataforma: "playstation" }) }));
-    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, "playstation");
+    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, ["playstation"]);
     const nav = screen.getByRole("navigation", { name: "Filtrar por plataforma" });
     expect(within(nav).getByRole("link", { name: "PlayStation" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Todas" })).toHaveAttribute("href", "/em-alta");
@@ -50,8 +54,23 @@ describe("/em-alta", () => {
   it("plataforma desconhecida mostra todas", async () => {
     getEmAlta.mockResolvedValue([game(1)]);
     render(await Page({ searchParams: Promise.resolve({ plataforma: "atari" }) }));
-    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, undefined);
+    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, []);
     expect(screen.getByRole("link", { name: "Todas" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("com consoles escolhidos, mostra só jogos deles por padrão", async () => {
+    getMyConsoles.mockResolvedValue(["playstation", "nintendo"]);
+    getEmAlta.mockResolvedValue([game(1)]);
+    render(await Page({ searchParams: Promise.resolve({}) }));
+    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, ["playstation", "nintendo"]);
+    expect(screen.getByRole("link", { name: "Meus consoles" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("com consoles escolhidos, ?plataforma=todas mostra tudo", async () => {
+    getMyConsoles.mockResolvedValue(["playstation"]);
+    getEmAlta.mockResolvedValue([game(1)]);
+    render(await Page({ searchParams: Promise.resolve({ plataforma: "todas" }) }));
+    expect(getEmAlta).toHaveBeenCalledWith(50, undefined, []);
   });
 
   it("filtro sem jogos avisa", async () => {

@@ -6,7 +6,9 @@ import { PlatformIcon } from "@/components/PlatformIcon";
 import { getCalendario, type UpcomingGame } from "@/lib/catalog/catalog";
 import { groupCalendar, type Calendar } from "@/lib/catalog/calendario";
 import { releasePhrase } from "@/lib/catalog/detalhes";
-import { parsePlatform, PLATFORM_LABEL } from "@/lib/catalog/platforms";
+import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
+import { resolvePlatforms } from "@/lib/plataformas/consoles";
+import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 
 export const revalidate = 21600;
 export const metadata: Metadata = {
@@ -110,11 +112,12 @@ function CalendarView({ calendar, now }: { calendar: Calendar; now: Date }) {
 type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
 
 export default async function CalendarioPage({ searchParams }: Props) {
-  const platform = parsePlatform((await searchParams).plataforma) ?? undefined;
+  const mine = await getMyConsoles();
+  const { families, active } = resolvePlatforms((await searchParams).plataforma, mine);
   const now = new Date();
   let calendar: Calendar | null = null;
   try {
-    calendar = groupCalendar(await getCalendario(now, platform));
+    calendar = groupCalendar(await getCalendario(now, families));
   } catch {
     calendar = null;
   }
@@ -131,7 +134,7 @@ export default async function CalendarioPage({ searchParams }: Props) {
           Voltar para Lançamentos
         </Link>
       </header>
-      <PlatformFilter basePath="/lancamentos/calendario" active={platform ?? null} />
+      <PlatformFilter basePath="/lancamentos/calendario" active={active} mine={mine} />
       {calendar === null ? (
         <p role="alert" className="mt-8 rounded-xl bg-zinc-900 p-4 text-zinc-300">
           Não foi possível carregar o calendário agora.

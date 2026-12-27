@@ -9,6 +9,8 @@ describe("parseFilters", () => {
     expect(parseFilters({}, NOW)).toEqual({
       q: "",
       platform: null,
+      allPlatforms: false,
+      mine: [],
       style: null,
       from: null,
       to: null,
@@ -109,5 +111,24 @@ describe("filtersToParams", () => {
 
   it("página tem limite de 100", () => {
     expect(parseFilters({ pagina: "999999" }, NOW).page).toBe(100);
+  });
+});
+
+describe("consoles da pessoa na busca e nos estilos", () => {
+  it("sem plataforma no endereço, valem os consoles da pessoa", () => {
+    const f = { ...parseFilters({}), mine: ["pc", "nintendo"] as const };
+    expect(filtersWhere({ ...f, mine: [...f.mine] })).toContain("(platforms = (6,14,3) | platforms.platform_family = 5)");
+  });
+
+  it("?plataforma=todas ignora os consoles e continua nos links", () => {
+    const f = parseFilters({ plataforma: "todas", q: "zelda" });
+    expect(f.allPlatforms).toBe(true);
+    expect(filtersWhere({ ...f, mine: ["pc"] })).not.toContain("platforms");
+    expect(filtersToParams(f)).toBe("q=zelda&plataforma=todas");
+  });
+
+  it("uma plataforma no endereço vale sozinha", () => {
+    const f = parseFilters({ plataforma: "xbox" });
+    expect(filtersWhere({ ...f, mine: ["pc"] })).toBe("platforms.platform_family = 2");
   });
 });

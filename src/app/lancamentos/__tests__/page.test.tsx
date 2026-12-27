@@ -8,6 +8,9 @@ vi.mock("@/lib/catalog/catalog", () => ({
   getEmBreve: (n: unknown, now: unknown, p: unknown) => getEmBreve(n, now, p),
 }));
 
+const getMyConsoles = vi.fn(async () => [] as string[]);
+vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
+
 import Page from "../page";
 import Loading from "../loading";
 
@@ -58,8 +61,8 @@ describe("/lancamentos", () => {
 
   it("filtro por plataforma vale para as duas seções", async () => {
     render(await Page({ searchParams: Promise.resolve({ plataforma: "xbox" }) }));
-    expect(getAcabaramDeSair).toHaveBeenCalledWith(undefined, undefined, "xbox");
-    expect(getEmBreve).toHaveBeenCalledWith(undefined, undefined, "xbox");
+    expect(getAcabaramDeSair).toHaveBeenCalledWith(undefined, undefined, ["xbox"]);
+    expect(getEmBreve).toHaveBeenCalledWith(undefined, undefined, ["xbox"]);
     const nav = screen.getByRole("navigation", { name: "Filtrar por plataforma" });
     expect(within(nav).getByRole("link", { name: "Xbox" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "PC" })).toHaveAttribute("href", "/lancamentos?plataforma=pc");

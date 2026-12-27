@@ -1,3 +1,4 @@
+import { ALL_PLATFORMS_PARAM, platformsWhere } from "@/lib/plataformas/consoles";
 import { parsePlatform, platformSlug, platformWhere } from "./platforms";
 import { getStyle, styleWhereClause } from "./styles";
 import type { ClassInd, PlatformFamily, Style } from "./types";
@@ -19,6 +20,10 @@ const FRIENDS_WHERE: Record<FriendsMode, string> = {
 export type SearchFilters = {
   q: string;
   platform: PlatformFamily | null;
+  /** ?plataforma=todas: ver todas as plataformas mesmo com consoles escolhidos. */
+  allPlatforms: boolean;
+  /** Os consoles da pessoa (do cookie, posto pela página; nunca da URL). Valem quando não há plataforma escolhida. */
+  mine: PlatformFamily[];
   style: Style | null;
   from: number | null;
   to: number | null;
@@ -70,6 +75,8 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
     // Aspas e barras quebrariam o `search "…"` do IGDB; um texto só com elas conta como vazio.
     q: first(params.q).replace(/["\\]/g, "").trim(),
     platform: parsePlatform(params.plataforma),
+    allPlatforms: first(params.plataforma) === ALL_PLATFORMS_PARAM,
+    mine: [],
     style: getStyle(first(params.estilo)) ?? null,
     from,
     to,
@@ -84,12 +91,18 @@ export function parseFilters(params: Params, now: Date = new Date()): SearchFilt
   };
 }
 
+/** Os consoles da pessoa estão filtrando: nenhuma plataforma escolhida e sem pedir "todas". */
+export function usesMyConsoles(f: SearchFilters): boolean {
+  return !f.platform && !f.allPlatforms && f.mine.length > 0;
+}
+
 /** Query string (sem "?") dos filtros, sem os valores padrão. A página só entra quando é maior que 1. */
 export function filtersToParams(f: SearchFilters, overrides: Partial<SearchFilters> = {}): string {
   const v: SearchFilters = { ...f, page: 1, ...overrides };
   const p = new URLSearchParams();
   if (v.q) p.set("q", v.q);
   if (v.platform) p.set("plataforma", platformSlug(v.platform));
+  else if (v.allPlatforms) p.set("plataforma", ALL_PLATFORMS_PARAM);
   if (v.style) p.set("estilo", v.style.slug);
   if (v.from !== null) p.set("de", String(v.from));
   if (v.to !== null) p.set("ate", String(v.to));
@@ -109,6 +122,7 @@ export function filtersWhere(f: SearchFilters, now: Date = new Date()): string {
   void now;
   const parts: string[] = [];
   if (f.platform) parts.push(platformWhere(f.platform));
+  else if (usesMyConsoles(f)) parts.push(platformsWhere(f.mine));
   if (f.style) parts.push(styleWhereClause(f.style));
   if (f.from !== null) parts.push(`first_release_date >= ${Date.UTC(f.from, 0, 1) / 1000}`);
   if (f.to !== null) parts.push(`first_release_date < ${Date.UTC(f.to + 1, 0, 1) / 1000}`);

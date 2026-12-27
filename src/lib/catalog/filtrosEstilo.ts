@@ -1,5 +1,5 @@
 import type { StyleSort } from "./catalog";
-import { FRIENDS_LABEL, filtersToParams, type SearchFilters } from "./filtros";
+import { FRIENDS_LABEL, filtersToParams, usesMyConsoles, type SearchFilters } from "./filtros";
 import { PLATFORM_LABEL } from "./platforms";
 
 export type FilterChip = { label: string; href: string };
@@ -20,6 +20,7 @@ export function activeChips(basePath: string, sort: StyleSort, f: SearchFilters)
   const chip = (label: string, without: Partial<SearchFilters>): FilterChip => ({ label, href: styleHref(basePath, sort, { ...f, ...without }) });
   const chips: FilterChip[] = [];
   if (f.platform) chips.push(chip(PLATFORM_LABEL[f.platform], { platform: null }));
+  else if (usesMyConsoles(f)) chips.push(chip("Seus consoles", { allPlatforms: true }));
   if (f.from !== null || f.to !== null) chips.push(chip(yearLabel(f.from, f.to), { from: null, to: null }));
   if (f.minRating !== null) chips.push(chip(`Nota ${f.minRating}+`, { minRating: null }));
   if (f.maxAge) chips.push(chip(f.maxAge === "L" ? "Livre" : `Até ${f.maxAge} anos`, { maxAge: null }));
