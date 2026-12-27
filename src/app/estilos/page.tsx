@@ -24,8 +24,8 @@ export default function EstilosPage() {
         const styles = STYLES.filter((s) => s.source === source).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
         return (
           <section key={source} aria-labelledby={`grupo-${source}`} className="mt-10">
-            <h2 id={`grupo-${source}`} className="mb-4 flex items-center gap-3 font-display text-xl font-bold text-white">
-              <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+            <h2 id={`grupo-${source}`} className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+              <span aria-hidden="true" className="save-gem" />
               {title}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

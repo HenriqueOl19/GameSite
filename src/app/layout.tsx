@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Silkscreen } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { LoginErrorToast } from "@/components/LoginErrorToast";
 import { CompareBar } from "@/components/CompareBar";
@@ -12,15 +12,16 @@ import { WishlistDealsBanner } from "@/components/WishlistDeals";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+/** Fonte em pixel: só para rótulos e títulos de fileira. */
+const silkscreen = Silkscreen({
+  variable: "--font-silkscreen",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${geistSans.variable} ${spaceGrotesk.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${bricolage.variable} ${silkscreen.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip text-zinc-100">
         {/* useSearchParams pede um Suspense para não tirar as páginas estáticas do build. */}
         <Suspense fallback={null}>

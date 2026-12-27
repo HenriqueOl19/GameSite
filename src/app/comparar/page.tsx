@@ -191,7 +191,7 @@ export default async function CompararPage({ searchParams }: Props) {
             </div>
             <Link
               href="/em-alta"
-              className="bg-brand-gradient mt-5 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              className="bg-brand-gradient mt-5 inline-block rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               Ver jogos em alta
             </Link>

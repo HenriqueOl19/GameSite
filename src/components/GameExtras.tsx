@@ -33,8 +33,8 @@ export function GameExtras({ extras }: { extras: Extras }) {
   if (groups.length === 0) return null;
   return (
     <section aria-labelledby="extras-titulo" className="mt-12">
-      <h2 id="extras-titulo" className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
-        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+      <h2 id="extras-titulo" className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+        <span aria-hidden="true" className="save-gem" />
         Expansões e conteúdo extra
       </h2>
       <div className="space-y-5">

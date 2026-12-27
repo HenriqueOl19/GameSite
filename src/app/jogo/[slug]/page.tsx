@@ -94,7 +94,7 @@ export default async function GamePage({ params }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={game.heroUrl} alt="" className="h-full w-full scale-110 object-cover opacity-45 blur-3xl saturate-150" />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-violet-700/40 to-cyan-800/30 blur-3xl" />
+          <div className="h-full w-full bg-zinc-800 blur-3xl" />
         )}
       </div>
 
@@ -117,7 +117,7 @@ export default async function GamePage({ params }: Props) {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <p className="text-zinc-400">{facts}</p>
             {release.countdown && (
-              <span className="bg-brand-gradient rounded-full px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="bg-brand-gradient rounded-full px-2.5 py-0.5 text-xs font-bold text-zinc-950">
                 {release.countdown}
               </span>
             )}
@@ -181,8 +181,8 @@ export default async function GamePage({ params }: Props) {
 
       {hasMedia && (
         <section className="mt-12">
-          <h2 className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
-            <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+          <h2 className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+            <span aria-hidden="true" className="save-gem" />
             Trailers e imagens
           </h2>
           <VideoTabs videos={game.videos} gameName={game.name} />

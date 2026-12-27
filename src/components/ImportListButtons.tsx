@@ -34,7 +34,7 @@ export function ImportListButtons({ items }: { items: SharedGame[] }) {
   const button = "rounded-full px-5 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
   return (
     <div className="mt-5 flex flex-wrap items-center gap-3">
-      <button type="button" onClick={merge} className={`bg-brand-gradient text-white ${button}`}>
+      <button type="button" onClick={merge} className={`bg-brand-gradient text-zinc-950 ${button}`}>
         Juntar à minha lista
       </button>
       <button type="button" onClick={replace} className={`border border-white/15 bg-white/5 text-zinc-100 hover:border-violet-400/60 ${button}`}>

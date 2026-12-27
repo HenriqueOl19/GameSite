@@ -16,7 +16,7 @@ export function ListCard({ list, showPrivacy = false }: { list: ListSummary; sho
     >
       <div aria-hidden="true" className="grid grid-cols-4 gap-1 overflow-hidden rounded-xl">
         {covers.map((c, i) => (
-          <div key={i} className="relative aspect-[3/4] bg-gradient-to-br from-violet-900/40 to-zinc-900">
+          <div key={i} className="relative aspect-[3/4] bg-zinc-800">
             {c && <Image src={c} alt="" fill sizes="80px" className="object-cover" />}
           </div>
         ))}

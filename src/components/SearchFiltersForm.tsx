@@ -116,7 +116,7 @@ export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; no
         </label>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+        <button type="submit" className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
           Buscar
         </button>
         <Link href="/busca" className="text-sm font-semibold text-zinc-300 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">

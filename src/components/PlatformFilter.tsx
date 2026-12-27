@@ -9,7 +9,7 @@ import { PlatformIcon } from "./PlatformIcon";
 const chip = (active: boolean) =>
   `flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
     active
-      ? "border-violet-400/70 bg-violet-500/20 text-white shadow-[0_0_16px_rgb(139_92_246/0.25)]"
+      ? "border-violet-400/70 bg-violet-500/20 text-white shadow-[0_0_16px_rgb(255_111_145/0.25)]"
       : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/25 hover:text-white"
   }`;
 

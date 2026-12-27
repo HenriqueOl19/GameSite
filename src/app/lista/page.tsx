@@ -23,7 +23,7 @@ function Message({ text }: { text: string }) {
       <p className="text-zinc-300">{text}</p>
       <Link
         href="/minha-lista"
-        className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
       >
         Ir para a Minha lista
       </Link>
@@ -72,8 +72,8 @@ export default async function SharedListPage({ searchParams }: Props) {
         const id = `grupo-${s}`;
         return (
           <section key={s} aria-labelledby={id} className="mt-10">
-            <h2 id={id} className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
-              <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+            <h2 id={id} className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+              <span aria-hidden="true" className="save-gem" />
               {label} ({group.length})
             </h2>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">

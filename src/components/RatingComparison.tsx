@@ -11,8 +11,8 @@ export function RatingComparison({ rows }: { rows: ComparisonRow[] }) {
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="comparacao" className="mt-12">
-      <h2 id="comparacao" className="flex items-center gap-3 font-display text-xl font-bold text-white">
-        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+      <h2 id="comparacao" className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+        <span aria-hidden="true" className="save-gem" />
         Comparado com jogos parecidos
       </h2>
       <p className="mt-1 text-sm text-zinc-400">Nota geral (0 a 100) deste jogo e dos jogos da mesma franquia e do mesmo estúdio.</p>
@@ -36,7 +36,7 @@ export function RatingComparison({ rows }: { rows: ComparisonRow[] }) {
                   <span
                     aria-hidden="true"
                     className={`absolute inset-y-0 left-0 rounded-r-[4px] ${
-                      row.current ? "bg-brand-gradient shadow-[0_0_12px_rgb(139_92_246/0.5)]" : "bg-zinc-500 group-hover:bg-zinc-400"
+                      row.current ? "bg-brand-gradient shadow-[0_0_12px_rgb(255_179_71/0.5)]" : "bg-zinc-500 group-hover:bg-zinc-400"
                     }`}
                     style={{ width: `${row.rating}%` }}
                   />

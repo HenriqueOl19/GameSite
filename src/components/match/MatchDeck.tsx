@@ -71,7 +71,7 @@ function Card({ game, drag, leaving, onPointerDown, onPointerMove, onPointerUp }
       {game.coverUrl ? (
         <Image src={game.coverUrl} alt="" fill sizes="(min-width: 640px) 360px, 85vw" priority draggable={false} className="pointer-events-none object-cover" />
       ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(400px_300px_at_30%_20%,rgba(139,92,246,.4),transparent)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(400px_300px_at_30%_20%,rgba(255,179,71,.25),transparent)]" />
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-5 pt-24">
         <div className="flex items-end justify-between gap-3">
@@ -114,7 +114,7 @@ function RoundButton({ label, icon, onClick, tone, big = false, disabled = false
   );
 }
 
-/** Match de jogos: arraste (ou use os botões e as setas) e descubra seu perfil de jogador. */
+/** Match de jogos: arraste (ou use os botões e as setas) e ganhe uma lista de jogos parecidos. */
 export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   const state = matchStore.useValue();
   const list = useList();

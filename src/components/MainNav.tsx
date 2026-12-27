@@ -78,7 +78,7 @@ function GroupPanel({ group, id, open, pathname, onNavigate }: { group: NavGroup
                 aria-current={active ? "page" : undefined}
                 className={`group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-cyan-300 ${active ? "bg-white/5" : ""}`}
               >
-                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-gradient-to-br from-violet-500/20 to-cyan-400/10 text-cyan-200 transition-colors group-hover:border-violet-400/50">
+                <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-zinc-900 text-cyan-200 transition-colors group-hover:border-violet-400/50">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     <path d={item.icon} />
                   </svg>

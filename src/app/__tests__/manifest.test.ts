@@ -11,8 +11,8 @@ describe("manifest do app", () => {
       display: "standalone",
       start_url: "/",
       lang: "pt-BR",
-      background_color: "#09090b",
-      theme_color: "#09090b",
+      background_color: "#141b3d",
+      theme_color: "#141b3d",
     });
   });
 

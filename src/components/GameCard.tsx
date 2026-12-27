@@ -59,31 +59,31 @@ export function GameCard({
     <Link
       href={`/jogo/${game.slug}`}
       aria-label={rankLabel}
-      className={`group relative w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[4.25rem_minmax(0,1fr)]"}`}
+      className={`group relative w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[4.25rem_minmax(0,1fr)]"}`}
     >
       {/* Ranking: o número avança um pouco sobre a borda da capa (na frente dela),
           com uma sombra suave. A coluna tem largura fixa, então todas as capas ficam do mesmo tamanho. */}
       {rank !== undefined && (
         <span
           aria-hidden="true"
-          className="text-brand-gradient pointer-events-none relative z-10 col-start-1 row-start-1 -mr-6 self-end justify-self-end select-none pb-0.5 sm:-mr-7 font-display text-[4.5rem] font-bold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] sm:text-[5.5rem]"
+          className="text-brand-gradient pointer-events-none relative z-10 col-start-1 row-start-1 -mr-6 self-end justify-self-end select-none pb-0.5 sm:-mr-7 font-display text-[4.5rem] font-extrabold leading-[0.75] tracking-[-0.06em] drop-shadow-[0_4px_12px_rgb(0_0_0/0.6)] sm:text-[5.5rem]"
         >
           {rank}
         </span>
       )}
-      <div className="relative col-start-2 row-start-1 aspect-[3/4] overflow-hidden rounded-xl bg-zinc-800 shadow-lg shadow-black/40 ring-1 ring-white/10 transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-violet-500/20 group-hover:ring-violet-400/50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+      <div className="pixel-corners shine relative col-start-2 row-start-1 aspect-[3/4] overflow-hidden bg-zinc-800 transition duration-300 ease-out group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
         {game.coverUrl ? (
           <Image
             src={game.coverUrl}
             alt={game.name}
             fill
             sizes="(max-width: 640px) 40vw, 180px"
-            className="object-cover transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+            className="object-cover transition duration-500 group-hover:scale-105 group-hover:brightness-110 motion-reduce:transition-none"
           />
         ) : (
           <div
             data-testid="cover-placeholder"
-            className="flex h-full items-end bg-gradient-to-br from-violet-900/60 via-zinc-800 to-zinc-900 p-3 text-sm font-medium text-zinc-200"
+            className="flex h-full items-end bg-zinc-800 p-3 text-sm font-medium text-zinc-200"
           >
             {game.name}
           </div>
@@ -91,7 +91,7 @@ export function GameCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />
         <RatingBadge rating={game.rating} className="absolute right-2 top-2" />
         {badge && (
-          <span className="bg-brand-gradient absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-lg shadow-black/50">
+          <span className="bg-brand-gradient absolute bottom-2 left-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-zinc-950 shadow-lg shadow-black/50">
             {badge}
           </span>
         )}

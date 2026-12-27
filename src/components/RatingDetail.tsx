@@ -124,8 +124,8 @@ export function RatingDetail({ game, kind }: { game: GameDetail; kind: RatingKin
       <RatingComparison rows={comparisonRows(game)} />
 
       <section aria-labelledby="onde-ler" className="mt-12">
-        <h2 id="onde-ler" className="flex items-center gap-3 font-display text-xl font-bold text-white">
-          <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+        <h2 id="onde-ler" className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+          <span aria-hidden="true" className="save-gem" />
           {kind === "critica" ? "Onde ler as análises" : "Onde ler mais avaliações"}
         </h2>
         <a

@@ -14,7 +14,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-6 bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+        className="mt-6 bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-lg shadow-violet-900/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
       >
         Tentar de novo
       </button>
