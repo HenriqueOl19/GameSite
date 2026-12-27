@@ -27,49 +27,6 @@ function pick(items: ListItem[]): Choice | null {
   return next ? { item: next, label: "Próximo da fila" } : null;
 }
 
-const MENU = [
-  { href: "/em-alta", label: "Em alta" },
-  { href: "/promocoes", label: "Promoções" },
-  { href: "/desafio", label: "Desafio do dia" },
-  { href: "/match", label: "Match" },
-  { href: "/minha-lista", label: "Minha lista" },
-  { href: "/surpresa", label: "Me surpreenda" },
-];
-
-/** Menu de pausa: itens grandes em pixel, com o cursor ▶ no primeiro e no que está sob o mouse ou foco. */
-function PauseMenu({ continueHref }: { continueHref: string }) {
-  const entries = [{ href: continueHref, label: "Continuar" }, ...MENU];
-  return (
-    <nav aria-label="Menu de pausa" className="mt-3">
-      <ul className="grid grid-cols-2 gap-x-4 md:grid-cols-1">
-        {entries.map((m, i) => {
-          const first = i === 0;
-          return (
-            <li key={m.label}>
-              <Link
-                href={m.href}
-                className={`group/menu font-menu relative flex items-center whitespace-nowrap py-1 pl-6 text-lg font-semibold outline-none transition-colors sm:text-2xl md:pl-9 md:text-[1.75rem] md:leading-[1.4] ${
-                  first ? "text-cyan-300" : "text-zinc-400 hover:text-cyan-300 focus-visible:text-cyan-300"
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`absolute left-0 text-cyan-400 ${
-                    first ? "animate-cursor" : "opacity-0 group-hover/menu:animate-cursor group-hover/menu:opacity-100 group-focus-visible/menu:opacity-100"
-                  }`}
-                >
-                  ▶
-                </span>
-                <span className="transition-transform group-hover/menu:translate-x-1">{m.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 /** Nível do jogador, como num HUD: número, blocos de progresso e quanto falta. */
 function LevelHud({ level }: { level: PlayerLevel }) {
   const left = level.toNext === 1 ? "Zere mais 1 jogo para subir de nível" : `Zere mais ${level.toNext} jogos para subir de nível`;
@@ -178,7 +135,7 @@ function CrisTip({ choice, deals }: { choice: Choice | null; deals: number }) {
     tip = "Oi, eu sou o Cris! Salve jogos com o ♡ e eu guardo seu progresso.";
   }
   return (
-    <div className="mt-6 flex items-end gap-3">
+    <div className="flex items-end gap-3">
       <Cris className="animate-crystal h-14 w-12 shrink-0" />
       <p className="relative mb-6 max-w-xs bg-zinc-100 px-3 py-2 text-sm font-semibold text-zinc-900 shadow-[4px_4px_0_rgb(0_0_0/0.45)]">
         <span aria-hidden="true" className="absolute -left-2 bottom-2 h-3 w-2 bg-zinc-100 [clip-path:polygon(100%_0,0_50%,100%_100%)]" />
@@ -188,20 +145,16 @@ function CrisTip({ choice, deals }: { choice: Choice | null; deals: number }) {
   );
 }
 
-/** Abertura da home como tela de pausa: menu à esquerda, arquivo salvo e nível à direita, e o Cris. */
+/** Abertura da home: o Cris com um recado e a janela com o nível e o arquivo salvo para continuar. */
 export function PauseScreen() {
   const list = useList();
   const deals = useWishlistDeals();
   const items = list ? Object.values(list) : [];
   const choice = pick(items);
   return (
-    <section className="mt-6 grid gap-8 md:grid-cols-[17rem_minmax(0,1fr)] md:gap-10">
-      <div>
-        <p className="font-pixel text-xs text-zinc-400">Pausado</p>
-        <PauseMenu continueHref={choice ? `/jogo/${choice.item.slug}` : "/minha-lista"} />
-        <CrisTip choice={choice} deals={deals ? Object.keys(deals).length : 0} />
-      </div>
-      <div className="relative self-start">
+    <section className="mt-6">
+      <CrisTip choice={choice} deals={deals ? Object.keys(deals).length : 0} />
+      <div className="relative mt-1">
         <div aria-hidden="true" className="absolute inset-0 translate-x-2 translate-y-2 bg-black/50" />
         <div className="relative border-[3px] border-cyan-400 bg-zinc-900 p-4 sm:p-6">
           {list !== null && <LevelHud level={playerLevel(items)} />}

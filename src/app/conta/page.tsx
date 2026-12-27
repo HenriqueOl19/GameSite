@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Minha conta — SavePoint", robots: 
 export default function ContaPage() {
   return (
     <div className="max-w-3xl pt-8">
-      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Minha conta</h1>
+      <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Minha conta</h1>
       <ContaPanel />
       <ConsolesSection />
     </div>

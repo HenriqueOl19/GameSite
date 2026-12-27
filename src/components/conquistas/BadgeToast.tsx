@@ -38,22 +38,26 @@ export function BadgeToast() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-violet-400/50 bg-zinc-900/95 px-4 py-3 text-sm text-zinc-100 shadow-lg backdrop-blur"
+      className="animate-save-in fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md items-center gap-3 border-[3px] border-cyan-400 bg-zinc-900 px-3 py-2.5 text-sm text-zinc-100 shadow-[5px_5px_0_rgb(0_0_0/0.5)]"
     >
-      <span aria-hidden="true" className="text-xl">
-        🏅
+      <span aria-hidden="true" className="bg-brand-gradient grid h-10 w-10 shrink-0 place-items-center">
+        <svg viewBox="0 0 8 8" shapeRendering="crispEdges" className="h-6 w-6" fill="#141b3d" fillRule="evenodd">
+          <path d="M1 0h6v1h1v2H7v1H6v1H5v1h1v1H2V6h1V5H2V4H1V3H0V1h1zM1 1v1h1V1zm5 0v1h1V1z" />
+        </svg>
       </span>
-      <p className="flex-1">
-        {labels.length === 1 ? "Selo desbloqueado" : "Selos desbloqueados"}: <strong className="text-white">{labels.join(", ")}</strong>
+      <p className="min-w-0 flex-1">
+        <span className="font-pixel block text-[11px] text-cyan-300">{labels.length === 1 ? "Selo desbloqueado" : "Selos desbloqueados"}</span>
+        <span className="sr-only">: </span>
+        <strong className="block truncate text-white">{labels.join(", ")}</strong>
       </p>
-      <Link href="/minha-lista/conquistas" onClick={() => setLabels([])} className="font-semibold text-cyan-300 hover:text-cyan-200">
+      <Link href="/minha-lista/conquistas" onClick={() => setLabels([])} className="shrink-0 font-semibold text-cyan-300 hover:text-cyan-200">
         Ver conquistas
       </Link>
       <button
         type="button"
         aria-label="Fechar aviso"
         onClick={() => setLabels([])}
-        className="-m-1 rounded p-1 text-zinc-400 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+        className="-m-1 shrink-0 p-1 text-zinc-400 hover:text-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
       >
         ✕
       </button>

@@ -11,7 +11,7 @@ const H2 = "mt-8 font-display text-xl font-bold text-white";
 export default function PrivacidadePage() {
   return (
     <article className="max-w-3xl pt-8">
-      <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Privacidade</h1>
+      <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Privacidade</h1>
       <p className={P}>O SavePoint é um projeto sem fins lucrativos. Não tem anúncios e não vende nem compartilha dados.</p>
 
       <h2 className={H2}>Sem conta</h2>

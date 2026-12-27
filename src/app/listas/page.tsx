@@ -37,7 +37,7 @@ export default async function ListasPage({ searchParams }: Props) {
     <div className="pt-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Listas da comunidade</h1>
+          <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Listas da comunidade</h1>
           <p className="mt-2 text-zinc-400">Seleções de jogos feitas por quem joga: para começar um gênero, jogar com amigos, matar uma tarde. Curta as boas e monte a sua.</p>
         </div>
         <Link href="/listas/nova" className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">

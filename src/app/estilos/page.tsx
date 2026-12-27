@@ -16,8 +16,7 @@ export default function EstilosPage() {
   return (
     <div className="pt-8">
       <header className="relative">
-        <span aria-hidden="true" className="bg-brand-gradient absolute -left-4 top-1 h-9 w-1 rounded-full" />
-        <h1 className="font-display text-4xl font-bold text-white">Todos os estilos</h1>
+        <h1 className="font-menu text-4xl font-semibold text-white">Todos os estilos</h1>
         <p className="mt-2 max-w-2xl text-zinc-400">Escolha um estilo para ver os jogos em alta, os mais bem avaliados e os lançamentos dele.</p>
       </header>
       {GROUPS.map(({ source, title, type }) => {

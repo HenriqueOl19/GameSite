@@ -10,7 +10,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <div className="flex flex-col items-center py-24 text-center">
       <p className="font-pixel text-sm text-cyan-300">Erro de conexão</p>
-      <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white">Não foi possível carregar agora.</h1>
+      <h1 className="mt-2 font-menu text-3xl font-semibold text-white">Não foi possível carregar agora.</h1>
       <p className="mt-2 text-zinc-400">O serviço de dados dos jogos não respondeu. Tente de novo em alguns minutos.</p>
       <button
         type="button"
