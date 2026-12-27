@@ -8,6 +8,7 @@ import { Gallery } from "@/components/Gallery";
 import { GameExtras } from "@/components/GameExtras";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
+import { GameFit } from "@/components/comecar/GameFit";
 import { RatingPills } from "@/components/RatingPills";
 import { CommunityPill } from "@/components/CommunityPill";
 import { CompareButton } from "@/components/CompareButton";
@@ -153,6 +154,12 @@ export default async function GamePage({ params }: Props) {
         </div>
 
         <aside aria-label="Ficha rápida" className="min-w-0">
+          <GameFit
+            slug={game.slug}
+            styleSlugs={game.tags.map((t) => t.styleSlug).filter((s): s is string => !!s)}
+            platformFamilies={game.platformFamilies}
+            similarSlugs={game.similar.map((g) => g.slug)}
+          />
           {game.tags.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {game.tags.map((tag) => (
