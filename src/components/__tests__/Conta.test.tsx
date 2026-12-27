@@ -57,6 +57,15 @@ describe("botão da conta no cabeçalho", () => {
     await waitFor(() => expect(signOutAuth).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole("button", { name: "Entrar" })).toBeInTheDocument());
   });
+
+  it("com perfil público, o gosto fica no perfil (sem item no menu)", () => {
+    contaStore.set({ status: "user", providers: ["google"], user: { ...USER, handle: "ana-u1" } });
+    render(<AccountButton />);
+    fireEvent.click(screen.getByRole("button", { name: "Sua conta: Ana Souza" }));
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByRole("menuitem", { name: "Meu perfil" })).toHaveAttribute("href", "/u/ana-u1");
+    expect(within(menu).queryByRole("menuitem", { name: "Meu gosto" })).toBeNull();
+  });
 });
 
 describe("página Minha conta", () => {

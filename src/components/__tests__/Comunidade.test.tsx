@@ -7,6 +7,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }), usePat
 vi.mock("@/lib/browser/authClient", () => ({ signInWith: vi.fn(), signOutAuth: vi.fn(), deleteAuthUser: vi.fn() }));
 
 import { contaStore } from "@/lib/browser/conta";
+import { gostoStore } from "@/lib/browser/gosto";
+import { myPlatformsStore } from "@/lib/browser/plataformas";
+import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { HelpfulButton } from "../HelpfulButton";
 import { TopicRow } from "../forum/TopicRow";
 import { ForumTopic } from "../forum/ForumTopic";
@@ -202,6 +205,35 @@ describe("perfil público", () => {
     render(<ProfileView handle="pessoa-u9" />);
     await screen.findByRole("heading", { level: 1 });
     expect(screen.queryByRole("link", { name: "Comparar listas" })).toBeNull();
+  });
+
+  it("no próprio perfil, a seção 'Meu gosto' (só a pessoa vê) com link para editar", async () => {
+    gostoStore.set({ ...EMPTY_GOSTO, gosta: ["rpg"], evita: ["esporte"], amados: [{ id: 1, slug: "celeste", name: "Celeste", coverUrl: null }], feitoEm: 1 });
+    myPlatformsStore.set(["nintendo"]);
+    route(() => res({ enabled: true, profile: { ...PROFILE, handle: "ana-s-u1" } }));
+    render(<ProfileView handle="ana-s-u1" />);
+    const box = await screen.findByRole("region", { name: "Meu gosto" });
+    expect(box).toHaveTextContent("Só você vê");
+    expect(box).toHaveTextContent("Nintendo");
+    expect(box).toHaveTextContent("RPG");
+    expect(box).toHaveTextContent("Esporte");
+    expect(within(box).getByRole("link", { name: "Celeste" })).toHaveAttribute("href", "/jogo/celeste");
+    expect(within(box).getByRole("link", { name: "Editar meu gosto" })).toHaveAttribute("href", "/comecar?voltar=%2Fu%2Fana-s-u1");
+    gostoStore.set(EMPTY_GOSTO);
+    myPlatformsStore.set([]);
+  });
+
+  it("no próprio perfil sem gosto: convite; no perfil dos outros, nada", async () => {
+    gostoStore.set(EMPTY_GOSTO);
+    route(() => res({ enabled: true, profile: { ...PROFILE, handle: "ana-s-u1" } }));
+    const { unmount } = render(<ProfileView handle="ana-s-u1" />);
+    const box = await screen.findByRole("region", { name: "Meu gosto" });
+    expect(within(box).getByRole("link", { name: "Configurar meu gosto" })).toBeInTheDocument();
+    unmount();
+    route(() => res({ enabled: true, profile: PROFILE }));
+    render(<ProfileView handle="pessoa-u9" />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("region", { name: "Meu gosto" })).toBeNull();
   });
 
   it("no próprio perfil, avisa que a lista está escondida", async () => {
