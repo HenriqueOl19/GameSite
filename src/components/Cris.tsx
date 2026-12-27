@@ -1,5 +1,5 @@
 /** Pixels do Cris (x, y, largura, altura, cor), numa grade de 12 × 14. */
-const PIXELS: [number, number, number, number, string][] = [
+export const PIXELS: [number, number, number, number, string][] = [
   [5, 0, 2, 1, "#3a1d0a"],
   [4, 1, 1, 1, "#3a1d0a"],
   [5, 1, 2, 1, "#ffe3b0"],
@@ -64,3 +64,4 @@ export function Cris({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+

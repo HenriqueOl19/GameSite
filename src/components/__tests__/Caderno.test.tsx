@@ -29,6 +29,12 @@ describe("Minha lista: arquivos salvos com as ações do caderno", () => {
     expect(within(nav).getByRole("link", { name: "0 na fila" })).toHaveTextContent("0Quero jogar");
   });
 
+  it("o topo oferece o cartão de jogador", () => {
+    listStore.set({ a: item(1, "a", "Primeiro", { status: "jogando" }) });
+    render(<MyList />);
+    expect(screen.getByRole("button", { name: "Meu cartão" })).toBeInTheDocument();
+  });
+
   it("jogando e quero jogar viram arquivos numerados", () => {
     listStore.set({
       a: item(1, "a", "Primeiro", { status: "jogando", addedAt: 2 }),
