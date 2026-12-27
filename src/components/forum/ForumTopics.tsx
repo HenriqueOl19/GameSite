@@ -72,7 +72,7 @@ export function ForumTopics({ slug, gameName }: { slug: string; gameName: string
           ))}
         </div>
         {data?.enabled && conta.status === "user" && !writing && (
-          <button type="button" onClick={() => setWriting(true)} className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <button type="button" onClick={() => setWriting(true)} className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Novo tópico
           </button>
         )}

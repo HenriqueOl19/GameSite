@@ -50,8 +50,8 @@ export function SteamReviewsList({ data, allUrl }: { data: Data; allUrl: string 
   const { summary } = data;
   return (
     <section aria-labelledby="steam-avaliacoes" className="mt-12">
-      <h2 id="steam-avaliacoes" className="flex items-center gap-3 font-display text-xl font-bold text-white">
-        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+      <h2 id="steam-avaliacoes" className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+        <span aria-hidden="true" className="save-gem" />
         O que os jogadores dizem na Steam
       </h2>
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-white/5 p-4">

@@ -11,8 +11,8 @@ export function RecentlyViewedRow() {
   return (
     <section className="mt-12">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
-          <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+        <h2 className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+          <span aria-hidden="true" className="save-gem" />
           Vistos recentemente
         </h2>
         <button

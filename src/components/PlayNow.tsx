@@ -31,7 +31,7 @@ export function PlayNow({ items }: { items: ListItem[] }) {
   };
 
   return (
-    <section aria-label="O que jogar agora" className="mt-6 rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/10 to-cyan-400/5 p-5">
+    <section aria-label="O que jogar agora" className="mt-6 rounded-2xl border border-white/10 bg-zinc-900/80 p-5">
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 text-left focus-visible:outline-2 focus-visible:outline-cyan-300">
         <span className="font-display text-lg font-bold text-white">O que jogar agora?</span>
         <span aria-hidden="true" className="text-sm text-cyan-200">{open ? "Fechar" : "Me ajude a escolher"}</span>

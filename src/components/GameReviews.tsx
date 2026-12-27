@@ -94,7 +94,7 @@ function ReviewForm({ initial, onSubmit, onCancel }: { initial: Review | null; o
         <button
           type="submit"
           disabled={busy}
-          className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-zinc-950 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           {busy ? "Verificando…" : initial ? "Salvar" : "Publicar avaliação"}
         </button>
@@ -179,8 +179,8 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
 
   return (
     <section id="avaliacoes" className="mt-12 scroll-mt-24" aria-labelledby="avaliacoes-titulo">
-      <h2 id="avaliacoes-titulo" className="mb-4 flex items-center gap-3 font-display text-lg font-bold text-white sm:text-xl">
-        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+      <h2 id="avaliacoes-titulo" className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+        <span aria-hidden="true" className="save-gem" />
         Avaliações da comunidade
       </h2>
 

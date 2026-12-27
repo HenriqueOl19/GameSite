@@ -66,7 +66,7 @@ export function TopicForm({ initial, onSubmit, onCancel }: { initial?: TopicValu
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
+        <button type="submit" disabled={busy} className="bg-brand-gradient rounded-full px-5 py-2 text-sm font-bold text-zinc-950 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
           {busy ? "Verificando…" : initial ? "Salvar" : "Publicar tópico"}
         </button>
         {onCancel && (

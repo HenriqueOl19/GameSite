@@ -131,7 +131,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
       {r.games.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
           <p className="text-zinc-300">Nenhum jogo zerado em {r.year}. Marque “Zerei” nos jogos da sua lista para montar a retrospectiva.</p>
-          <Link href="/minha-lista" className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+          <Link href="/minha-lista" className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
             Ir para a Minha lista
           </Link>
         </div>
@@ -173,7 +173,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
                       {g.coverUrl ? (
                         <Image src={g.coverUrl} alt={g.name} fill sizes="(max-width: 640px) 30vw, 140px" className="object-cover" />
                       ) : (
-                        <span className="flex h-full items-end bg-gradient-to-br from-violet-900/60 via-zinc-800 to-zinc-900 p-2 text-xs text-zinc-200">{g.name}</span>
+                        <span className="flex h-full items-end bg-zinc-800 p-2 text-xs text-zinc-200">{g.name}</span>
                       )}
                     </div>
                   </Link>

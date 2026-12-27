@@ -100,7 +100,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
-      className="relative mt-6 h-[22rem] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl shadow-violet-950/40 sm:h-[26rem]"
+      className="relative mt-6 h-[22rem] overflow-hidden pixel-corners border-2 border-zinc-800 bg-zinc-900 sm:h-[26rem]"
     >
       {games.map((game, i) => {
         const isActive = i === active;
@@ -126,17 +126,17 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 className="absolute inset-0 h-full w-full object-cover"
               />
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-violet-900 via-zinc-900 to-cyan-950" />
+              <div className="absolute inset-0 bg-zinc-900" />
             )}
             <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/80 to-zinc-950/10" />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent" />
 
             <div className="relative flex h-full items-end justify-between gap-8 p-6 pb-16 sm:p-10 sm:pb-16">
               <div className="max-w-xl">
-                <span className="text-brand-gradient text-xs font-bold uppercase tracking-[0.2em]">
+                <span className="font-pixel text-sm text-cyan-300">
                   #{i + 1} em alta
                 </span>
-                <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-white sm:text-5xl">{game.name}</h2>
+                <h2 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">{game.name}</h2>
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                   <RatingBadge rating={game.rating} />
                   {game.genres.slice(0, 2).map((g) => (
@@ -151,7 +151,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                     links.current[i] = el;
                   }}
                   tabIndex={isActive ? undefined : -1}
-                  className="bg-brand-gradient mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/40 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  className="bg-brand-gradient mt-5 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                 >
                   Ver jogo
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -165,7 +165,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                   src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")}
                   alt=""
                   loading={i === 0 ? "eager" : "lazy"}
-                  className="hidden aspect-[3/4] w-44 shrink-0 rotate-2 rounded-xl object-cover shadow-2xl ring-1 ring-white/20 md:block lg:w-52"
+                  className="hidden aspect-[3/4] w-44 shrink-0 animate-crystal pixel-corners object-cover shadow-2xl md:block lg:w-52"
                 />
               )}
             </div>
@@ -183,7 +183,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 aria-label={`Ir para o destaque ${i + 1}`}
                 aria-current={i === active ? "true" : undefined}
                 onClick={() => setIndex(i)}
-                className={`h-1.5 w-6 rounded-full transition-opacity motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
+                className={`h-2 w-6 transition-opacity motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 ${
                   i === active ? "bg-brand-gradient opacity-100" : "bg-white opacity-40 hover:opacity-70"
                 }`}
               />

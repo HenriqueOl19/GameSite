@@ -148,7 +148,7 @@ export function SteamImport() {
                     {imported === 1 ? "1 jogo importado para a sua lista." : `${imported} jogos importados para a sua lista.`}
                   </p>
                   {already.length > 0 && <p className="mt-1 text-sm text-zinc-400">As horas dos jogos que já estavam na lista foram atualizadas.</p>}
-                  <button type="button" onClick={close} className="bg-brand-gradient mt-5 rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                  <button type="button" onClick={close} className="bg-brand-gradient mt-5 rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                     Ver minha lista
                   </button>
                 </div>
@@ -172,7 +172,7 @@ export function SteamImport() {
                       <button
                         type="submit"
                         disabled={state.kind === "loading"}
-                        className="bg-brand-gradient rounded-lg px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                        className="bg-brand-gradient rounded-lg px-4 py-2.5 text-sm font-bold text-zinc-950 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                       >
                         {state.kind === "loading" ? "Buscando…" : "Buscar jogos"}
                       </button>
@@ -269,7 +269,7 @@ export function SteamImport() {
                   type="button"
                   onClick={doImport}
                   disabled={chosen.length === 0 && already.length === 0}
-                  className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                  className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
                 >
                   {chosen.length === 1 ? "Importar 1 jogo" : `Importar ${chosen.length} jogos`}
                 </button>

@@ -76,12 +76,12 @@ function Hero({ p, mine }: { p: Profile; mine: boolean }) {
             ))}
           </div>
         ) : (
-          <div className="absolute inset-0 bg-[radial-gradient(600px_260px_at_15%_0%,rgba(139,92,246,.35),transparent),radial-gradient(500px_260px_at_100%_100%,rgba(34,211,238,.25),transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(600px_260px_at_15%_0%,rgba(255,179,71,.22),transparent),radial-gradient(500px_260px_at_100%_100%,rgba(255,111,145,.18),transparent)]" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-zinc-950/10" />
       </div>
       <div className="relative flex min-h-60 flex-wrap items-end gap-5 px-6 pb-6 pt-28 sm:px-8">
-        <div className="rounded-full bg-gradient-to-br from-violet-500 to-cyan-400 p-[3px] shadow-xl shadow-black/50">
+        <div className="rounded-full bg-cyan-400 p-[3px] shadow-xl shadow-black/50">
           <div className="rounded-full bg-zinc-950 p-[3px]">
             <Avatar name={p.name} image={p.image} size="h-20 w-20 sm:h-24 sm:w-24" />
           </div>
@@ -156,7 +156,7 @@ function Badges({ p }: { p: Profile }) {
             key={b.id}
             data-earned={b.earned}
             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${
-              b.earned ? "border border-violet-400/40 bg-gradient-to-br from-violet-500/15 to-cyan-400/10" : "border border-dashed border-white/15 opacity-70"
+              b.earned ? "border border-violet-400/40 bg-zinc-900/80" : "border border-dashed border-white/15 opacity-70"
             }`}
           >
             <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-base ${b.earned ? "bg-white/10 text-white" : "bg-white/5 text-zinc-500 grayscale"}`}>
@@ -184,7 +184,7 @@ function Badges({ p }: { p: Profile }) {
           <h3 className="mt-5 text-sm font-semibold text-zinc-300">Selos de jogo</h3>
           <ul aria-label="Selos de jogo" className="mt-2 flex flex-wrap gap-2">
             {p.gameBadges.map((b) => (
-              <li key={b.id} title={b.hint} className="flex items-center gap-2 rounded-full border border-violet-400/40 bg-gradient-to-br from-violet-500/15 to-cyan-400/10 py-1 pl-1.5 pr-3 text-sm text-white">
+              <li key={b.id} title={b.hint} className="flex items-center gap-2 rounded-full border border-violet-400/40 bg-zinc-900/80 py-1 pl-1.5 pr-3 text-sm text-white">
                 <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-white/10">
                   {b.icon}
                 </span>
@@ -278,7 +278,7 @@ function Activity({ p }: { p: Profile }) {
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={`flex-1 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-              tab === t.id ? "bg-gradient-to-r from-violet-500/40 to-cyan-400/30 text-white" : "text-zinc-400 hover:text-white"
+              tab === t.id ? "bg-cyan-400/50 text-white" : "text-zinc-400 hover:text-white"
             }`}
           >
             {t.label}

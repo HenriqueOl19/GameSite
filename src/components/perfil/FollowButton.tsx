@@ -75,7 +75,7 @@ export function FollowButton({ handle, mine }: { handle: string; mine: boolean }
           disabled={busy || (signedIn && !state)}
           aria-pressed={signedIn ? following : undefined}
           className={`rounded-full px-5 py-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:opacity-60 ${
-            following ? "border border-white/20 bg-white/10 text-white hover:bg-white/15" : "bg-brand-gradient text-zinc-950 hover:opacity-90"
+            following ? "border border-white/20 bg-white/10 text-zinc-950 hover:bg-white/15" : "bg-brand-gradient text-zinc-950 hover:opacity-90"
           }`}
         >
           {following ? "Seguindo" : "Seguir"}

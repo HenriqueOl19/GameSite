@@ -43,7 +43,7 @@ export function ClubVote({ month, candidates }: { month: string; candidates: Gam
                 {c.coverUrl ? (
                   <Image src={c.coverUrl} alt="" fill sizes="(max-width: 1024px) 45vw, 240px" className="object-cover" />
                 ) : (
-                  <span className="flex h-full items-end bg-gradient-to-br from-violet-900/60 via-zinc-800 to-zinc-900 p-3 text-sm text-zinc-200">{c.name}</span>
+                  <span className="flex h-full items-end bg-zinc-800 p-3 text-sm text-zinc-200">{c.name}</span>
                 )}
               </div>
               <div className="p-3">

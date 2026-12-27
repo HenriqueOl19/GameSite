@@ -11,8 +11,8 @@ const MIN_GAMES = 3;
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <section aria-labelledby="recomendados" className="mt-12">
-      <h2 id="recomendados" className="mb-1 flex items-center gap-3 font-display text-2xl font-bold text-white">
-        <span aria-hidden="true" className="bg-brand-gradient h-5 w-1 rounded-full" />
+      <h2 id="recomendados" className="mb-1 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
+        <span aria-hidden="true" className="save-gem" />
         Recomendados para você
       </h2>
       <p className="mb-4 text-sm text-zinc-500">Jogos bem avaliados dos estilos que mais aparecem na sua lista.</p>

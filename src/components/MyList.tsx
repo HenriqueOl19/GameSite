@@ -130,7 +130,7 @@ function BacklogBar({ item, slot }: { item: ListItem; slot: BacklogSlot }) {
   return (
     <div className="mt-2 flex items-center gap-1.5">
       {slot.manual && slot.index === 0 && (
-        <span className="bg-brand-gradient rounded-full px-2 py-0.5 text-[11px] font-bold text-white">Próximo</span>
+        <span className="bg-brand-gradient rounded-full px-2 py-0.5 text-[11px] font-bold text-zinc-950">Próximo</span>
       )}
       {slot.time !== undefined &&
         (isEndless(slot.time) ? (
@@ -362,7 +362,7 @@ export function MyList() {
           </div>
           <Link
             href="/em-alta"
-            className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           >
             Ver jogos em alta
           </Link>
