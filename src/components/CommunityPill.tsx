@@ -11,7 +11,7 @@ export function CommunityPill({ slug }: { slug: string }) {
     <li>
       <a
         href="#avaliacoes"
-        className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-3 text-xs text-zinc-300 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        className="group flex items-center gap-2 pixel-corners border border-white/10 bg-white/5 py-1 pl-1 pr-3 text-xs text-zinc-300 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
       >
         <span className="flex items-center gap-1 rounded-full bg-amber-300 px-2 py-0.5 text-sm font-bold text-zinc-950">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5" fill="currentColor">

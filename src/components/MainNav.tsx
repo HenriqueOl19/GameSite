@@ -194,7 +194,7 @@ export function MainNav() {
                   <Link
                     href={`/estilo/${s.slug}`}
                     onClick={close}
-                    className="block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm font-medium text-zinc-200 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"
+                    className="block pixel-corners border border-white/10 bg-white/5 px-3 py-1 text-sm font-medium text-zinc-200 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300"
                   >
                     {s.name}
                   </Link>

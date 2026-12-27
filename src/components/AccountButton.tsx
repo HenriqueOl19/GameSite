@@ -64,7 +64,7 @@ export function AccountButton() {
         className={
           user
             ? "flex rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            : "rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            : "pixel-corners border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-semibold text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
         }
       >
         {user ? <Avatar name={user.name} image={user.image} /> : "Entrar"}

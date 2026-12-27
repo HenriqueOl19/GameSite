@@ -21,7 +21,7 @@ export function SortTabs({ basePath, active, query = "" }: { basePath: string; a
             className={
               isActive
                 ? "bg-brand-gradient rounded-full px-4 py-1.5 text-sm font-semibold text-zinc-950"
-                : "rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-white"
+                : "pixel-corners border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-zinc-300 transition hover:bg-white/10 hover:text-white"
             }
           >
             {tab.label}

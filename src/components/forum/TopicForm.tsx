@@ -70,7 +70,7 @@ export function TopicForm({ initial, onSubmit, onCancel }: { initial?: TopicValu
           {busy ? "Verificando…" : initial ? "Salvar" : "Publicar tópico"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-full border border-white/15 px-4 py-2 text-sm text-zinc-200 hover:bg-white/10">
+          <button type="button" onClick={onCancel} className="pixel-corners border border-white/15 px-4 py-2 text-sm text-zinc-200 hover:bg-white/10">
             Cancelar
           </button>
         )}

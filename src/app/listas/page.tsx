@@ -74,12 +74,12 @@ export default async function ListasPage({ searchParams }: Props) {
       {data && (page > 1 || data.hasMore) && (
         <nav aria-label="Páginas" className="mt-8 flex justify-center gap-3 text-sm">
           {page > 1 && (
-            <Link href={href(tab, page - 1)} className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5">
+            <Link href={href(tab, page - 1)} className="pixel-corners border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5">
               ← Anteriores
             </Link>
           )}
           {data.hasMore && (
-            <Link href={href(tab, page + 1)} className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5">
+            <Link href={href(tab, page + 1)} className="pixel-corners border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5">
               Mais listas →
             </Link>
           )}

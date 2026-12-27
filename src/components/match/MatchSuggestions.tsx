@@ -56,7 +56,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={onBack} className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+          <button type="button" onClick={onBack} className="pixel-corners border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
             Continuar arrastando
           </button>
           <Link href="/minha-lista" className="rounded-full px-2 py-2.5 text-sm font-semibold text-cyan-200 underline hover:text-white">

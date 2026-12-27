@@ -26,7 +26,7 @@ function Pill({ label, value, unit, href }: { label: string; value: RatingScore;
       )}
     </>
   );
-  const pill = "flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-1 pr-3 text-xs text-zinc-300";
+  const pill = "flex items-center gap-2 pixel-corners border border-white/10 bg-white/5 py-1 pl-1 pr-3 text-xs text-zinc-300";
   return (
     <li>
       {href ? (

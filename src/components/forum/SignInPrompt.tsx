@@ -15,7 +15,7 @@ export function SignInPrompt({ providers, text = "Entre para participar." }: { p
           key={p}
           type="button"
           onClick={() => void signInWith(p)}
-          className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="flex items-center gap-2 pixel-corners border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           <ProviderIcon provider={p} />
           Entrar com {PROVIDER_LABEL[p]}

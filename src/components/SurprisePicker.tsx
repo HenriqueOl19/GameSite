@@ -11,7 +11,7 @@ import { SurpriseLink } from "./SurpriseLink";
 const MAX_TASTE = 24;
 
 const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+  `pixel-corners border px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
     on ? "border-cyan-300/70 bg-cyan-400/20 text-white" : "border-white/10 bg-white/5 text-zinc-300 hover:text-white"
   }`;
 

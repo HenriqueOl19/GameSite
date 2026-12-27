@@ -7,6 +7,18 @@ import { createPortal } from "react-dom";
 import { NAV_LINKS, POPULAR_STYLES } from "./navLinks";
 
 /** Menu do celular: o botão ☰ abre um painel lateral com as páginas e os estilos populares. */
+/** Cursor ▶ de menu de jogo: pisca no item da página atual; nos outros, aparece sob o dedo ou no foco. */
+function Cursor({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`font-pixel absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-cyan-400 before:content-['▶'] ${
+        active ? "animate-cursor" : "opacity-0 group-hover/item:opacity-100 group-focus-visible/item:opacity-100"
+      }`}
+    />
+  );
+}
+
 export function MobileMenu() {
   const pathname = usePathname();
   // Aberto só na página em que foi aberto: voltar/avançar no navegador fecha e destrava a rolagem.
@@ -40,8 +52,8 @@ export function MobileMenu() {
   }, [open]);
 
   const linkClass = (active: boolean) =>
-    `block rounded-lg px-3 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-      active ? "bg-violet-500/15 text-white" : "text-zinc-200 hover:bg-white/5"
+    `group/item font-menu relative block py-2 pl-8 pr-3 text-xl font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+      active ? "text-cyan-300" : "text-zinc-200 hover:text-cyan-300"
     }`;
 
   return (
@@ -81,7 +93,7 @@ export function MobileMenu() {
               role="dialog"
               aria-modal="true"
               aria-label="Menu"
-              className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto border-l border-white/10 bg-zinc-950 p-4 shadow-2xl"
+              className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col overflow-y-auto border-l-[3px] border-cyan-400 bg-zinc-900 p-4"
             >
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-display text-lg font-bold text-white">
@@ -117,6 +129,7 @@ export function MobileMenu() {
                         aria-current={pathname === href ? "page" : undefined}
                         className={linkClass(pathname === href)}
                       >
+                        <Cursor active={pathname === href} />
                         {label}
                       </Link>
                     </li>
@@ -130,6 +143,7 @@ export function MobileMenu() {
                       }
                       className={linkClass(pathname === "/estilos")}
                     >
+                      <Cursor active={pathname === "/estilos"} />
                       Todos os estilos
                     </Link>
                   </li>
@@ -140,11 +154,12 @@ export function MobileMenu() {
                       aria-current={pathname === "/conta" ? "page" : undefined}
                       className={linkClass(pathname === "/conta")}
                     >
+                      <Cursor active={pathname === "/conta"} />
                       Minha conta
                     </Link>
                   </li>
                 </ul>
-                <p className="mb-2 mt-6 px-3 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                <p className="font-pixel mb-2 mt-6 px-3 text-xs text-cyan-300">
                   Estilos populares
                 </p>
                 <ul className="flex flex-wrap gap-2 px-3">
@@ -153,7 +168,7 @@ export function MobileMenu() {
                       <Link
                         href={`/estilo/${s.slug}`}
                         onClick={close}
-                        className="block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-zinc-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                        className="block pixel-corners border border-white/10 bg-white/5 px-3 py-1 text-sm text-zinc-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
                       >
                         {s.name}
                       </Link>

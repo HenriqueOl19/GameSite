@@ -94,7 +94,7 @@ export function ForumTopics({ slug, gameName }: { slug: string; gameName: string
       )}
 
       {data?.hasMore && (
-        <button type="button" onClick={() => void more()} disabled={loadingMore} className="rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
+        <button type="button" onClick={() => void more()} disabled={loadingMore} className="pixel-corners border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
           Ver mais tópicos
         </button>
       )}

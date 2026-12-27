@@ -56,7 +56,7 @@ export function VideoTabs({ videos, gameName }: { videos: GameVideo[]; gameName:
               tabIndex={i === active ? 0 : -1}
               onClick={() => select(i)}
               onKeyDown={onKeyDown}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`shrink-0 pixel-corners border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
                 i === active
                   ? "border-violet-400/70 bg-violet-500/20 text-white"
                   : "border-white/10 bg-white/5 text-zinc-300 hover:border-white/25 hover:text-white"

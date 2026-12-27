@@ -66,7 +66,7 @@ export default async function LancamentosPage({ searchParams }: Props) {
         <p className="mt-2 max-w-2xl text-zinc-400">O que acabou de chegar e o que vem por aí nos próximos meses.</p>
         <Link
           href="/lancamentos/calendario"
-          className="mt-4 inline-flex items-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="mt-4 inline-flex items-center pixel-corners border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:border-white/30 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           Ver calendário de lançamentos
         </Link>

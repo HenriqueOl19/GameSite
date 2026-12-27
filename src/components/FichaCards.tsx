@@ -61,7 +61,7 @@ function PortugueseCard({ portuguese }: { portuguese: PortugueseSupport }) {
           <li
             key={label}
             data-on={on ? "true" : "false"}
-            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+            className={`flex items-center gap-1.5 pixel-corners border px-2.5 py-1 text-xs font-medium ${
               on ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300" : "border-white/10 text-zinc-500"
             }`}
           >
@@ -150,7 +150,7 @@ function GameModesCard({ modes }: { modes: number[] }) {
     <Card title="Modos de jogo">
       <ul className="flex flex-wrap gap-2">
         {modes.map((id) => (
-          <li key={id} className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-200">
+          <li key={id} className="flex items-center gap-1.5 pixel-corners border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-zinc-200">
             <Icon d={MODE_ICON[id]} className="h-3.5 w-3.5 text-cyan-300" />
             {GAME_MODE_LABEL[id]}
           </li>

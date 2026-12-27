@@ -8,7 +8,7 @@ import { saveToList, type ListItem } from "@/lib/browser/lista";
 import { useTimesToBeat } from "@/lib/browser/tempos";
 
 const chip = (on: boolean) =>
-  `rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
+  `pixel-corners border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-cyan-300 ${
     on ? "border-cyan-300/70 bg-cyan-400/15 text-white" : "border-white/15 bg-white/5 text-zinc-200 hover:border-violet-400/60"
   }`;
 
@@ -76,7 +76,7 @@ export function PlayNow({ items }: { items: ListItem[] }) {
                       Começar a jogar
                     </button>
                   )}
-                  <Link href={`/jogo/${current.item.slug}`} className="rounded-full border border-white/15 px-4 py-1.5 text-sm text-zinc-100 hover:bg-white/10">
+                  <Link href={`/jogo/${current.item.slug}`} className="pixel-corners border border-white/15 px-4 py-1.5 text-sm text-zinc-100 hover:bg-white/10">
                     Ver jogo
                   </Link>
                   {list.length > 1 && (
