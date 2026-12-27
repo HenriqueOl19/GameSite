@@ -22,6 +22,7 @@ import {
   getEmBreve,
   getEmAltaDoEstilo,
   getJogo,
+  getJogoBase,
   getJogosDoEstilo,
   getSemprePopulares,
   getTemposParaZerar,
@@ -308,6 +309,13 @@ describe("getJogo", () => {
     await getJogo("elden-ring");
     await getJogo("elden-ring");
     expect(igdbQuery.mock.calls.filter((c) => String(c[1]).includes('where slug = "elden-ring"'))).toHaveLength(2);
+  });
+
+  it("getJogoBase traz o básico numa consulta só, sem franquia, estúdio e tempo para zerar", async () => {
+    igdbQuery.mockResolvedValue([fixture]);
+    const g = await getJogoBase("elden-ring");
+    expect(g?.name).toBe("Elden Ring");
+    expect(igdbQuery).toHaveBeenCalledTimes(1);
   });
 
   it("slug inexistente devolve null", async () => {

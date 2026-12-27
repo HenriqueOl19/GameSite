@@ -22,7 +22,7 @@ import { GameRow } from "@/components/GameRow";
 import { GameReviews } from "@/components/GameReviews";
 import { ForumPreview } from "@/components/forum/ForumPreview";
 import { GameLists } from "@/components/listas/GameLists";
-import { getJogo } from "@/lib/catalog/catalog";
+import { getJogo, getJogoBase } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { previewDescription } from "@/lib/catalog/preview";
@@ -40,9 +40,21 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+/**
+ * Começa a tradução do resumo assim que o básico do jogo chega, em paralelo com o resto das consultas.
+ * Quem pedir a mesma tradução depois (título e corpo da página) recebe esta mesma chamada.
+ */
+function adiantarTraducao(slug: string) {
+  void getJogoBase(slug)
+    .then((g) => (g?.summary ? traduzirResumo(g.summary) : null))
+    .catch(() => null);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
-    const game = await getJogo((await params).slug);
+    const slug = (await params).slug;
+    adiantarTraducao(slug);
+    const game = await getJogo(slug);
     if (!game) return { title: "Jogo não encontrado — SavePoint" };
     const title = `${game.name}: tempo para zerar, preço e jogos parecidos — SavePoint`;
     // Mesma tradução (e mesmo cache) que a página usa no resumo.
@@ -61,7 +73,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GamePage({ params }: Props) {
-  const game = await getJogo((await params).slug);
+  const slug = (await params).slug;
+  adiantarTraducao(slug);
+  const game = await getJogo(slug);
   if (!game) notFound();
 
   // Só os campos de GameSummary vão para os botões (Client Components), não o jogo inteiro.

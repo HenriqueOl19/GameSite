@@ -242,14 +242,26 @@ export async function getLancadosEntre(
   });
 }
 
-async function loadJogo(slug: string): Promise<GameDetail | null> {
+type JogoBase = ReturnType<typeof mapGameDetail>;
+
+async function loadJogoBase(slug: string): Promise<JogoBase | null> {
   const raw = await igdbQuery<unknown>(
     "games",
     `fields ${GAME_DETAIL_FIELDS}; where slug = "${escapeApicalypse(slug)}"; limit 1;`,
     { revalidate: REVALIDATE.game },
   );
-  if (!raw.length) return null;
-  const game = mapGameDetail(raw[0], findStyle);
+  return raw.length ? mapGameDetail(raw[0], findStyle) : null;
+}
+
+/**
+ * O básico do jogo (uma consulta): nome, resumo, mídia, lojas. Serve para a página começar a traduzir
+ * o resumo enquanto `getJogo` ainda busca franquia, estúdio e tempo para zerar.
+ */
+export const getJogoBase = shareInFlight(loadJogoBase, (slug) => slug);
+
+async function loadJogo(slug: string): Promise<GameDetail | null> {
+  const game = await getJogoBase(slug);
+  if (!game) return null;
 
   // Jogos que já aparecem nos extras (expansões, DLCs, remakes) não se repetem nas fileiras.
   const { expansions, dlcs, remakes } = game.extras;
