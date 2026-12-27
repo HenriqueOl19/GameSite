@@ -568,6 +568,9 @@ export function MyList() {
           <Link href="/minha-lista/conquistas" className={TOP_LINK}>
             Conquistas
           </Link>
+          <Link href="/minha-lista/ferias" className={TOP_LINK}>
+            Calculadora de férias
+          </Link>
           {signedIn && (
             <Link href="/comecar?voltar=%2Fminha-lista" className={TOP_LINK}>
               Meu gosto
