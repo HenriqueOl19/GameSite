@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PlayNow } from "./PlayNow";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { backlogOrder, LIST_STATUS_LABEL, moveInBacklog, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { useTimesToBeat } from "@/lib/browser/tempos";
 import { ENDLESS_HOURS, formatHours, isEndless } from "@/lib/catalog/ficha";
@@ -182,40 +182,129 @@ function ItemControls({ item }: { item: ListItem }) {
   );
 }
 
-/** Jogando: cartão com capa, horas, quanto falta e "Marcar como zerado". */
-function PlayingCard({ item, time }: { item: ListItem; time?: number }) {
-  const minutes = item.steamMinutes ?? 0;
-  const platform = platformOf(item);
-  const left = time !== undefined && !isEndless(time) && minutes > 0 ? time - minutes * 60 : null;
+/** Posição no "Quero jogar": selo "Próximo", tempo para zerar e as setas. */
+type QueueSlot = { index: number; total: number; manual: boolean; time?: number };
+
+function QueueBar({ item, slot }: { item: ListItem; slot: QueueSlot }) {
   return (
-    <li className="panel flex gap-4 p-3.5 transition-colors hover:border-cyan-400 sm:p-4">
-      <Cover item={item} className="h-[7.5rem] w-[5.6rem]" />
-      <div className="min-w-0 flex-1">
-        <Link href={`/jogo/${item.slug}`} className={`${NAME} text-lg leading-tight`}>
-          {item.name}
-        </Link>
-        <p className="mt-0.5 text-sm text-zinc-400">
-          {platform ? `${platform}, desde ${dayMonth(item.addedAt)}` : `Desde ${dayMonth(item.addedAt)}`}
-        </p>
-        {minutes > 0 && (
-          <p className="mt-2 text-sm text-zinc-300">
-            <strong className="text-white">{formatSteamTime(minutes)}</strong>
-            {left !== null && (left >= 3600 ? `, cerca de ${formatHours(left)} para terminar a história` : ", quase no fim da história")}
-          </p>
-        )}
-        {minutes > 0 && time !== undefined && !isEndless(time) && <ProgressBlocks minutes={minutes} seconds={time} />}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              saveToList(item, "zerei");
-              announceSaved(item.name, "zerei");
-            }}
-            aria-label={`Marcar ${item.name} como zerado`}
-            className={ACT_MAIN}
-          >
-            Marcar como zerado
+    <div className="mt-2 flex items-center gap-2">
+      {slot.manual && slot.index === 0 && <span className="bg-brand-gradient px-1.5 py-px text-[11px] font-bold text-zinc-950">Próximo</span>}
+      {slot.time !== undefined &&
+        (isEndless(slot.time) ? (
+          <span aria-label={`Tempo para zerar: mais de ${ENDLESS_HOURS} horas`} title={`Mais de ${ENDLESS_HOURS} horas`} className="font-bold text-cyan-400">
+            ∞
+          </span>
+        ) : (
+          <span title="Tempo médio para zerar a história" className="text-xs font-bold text-zinc-300">
+            ~{formatHours(slot.time)}
+          </span>
+        ))}
+      {slot.manual && (
+        <span className="ml-auto flex gap-1">
+          <button type="button" aria-label={`Subir ${item.name}`} disabled={slot.index === 0} onClick={() => moveInBacklog(item.slug, -1)} className={ACT}>
+            <span aria-hidden="true">↑</span>
           </button>
+          <button type="button" aria-label={`Descer ${item.name}`} disabled={slot.index === slot.total - 1} onClick={() => moveInBacklog(item.slug, 1)} className={ACT}>
+            <span aria-hidden="true">↓</span>
+          </button>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Horas da Steam e quanto falta da história, com a barra em blocos. */
+function SteamProgress({ item, time }: { item: ListItem; time?: number }) {
+  const minutes = item.steamMinutes ?? 0;
+  if (minutes <= 0) return null;
+  const known = time !== undefined && !isEndless(time);
+  const left = known ? time - minutes * 60 : null;
+  return (
+    <>
+      <p className="mt-1.5 text-xs text-zinc-300">
+        <strong className="text-white">{formatSteamTime(minutes)}</strong>
+        {left !== null && (left >= 3600 ? `, faltam uns ${formatHours(left)}` : ", quase no fim da história")}
+      </p>
+      {known && <ProgressBlocks minutes={minutes} seconds={time} />}
+    </>
+  );
+}
+
+/**
+ * Um jogo como arquivo salvo: número, capa, nome e o cursor ▶ (fixo no primeiro).
+ * O nome cobre o cartão todo; botões e campos ficam por cima.
+ */
+function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: number; time?: number; queue?: QueueSlot; wish?: Wish }) {
+  const platform = platformOf(item);
+  const first = index === 0;
+  const cursor = first
+    ? "opacity-100 animate-cursor"
+    : "opacity-0 group-hover/slot:opacity-100 group-hover/slot:animate-cursor group-focus-within/slot:opacity-100 group-focus-within/slot:animate-cursor";
+  const meta =
+    item.status === "jogando"
+      ? platform
+        ? `${platform}, desde ${dayMonth(item.addedAt)}`
+        : `Desde ${dayMonth(item.addedAt)}`
+      : (platform ?? `Salvo em ${dayMonth(item.addedAt)}`);
+  return (
+    <li
+      className={`group/slot relative flex flex-col border-2 bg-zinc-900 p-3 pl-8 shadow-[4px_4px_0_0_#0d1230] transition-colors hover:border-cyan-400 focus-within:border-cyan-400 ${first ? "border-cyan-400/80" : "border-zinc-800"}`}
+    >
+      <span aria-hidden="true" className={`absolute left-2.5 top-[2.9rem] text-sm text-cyan-400 before:content-['▶'] ${cursor}`} />
+      <div className="flex gap-3">
+        <Cover item={item} className="h-[5.5rem] w-16" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] text-cyan-300">
+            <span className="font-pixel">Arquivo</span> <span className="font-bold">{String(index + 1).padStart(2, "0")}</span>
+          </p>
+          <div className="mt-0.5 flex items-start justify-between gap-2">
+            <Link
+              href={`/jogo/${item.slug}`}
+              className="line-clamp-2 font-bold leading-tight text-white outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-cyan-300 focus-visible:decoration-2"
+            >
+              {item.name}
+            </Link>
+            <RatingBadge rating={item.rating} className="shrink-0" />
+          </div>
+          <p className="mt-0.5 text-xs text-zinc-400">{meta}</p>
+          {item.status === "jogando" && <SteamProgress item={item} time={time} />}
+        </div>
+      </div>
+      <div className="relative z-10 mt-auto">
+        {queue && <QueueBar item={item} slot={queue} />}
+        {wish && (
+          <>
+            <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
+            <TargetField item={item} />
+          </>
+        )}
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {item.status === "jogando" && (
+            <button
+              type="button"
+              onClick={() => {
+                saveToList(item, "zerei");
+                announceSaved(item.name, "zerei");
+              }}
+              aria-label={`Marcar ${item.name} como zerado`}
+              className={ACT_MAIN}
+            >
+              Marcar como zerado
+            </button>
+          )}
+          {item.status === "quero" && (
+            <button
+              type="button"
+              onClick={() => {
+                saveToList(item, "jogando");
+                announceSaved(item.name, "jogando");
+              }}
+              aria-label={`Começar a jogar ${item.name}`}
+              className={ACT_MAIN}
+            >
+              Começar
+            </button>
+          )}
           <ItemControls item={item} />
         </div>
       </div>
@@ -223,105 +312,36 @@ function PlayingCard({ item, time }: { item: ListItem; time?: number }) {
   );
 }
 
-/** Quero jogar: linha da fila com posição, tempo para zerar, nota e as setas. */
-type QueueSlot = { index: number; total: number; manual: boolean; time?: number };
-
-function QueueRow({ item, slot }: { item: ListItem; slot: QueueSlot }) {
+/** Zerei: arquivo pequeno, 100% concluído, com o convite para avaliar. */
+function FinishedSlot({ item }: { item: ListItem }) {
+  const minutes = item.steamMinutes ?? 0;
   const platform = platformOf(item);
   return (
-    <li className="grid grid-cols-[1.75rem_2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-2 py-2.5 hover:bg-zinc-800/60 md:grid-cols-[1.75rem_2.5rem_minmax(0,1fr)_7rem_4.5rem_3rem_auto]">
-      <span className={`font-bold ${slot.index === 0 ? "text-cyan-400" : "text-zinc-400"}`}>{slot.index + 1}</span>
-      <Cover item={item} className="h-[3.3rem] w-10" />
-      <span className="min-w-0">
-        <Link href={`/jogo/${item.slug}`} className={NAME}>
-          {item.name}
-        </Link>
-        {slot.manual && slot.index === 0 && <span className="bg-brand-gradient ml-2 px-1.5 py-px text-[11px] font-bold text-zinc-950">Próximo</span>}
-        <span className="block text-xs text-zinc-400 md:hidden">{platform}</span>
-      </span>
-      <span className="hidden text-sm text-zinc-300 md:block">{platform}</span>
-      <span className="col-start-3 text-sm md:col-start-auto md:text-right">
-        {slot.time !== undefined &&
-          (isEndless(slot.time) ? (
-            <span aria-label={`Tempo para zerar: mais de ${ENDLESS_HOURS} horas`} title={`Mais de ${ENDLESS_HOURS} horas`} className="font-bold text-cyan-400">
-              ∞
-            </span>
-          ) : (
-            <span title="Tempo médio para zerar a história" className="text-zinc-300">
-              ~{formatHours(slot.time)}
-            </span>
-          ))}
-      </span>
-      <span className="hidden text-right font-bold md:block">{item.rating === null ? "" : Math.round(item.rating)}</span>
-      <span className="col-span-3 flex flex-wrap items-center gap-1.5 md:col-span-1 md:justify-end">
-        <button
-          type="button"
-          onClick={() => {
-            saveToList(item, "jogando");
-            announceSaved(item.name, "jogando");
-          }}
-          aria-label={`Começar a jogar ${item.name}`}
-          className={ACT}
-        >
-          Começar
-        </button>
-        {slot.manual && (
-          <>
-            <button type="button" aria-label={`Subir ${item.name}`} disabled={slot.index === 0} onClick={() => moveInBacklog(item.slug, -1)} className={ACT}>
-              <span aria-hidden="true">↑</span>
-            </button>
-            <button type="button" aria-label={`Descer ${item.name}`} disabled={slot.index === slot.total - 1} onClick={() => moveInBacklog(item.slug, 1)} className={ACT}>
-              <span aria-hidden="true">↓</span>
-            </button>
-          </>
-        )}
-        <ItemControls item={item} />
-      </span>
-    </li>
-  );
-}
-
-/** Lista de desejos: linha com o preço de hoje e o aviso de preço. */
-function WishRow({ item, wish }: { item: ListItem; wish: Wish }) {
-  return (
-    <li className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 px-2 py-3 hover:bg-zinc-800/60 md:grid-cols-[2.5rem_minmax(0,1fr)_minmax(0,18rem)_auto] md:items-center">
-      <Cover item={item} className="h-[3.3rem] w-10" />
-      <span className="min-w-0">
-        <Link href={`/jogo/${item.slug}`} className={NAME}>
-          {item.name}
-        </Link>
-        <span className="block text-xs text-zinc-400">{platformOf(item)}</span>
-      </span>
-      <div className="col-span-2 md:col-span-1">
-        <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
-        <TargetField item={item} />
+    <li className="flex gap-3 border-2 border-zinc-800 bg-zinc-900 p-2.5 transition-colors hover:border-cyan-400 focus-within:border-cyan-400">
+      <Cover item={item} className="h-[3.6rem] w-10" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <Link href={`/jogo/${item.slug}`} className={`${NAME} line-clamp-1 text-sm`}>
+            {item.name}
+          </Link>
+          <RatingBadge rating={item.rating} className="shrink-0" />
+        </div>
+        <p className="text-xs text-zinc-400">
+          <span className="font-pixel text-violet-400">100% concluído</span>
+          {platform && `, ${platform}`}
+          {minutes > 0 && `, ${formatSteamTime(minutes)}`}
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <Link
+            href={`/jogo/${item.slug}#avaliacoes`}
+            aria-label={`Avaliar ${item.name}`}
+            className="mr-1 text-xs font-bold text-cyan-400 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          >
+            Avaliar
+          </Link>
+          <ItemControls item={item} />
+        </div>
       </div>
-      <span className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-1 md:justify-end">
-        <ItemControls item={item} />
-      </span>
-    </li>
-  );
-}
-
-/** Zerei: linha com plataforma, horas e o convite para avaliar. */
-function FinishedRow({ item }: { item: ListItem }) {
-  const minutes = item.steamMinutes ?? 0;
-  return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-2 py-2.5 hover:bg-zinc-800/60 md:grid-cols-[minmax(0,1fr)_8rem_8rem_auto]">
-      <span className="min-w-0">
-        <Link href={`/jogo/${item.slug}`} className={NAME}>
-          {item.name}
-        </Link>
-        <RatingBadge rating={item.rating} className="ml-2 align-middle" />
-      </span>
-      <span className="hidden text-sm text-zinc-300 md:block">{platformOf(item)}</span>
-      <span className="text-sm text-zinc-300">{minutes > 0 ? formatSteamTime(minutes) : ""}</span>
-      <span className="col-span-2 flex flex-wrap items-center gap-1.5 md:col-span-1 md:justify-end">
-        <Link href={`/jogo/${item.slug}#avaliacoes`} aria-label={`Avaliar ${item.name}`} className="text-sm font-bold text-cyan-400 hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-300">
-          Avaliar
-        </Link>
-        <ItemControls item={item} />
-      </span>
     </li>
   );
 }
@@ -339,18 +359,66 @@ function byMonth(items: ListItem[]): { label: string; items: ListItem[] }[] {
   return groups;
 }
 
-type SectionCopy = { title: string; subtitle: string; empty: string; tab?: string };
+type SectionCopy = {
+  title: string;
+  subtitle: string;
+  empty: string;
+  icon: ReactNode;
+  /** Cor do ícone e do rótulo da seção. */
+  chip: string;
+  tab: string;
+};
 
+const ICON = "h-5 w-5";
 const SECTIONS: Record<ListStatus, SectionCopy> = {
-  jogando: { title: "Jogando agora", subtitle: "Marque como zerado quando terminar.", empty: "Nenhum jogo em andamento." },
-  quero: { title: "Quero jogar", subtitle: "O primeiro da fila é o próximo.", empty: "Nada na fila. Use o ♡ nos jogos para salvar." },
+  jogando: {
+    title: "Jogando agora",
+    subtitle: "O que está rolando no seu controle.",
+    empty: "Nenhum jogo em andamento.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+      </svg>
+    ),
+    chip: "bg-emerald-400 text-zinc-950",
+    tab: "!bg-emerald-400",
+  },
+  quero: {
+    title: "Quero jogar",
+    subtitle: "Já é seu, falta jogar. O primeiro da fila é o próximo.",
+    empty: "Nada na fila. Use o ♡ nos jogos para salvar.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75v17.1a.75.75 0 0 1-1.18.61L12 18.06l-4.82 3.4A.75.75 0 0 1 6 20.85V3.75Z" />
+      </svg>
+    ),
+    chip: "bg-cyan-400 text-zinc-950",
+    tab: "",
+  },
   desejo: {
     title: "Lista de desejos",
     subtitle: "A gente avisa quando cair abaixo do seu preço.",
     empty: "Nenhum jogo na lista de desejos. No ♡ de um jogo, escolha \"Lista de desejos\".",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M9.5 2.5c1.2 0 2 .7 2.5 1.6.5-.9 1.3-1.6 2.5-1.6a2.75 2.75 0 0 1 2.4 4H20a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-7V6.5h-2V11H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.1a2.75 2.75 0 0 1 2.4-4Zm0 1.75a1 1 0 0 0 0 2h1.3c-.2-1.1-.6-2-1.3-2Zm5 0c-.7 0-1.1.9-1.3 2h1.3a1 1 0 0 0 0-2ZM4.5 12.5H11V21H6a1.5 1.5 0 0 1-1.5-1.5v-7Zm8.5 0h6.5v7A1.5 1.5 0 0 1 18 21h-5v-8.5Z" />
+      </svg>
+    ),
+    chip: "bg-violet-500 text-white",
     tab: "!bg-violet-500 !text-white",
   },
-  zerei: { title: "Zerei", subtitle: "Separados pelo mês em que você zerou.", empty: "Nenhum jogo zerado ainda." },
+  zerei: {
+    title: "Zerei",
+    subtitle: "Missão cumprida, separada pelo mês em que você zerou.",
+    empty: "Nenhum jogo zerado ainda.",
+    icon: (
+      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+        <path d="M7 3h10v2h3a1 1 0 0 1 1 1v2a5 5 0 0 1-4.4 4.96A5 5 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1a5 5 0 0 1-3.6-2.94A5 5 0 0 1 3 8V6a1 1 0 0 1 1-1h3V3Zm10 4v3.83A3 3 0 0 0 19 8V7h-2ZM5 7v1a3 3 0 0 0 2 2.83V7H5Z" />
+      </svg>
+    ),
+    chip: "bg-sky-300 text-zinc-950",
+    tab: "!bg-sky-300",
+  },
 };
 const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
@@ -366,8 +434,6 @@ function sortBacklog(items: ListItem[], sort: BacklogSort, times: Record<number,
   return ordered;
 }
 
-const ROWS = "mt-3 divide-y-2 divide-zinc-800 border-y-2 border-zinc-800";
-
 function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
@@ -379,47 +445,39 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   let content;
   if (items.length === 0) {
     content = <p className="mt-3 border-2 border-dashed border-zinc-700 p-4 text-sm text-zinc-400">{s.empty}</p>;
-  } else if (status === "jogando") {
-    content = (
-      <ul className="mt-3 grid gap-4 md:grid-cols-2">
-        {items.map((item) => (
-          <PlayingCard key={item.slug} item={item} time={times[item.id]} />
-        ))}
-      </ul>
-    );
-  } else if (backlog) {
-    content = (
-      <ul className={ROWS}>
-        {items.map((item, index) => (
-          <QueueRow key={item.slug} item={item} slot={{ index, total: items.length, manual: sort === "minha", time: times[item.id] }} />
-        ))}
-      </ul>
-    );
-  } else if (status === "desejo") {
-    content = (
-      <ul className={ROWS}>
-        {items.map((item) => (
-          <WishRow key={item.slug} item={item} wish={wish ?? { prices: null, deals: null }} />
-        ))}
-      </ul>
-    );
-  } else {
+  } else if (status === "zerei") {
     content = byMonth(items).map((g) => (
       <div key={g.label} className="mt-4">
         <h3 className="text-sm font-bold text-cyan-400">{g.label}</h3>
-        <ul className={ROWS.replace("mt-3", "mt-1")}>
+        <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {g.items.map((item) => (
-            <FinishedRow key={item.slug} item={item} />
+            <FinishedSlot key={item.slug} item={item} />
           ))}
         </ul>
       </div>
     ));
+  } else {
+    content = (
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item, index) => (
+          <SaveSlot
+            key={item.slug}
+            item={item}
+            index={index}
+            time={times[item.id]}
+            queue={backlog ? { index, total: items.length, manual: sort === "minha", time: times[item.id] } : undefined}
+            wish={status === "desejo" ? (wish ?? { prices: null, deals: null }) : undefined}
+          />
+        ))}
+      </ul>
+    );
   }
 
   return (
     <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id={headingId} className={`tab ${s.tab ?? ""}`}>
+        <span className={`grid h-8 w-8 place-items-center ${s.chip}`}>{s.icon}</span>
+        <h2 id={headingId} className={`tab ${s.tab}`}>
           {s.title}
         </h2>
         <span className="text-sm font-bold text-zinc-300">{plural(items.length)}</span>
@@ -498,20 +556,8 @@ export function MyList() {
 
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b-[3px] border-cyan-400 pb-4">
-        <nav aria-label="Resumo da lista">
-          <p className="text-lg text-zinc-200">
-            {plural(items.length)}:{" "}
-            {parts.map((p, i) => (
-              <span key={p.st}>
-                <a href={`#lista-${p.st}`} className="font-bold text-white underline decoration-zinc-600 underline-offset-4 hover:decoration-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-300">
-                  {p.text}
-                </a>
-                {i < parts.length - 2 ? ", " : i === parts.length - 2 ? " e " : "."}
-              </span>
-            ))}
-          </p>
-        </nav>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <p className="text-sm text-zinc-400">{plural(items.length)} salvos</p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/minha-lista/retrospectiva" className={TOP_LINK}>
             Minha retrospectiva
@@ -523,6 +569,28 @@ export function MyList() {
           <ShareListButton items={items} />
         </div>
       </div>
+      <nav aria-label="Resumo da lista" className="mt-5">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {parts.map((p) => {
+            const sec = SECTIONS[p.st];
+            return (
+              <li key={p.st}>
+                <a
+                  href={`#lista-${p.st}`}
+                  aria-label={p.text}
+                  className={`panel flex items-center gap-3 p-3 transition-colors hover:border-cyan-400 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:p-4`}
+                >
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center ${sec.chip}`}>{sec.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block text-2xl font-bold leading-none text-white sm:text-3xl">{p.n}</span>
+                    <span className="mt-1 block truncate text-xs font-bold text-zinc-300 sm:text-sm">{sec.title}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
       <PlayNow items={items} />
       <div className="mt-10 space-y-12">
         {SECTION_ORDER.map((st) => (
