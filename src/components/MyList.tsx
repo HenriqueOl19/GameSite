@@ -330,10 +330,8 @@ type SectionStyle = {
   subtitle: string;
   empty: string;
   icon: ReactNode;
-  /** Cor do ícone, do brilho e da contagem. */
+  /** Cor do ícone. */
   chip: string;
-  glow: string;
-  bar: string;
 };
 
 const ICON = "h-5 w-5";
@@ -348,8 +346,6 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
       </svg>
     ),
     chip: "bg-emerald-400/15 text-emerald-300 ring-emerald-400/30",
-    glow: "from-emerald-500/20",
-    bar: "from-emerald-400 to-cyan-400",
   },
   quero: {
     title: "Quero jogar",
@@ -361,8 +357,6 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
       </svg>
     ),
     chip: "bg-violet-400/15 text-violet-300 ring-violet-400/30",
-    glow: "from-violet-500/20",
-    bar: "from-violet-400 to-fuchsia-400",
   },
   desejo: {
     title: "Lista de desejos",
@@ -374,8 +368,6 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
       </svg>
     ),
     chip: "bg-rose-400/15 text-rose-300 ring-rose-400/30",
-    glow: "from-rose-500/20",
-    bar: "from-rose-400 to-pink-400",
   },
   zerei: {
     title: "Zerei",
@@ -387,8 +379,6 @@ const SECTIONS: Record<ListStatus, SectionStyle> = {
       </svg>
     ),
     chip: "bg-amber-400/15 text-amber-300 ring-amber-400/30",
-    glow: "from-amber-500/20",
-    bar: "from-amber-400 to-orange-400",
   },
 };
 const SECTION_ORDER: ListStatus[] = ["jogando", "quero", "desejo", "zerei"];
@@ -418,10 +408,10 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   return (
     <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
       <div className="flex flex-wrap items-center gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ${s.chip}`}>{s.icon}</span>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center ${s.chip}`}>{s.icon}</span>
         <div className="min-w-[12rem] flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <h2 id={headingId} className="font-display text-2xl font-bold text-white">
+            <h2 id={headingId} className="font-menu text-2xl font-semibold text-white">
               {s.title}
             </h2>
             <span className="text-sm font-semibold text-zinc-400">{plural(items.length)}</span>
@@ -448,7 +438,7 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
           </div>
         )}
       </div>
-      <div aria-hidden="true" className={`mt-4 h-px bg-gradient-to-r ${s.bar} opacity-40`} />
+      <div aria-hidden="true" className="mt-4 h-0.5 bg-zinc-800" />
       {items.length === 0 ? (
         <div className="pixel-corners mt-5 flex items-center gap-4 border-2 border-dashed border-zinc-700 p-4">
           <span aria-hidden="true" className="grid h-[5.5rem] w-16 shrink-0 place-items-center border-2 border-dashed border-zinc-600 text-3xl text-zinc-500">
@@ -543,19 +533,21 @@ export function MyList() {
         </div>
       </div>
       <nav aria-label="Resumo da lista" className="mt-5">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {SECTION_ORDER.map((st) => {
+        <ul className="panel grid grid-cols-2 sm:grid-cols-4">
+          {SECTION_ORDER.map((st, i) => {
             const s = SECTIONS[st];
             return (
-              <li key={st}>
+              <li key={st} className={`${i % 2 === 1 ? "border-l-2" : ""} ${i >= 2 ? "border-t-2 sm:border-t-0" : ""} ${i === 2 ? "sm:border-l-2" : ""} border-zinc-800`}>
                 <a
                   href={`#lista-${st}`}
                   aria-label={`${s.title}: ${plural(byStatus(st).length)}`}
-                  className={`group relative block overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${s.glow} to-transparent p-3 transition-colors hover:border-white/25 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:p-4`}
+                  className="group flex items-center gap-3 p-3 transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-300 sm:p-4"
                 >
-                  <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ${s.chip}`}>{s.icon}</span>
-                  <span className="font-display mt-3 block text-2xl font-bold text-white sm:text-3xl">{byStatus(st).length}</span>
-                  <span className="block truncate text-xs font-semibold text-zinc-300 sm:text-sm">{s.title}</span>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center ${s.chip}`}>{s.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-3xl font-extrabold leading-none text-white">{byStatus(st).length}</span>
+                    <span className="mt-1 block truncate text-xs font-semibold text-zinc-300 sm:text-sm">{s.title}</span>
+                  </span>
                 </a>
               </li>
             );

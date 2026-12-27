@@ -48,7 +48,7 @@ function PixelCover({ src, pixels }: { src: string; pixels: number | null }) {
     img.src = src;
   }, [src, pixels]);
 
-  const frame = "aspect-[3/4] w-full max-w-[16.5rem] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 shadow-2xl shadow-black/50";
+  const frame = "aspect-[3/4] w-full max-w-[16.5rem] overflow-hidden panel shadow-2xl shadow-black/50";
   if (pixels === null) {
     // eslint-disable-next-line @next/next/no-img-element -- a mesma capa já carregada para o canvas
     return <img src={src} alt="" className={`${frame} object-cover`} />;
@@ -134,7 +134,7 @@ function Stats({ record, puzzle }: { record: SavedDay; puzzle: Puzzle }) {
   const max = Math.max(1, ...s.distribution);
   const today = record.done && record.solved ? record.guesses.length : null;
   return (
-    <section aria-labelledby="desafio-stats" className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <section aria-labelledby="desafio-stats" className="panel p-5">
       <h2 id="desafio-stats" className="font-display text-base font-bold text-white">
         Suas estatísticas
       </h2>

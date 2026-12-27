@@ -19,7 +19,7 @@ const label = "mb-1 block text-xs font-semibold uppercase tracking-wider text-zi
 export function SearchFiltersForm({ filters, now }: { filters: SearchFilters; now: Date }) {
   const f = filters;
   return (
-    <form role="search" aria-label="Filtros da busca" method="get" action="/busca" className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
+    <form role="search" aria-label="Filtros da busca" method="get" action="/busca" className="mt-6 panel p-4 sm:p-5">
       <div>
         <label htmlFor="f-q" className={label}>Nome do jogo</label>
         <input id="f-q" type="search" name="q" defaultValue={f.q} placeholder="Ex.: Zelda, Hades…" className={field} />

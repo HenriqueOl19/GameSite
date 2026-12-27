@@ -81,7 +81,7 @@ export function RatingDetail({ game, kind }: { game: GameDetail; kind: RatingKin
       </header>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="rounded-2xl border border-white/10 bg-zinc-900/70 p-6 sm:p-8">
+        <div className="panel p-6 sm:p-8">
           {value ? (
             <div className="flex flex-col items-center gap-8">
               <ScoreGauge label={copy.gauge} value={value} unit={copy.unit} />
@@ -93,14 +93,14 @@ export function RatingDetail({ game, kind }: { game: GameDetail; kind: RatingKin
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/70 p-5">
+          <div className="panel p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">De onde vem esta nota</p>
             <p className="mt-2 text-sm leading-relaxed text-zinc-300">{copy.source}</p>
           </div>
           <Link
             href={`/jogo/${game.slug}/${otherKind}`}
             aria-label={`${otherTitle}: ${other ? other.score : "sem nota"}. Ver detalhes`}
-            className="group flex-1 rounded-2xl border border-white/10 bg-zinc-900/70 p-5 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="group flex-1 panel p-5 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
           >
             <p className="text-xs font-bold uppercase tracking-wider text-zinc-400">{otherTitle}</p>
             <p className="mt-2 flex items-baseline gap-1">

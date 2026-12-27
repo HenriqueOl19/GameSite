@@ -11,7 +11,7 @@ function Thumb({ up }: { up: boolean }) {
 
 function ReviewCard({ review }: { review: SteamReview }) {
   return (
-    <article className="flex flex-col rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+    <article className="flex flex-col panel p-5">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
         <span
           className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-bold ${
@@ -54,7 +54,7 @@ export function SteamReviewsList({ data, allUrl }: { data: Data; allUrl: string 
         <span aria-hidden="true" className="save-gem" />
         O que os jogadores dizem na Steam
       </h2>
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-white/10 bg-white/5 p-4">
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 panel p-4">
         {summary.label && <span className="font-display text-lg font-bold text-white">{summary.label}</span>}
         {summary.percentPositive !== null && (
           <span className="flex items-center gap-2 text-sm text-zinc-300">

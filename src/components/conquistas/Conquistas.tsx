@@ -11,7 +11,7 @@ import { MAX_GOAL } from "@/lib/metas/validar";
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const SUGGESTIONS = [12, 24, 52];
 const MAX_SLOTS = 60;
-const panel = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const panel = "panel p-5";
 const chip =
   "rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-violet-400/60 hover:bg-violet-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
 const months = (n: number) => (n === 1 ? "1 mês" : `${n} meses`);

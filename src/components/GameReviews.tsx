@@ -16,7 +16,7 @@ import { StarsInput, StarsView } from "./Stars";
 
 const MAX = 1000;
 const date = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-const box = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const box = "panel p-5";
 const smallBtn = "rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
 
 function ReviewCard({ review, label, actions, notice, canVote = false }: { review: Review; label: string; actions?: React.ReactNode; notice?: string; canVote?: boolean }) {

@@ -72,7 +72,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
         </p>
       )}
       {load.status === "ok" && suggestions.length === 0 && (
-        <p className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-zinc-300">Ainda não achamos jogos parecidos. Curta mais alguns e tente de novo.</p>
+        <p className="mt-6 panel p-5 text-zinc-300">Ainda não achamos jogos parecidos. Curta mais alguns e tente de novo.</p>
       )}
       {suggestions.length > 0 && (
         <ul aria-label="Jogos parecidos" className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">

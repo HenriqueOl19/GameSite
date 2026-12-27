@@ -10,7 +10,7 @@ import { PROVIDER_LABEL } from "@/lib/conta/config";
 import { Avatar } from "./Avatar";
 import { ProviderIcon } from "./ProviderIcon";
 
-const box = "mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6";
+const box = "mt-6 panel p-6";
 
 /** Link para o perfil público e a opção de mostrar a lista nele (desligada até a pessoa ligar). */
 function ProfileSettings({ fallbackHandle }: { fallbackHandle?: string }) {

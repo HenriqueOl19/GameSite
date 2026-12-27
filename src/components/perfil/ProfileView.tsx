@@ -17,7 +17,7 @@ import { Spoiler } from "../forum/Spoiler";
 import { badge } from "../forum/TopicRow";
 import { ProfileLists } from "../listas/ProfileLists";
 
-const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const card = "panel p-5";
 const sectionTitle = "font-display text-lg font-bold text-white";
 const since = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { month: "short", year: "numeric", timeZone: "America/Sao_Paulo" });
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -130,7 +130,7 @@ function Stats({ p }: { p: Profile }) {
     { label: "Soluções", value: s.solutions },
   ];
   return (
-    <ul aria-label="Números" className="grid grid-cols-3 divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] sm:grid-cols-6 sm:divide-x">
+    <ul aria-label="Números" className="grid grid-cols-3 divide-white/10 overflow-hidden panel sm:grid-cols-6 sm:divide-x">
       {items.map((i) => (
         <li key={i.label} className="px-4 py-4 text-center">
           <p className="font-display text-2xl font-bold tabular-nums text-white">{i.value}</p>

@@ -258,7 +258,7 @@ export function PriceHistory({ slug }: { slug: string }) {
   }
 
   return (
-    <section aria-labelledby="historico-precos" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <section aria-labelledby="historico-precos" className="mt-6 panel p-5">
       <div className="flex flex-wrap items-center gap-3">
         <h3 id="historico-precos" className="font-display text-lg font-bold text-white">
           Histórico de preços

@@ -235,7 +235,7 @@ export default async function CompararPage({ searchParams }: Props) {
     <div className="pt-8">
       {!failed && <CompareSync items={syncItems(games)} />}
       <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">Comparar jogos</h1>
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
+      <div className="mt-6 overflow-x-auto panel">
         <table className="w-full min-w-[40rem] border-collapse text-sm">
           <thead>
             <tr>

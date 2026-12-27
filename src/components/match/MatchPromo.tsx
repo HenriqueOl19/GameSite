@@ -23,7 +23,7 @@ export function MatchPromo() {
           </Link>
         </div>
         <div aria-hidden="true" className="relative mr-6 hidden h-40 w-44 sm:block">
-          <span className="absolute left-0 top-3 h-36 w-28 -rotate-12 rounded-2xl border border-white/10 bg-violet-500/35" />
+          <span className="absolute left-0 top-3 h-36 w-28 -rotate-12 panel bg-violet-500/35" />
           <span className="absolute left-14 top-0 h-36 w-28 rotate-6 rounded-2xl border border-white/15 bg-cyan-400/45 shadow-2xl shadow-black/50" />
           <span className="absolute -right-2 top-24 grid h-12 w-12 place-items-center rounded-full border-2 border-emerald-400/80 bg-zinc-950 text-xl text-emerald-300">♥</span>
           <span className="absolute -left-3 top-24 grid h-10 w-10 place-items-center rounded-full border-2 border-rose-400/80 bg-zinc-950 text-rose-300">✕</span>

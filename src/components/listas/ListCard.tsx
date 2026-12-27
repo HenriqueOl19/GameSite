@@ -12,7 +12,7 @@ export function ListCard({ list, showPrivacy = false }: { list: ListSummary; sho
   return (
     <Link
       href={listPath(list.id, list.title)}
-      className="group block rounded-2xl border border-white/10 bg-white/[0.03] p-3 transition hover:border-violet-400/50 hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+      className="group block panel p-3 transition hover:border-violet-400/50 hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
     >
       <div aria-hidden="true" className="grid grid-cols-4 gap-1 overflow-hidden rounded-xl">
         {covers.map((c, i) => (

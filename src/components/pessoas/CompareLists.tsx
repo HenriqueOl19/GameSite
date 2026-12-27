@@ -13,7 +13,7 @@ import { StarsView } from "../Stars";
 type Problem = "hidden" | "self" | "missing" | "error";
 type State = { status: "loading" } | { status: Problem; problem: true } | { status: "ok"; person: Person; result: CompareResult };
 
-const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const card = "panel p-5";
 const button =
   "bg-brand-gradient mt-4 rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
 

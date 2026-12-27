@@ -49,7 +49,7 @@ export function ClubAdmin() {
   useEffect(load, [load]);
   if (!data) return null;
   return (
-    <section aria-labelledby="admin-clube" className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <section aria-labelledby="admin-clube" className="mt-10 panel p-5">
       <h2 id="admin-clube" className="font-display text-xl font-bold text-white">
         Clube do jogo do mês
       </h2>

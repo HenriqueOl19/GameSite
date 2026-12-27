@@ -6,7 +6,7 @@ import { ScaleIcon } from "./icons";
 export const ROUND_ACTION =
   "flex h-8 w-8 items-center justify-center rounded-full border shadow-lg shadow-black/40 backdrop-blur transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
 export const PILL_ACTION =
-  "flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
+  "pixel-corners flex items-center gap-2 border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
 
 /** Liga/desliga o jogo na seleção para comparar. No servidor sai sempre como "não escolhido". */
 export function CompareButton({ game, variant }: { game: CompareItem; variant: "pill" | "icon" }) {

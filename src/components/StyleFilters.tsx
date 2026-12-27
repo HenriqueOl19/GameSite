@@ -16,7 +16,7 @@ export function StyleFilters({ styleName, basePath, sort, filters: f, now }: Pro
   return (
     <>
       <FilterPanel active={chips.length}>
-        <form role="search" aria-label={`Filtrar jogos de ${styleName}`} method="get" action={basePath} className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-4 sm:mt-0 sm:p-5">
+        <form role="search" aria-label={`Filtrar jogos de ${styleName}`} method="get" action={basePath} className="mt-3 panel p-4 sm:mt-0 sm:p-5">
           <input type="hidden" name="ordem" value={sort} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>

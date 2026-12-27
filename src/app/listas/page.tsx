@@ -57,7 +57,7 @@ export default async function ListasPage({ searchParams }: Props) {
         ))}
       </nav>
       {data === null ? (
-        <p className="mt-8 rounded-2xl border border-white/10 p-8 text-center text-zinc-400">As listas estão indisponíveis agora. Tente de novo em instantes.</p>
+        <p className="mt-8 panel p-8 text-center text-zinc-400">As listas estão indisponíveis agora. Tente de novo em instantes.</p>
       ) : data.lists.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-white/15 p-8 text-center">
           <p className="text-zinc-300">{page > 1 ? "Não há mais listas." : "Ainda não há listas por aqui. Que tal criar a primeira?"}</p>
