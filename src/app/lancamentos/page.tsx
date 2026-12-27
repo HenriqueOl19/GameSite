@@ -29,8 +29,7 @@ function Section({ id, title, hint, items }: { id: string; title: string; hint: 
     );
   return (
     <section aria-labelledby={id} className="mt-10">
-      <h2 id={id} className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-        <span aria-hidden="true" className="save-gem" />
+      <h2 id={id} className="tab">
         {title}
       </h2>
       <p className="mb-4 mt-1 text-sm text-zinc-400">{hint}</p>

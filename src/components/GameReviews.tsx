@@ -179,8 +179,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
 
   return (
     <section id="avaliacoes" className="mt-12 scroll-mt-24" aria-labelledby="avaliacoes-titulo">
-      <h2 id="avaliacoes-titulo" className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-        <span aria-hidden="true" className="save-gem" />
+      <h2 id="avaliacoes-titulo" className="mb-4 tab">
         Avaliações da comunidade
       </h2>
 

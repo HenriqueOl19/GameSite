@@ -1,16 +1,29 @@
 import { GameRow } from "@/components/GameRow";
-import { HeroCarousel } from "@/components/HeroCarousel";
-import { PauseScreen } from "@/components/PauseScreen";
 import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
-import { SurprisePicker } from "@/components/SurprisePicker";
-import { MatchPromo } from "@/components/match/MatchPromo";
-import { DailyPromo } from "@/components/desafio/DailyPromo";
 import { MyPlatformRows } from "@/components/plataformas/MyPlatformRows";
 import { PlatformPrompt } from "@/components/plataformas/PlatformPrompt";
+import { ContinueNote } from "@/components/revista/ContinueNote";
+import {
+  DailyBox,
+  DealsTable,
+  GameOfWeek,
+  Masthead,
+  MatchBox,
+  TrendingList,
+  UpcomingList,
+  WeeklyList,
+  type GameOfWeekData,
+} from "@/components/revista/HomeMagazine";
+import { getEmBreve, getJogo, type UpcomingGame } from "@/lib/catalog/catalog";
+import { pickGameOfWeek, weeklyEdition } from "@/lib/catalog/edicao";
 import { getHomeData } from "@/lib/catalog/home";
+import type { GameSummary } from "@/lib/catalog/types";
 import { weeklyFinished, type WeeklyFinished } from "@/lib/comunidade/semana";
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
+import { getPromocoes } from "@/lib/precos/promocoes";
+import { filterDeals } from "@/lib/precos/promocoesFiltro";
+import { traduzirResumo } from "@/lib/translate/deepl";
 
 /** Abaixo disso a fileira fica vazia demais para valer a pena. */
 const MIN_WEEKLY = 3;
@@ -26,7 +39,31 @@ async function loadWeekly(): Promise<WeeklyFinished[]> {
   }
 }
 
-const finishedCaption = (n: number) => (n === 1 ? "1 pessoa zerou" : `${n} pessoas zeraram`);
+/** O destaque: a ficha do jogo escolhido (resumo em português, imagem larga, tempo para zerar). */
+async function loadGameOfWeek(game: GameSummary | null): Promise<GameOfWeekData | null> {
+  if (!game) return null;
+  try {
+    const detail = await getJogo(game.slug);
+    const summary = detail?.summary ? await traduzirResumo(detail.summary) : null;
+    return {
+      game,
+      summary: summary?.text ?? null,
+      translated: summary?.translated ?? false,
+      imageUrl: detail?.heroUrl ?? detail?.screenshots[0] ?? game.coverUrl,
+      timeToBeat: detail?.timeToBeat ?? null,
+    };
+  } catch {
+    return { game, summary: null, translated: false, imageUrl: game.coverUrl, timeToBeat: null };
+  }
+}
+
+async function loadUpcoming(now: Date): Promise<UpcomingGame[]> {
+  try {
+    return (await getEmBreve(5, now)).slice(0, 5);
+  } catch {
+    return [];
+  }
+}
 
 export const revalidate = 21600;
 
@@ -38,29 +75,38 @@ export default async function Home() {
     throw new Error("Não foi possível carregar o ranking em alta do IGDB");
   }
 
+  const now = new Date();
+  const [featured, deals, upcoming] = await Promise.all([
+    loadGameOfWeek(pickGameOfWeek(data.top10)),
+    getPromocoes().then((all) => filterDeals(all, null, "desconto").slice(0, 6)),
+    loadUpcoming(now),
+  ]);
+
   return (
     <>
       <h1 className="sr-only">Jogos em alta agora</h1>
-      <PauseScreen />
-      <HeroCarousel games={data.heroes} />
+      <Masthead edition={weeklyEdition(now)} />
+      <div className="mt-7 grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-11">
+        <div>{featured && <GameOfWeek data={featured} />}</div>
+        <div>
+          <ContinueNote />
+          <TrendingList games={data.top10.slice(0, 8)} />
+        </div>
+      </div>
+      <div className="mt-12 grid gap-10 lg:grid-cols-[7fr_5fr] lg:gap-11">
+        {deals.length > 0 ? <DealsTable deals={deals} /> : <div />}
+        <DailyBox />
+      </div>
+      <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-11">
+        {upcoming.length > 0 && <UpcomingList games={upcoming} now={now} />}
+        {weekly.length > 0 && <WeeklyList items={weekly.slice(0, 5)} />}
+        <MatchBox />
+      </div>
       <PlatformPrompt />
-      <MatchPromo />
-      <DailyPromo />
-      <SurprisePicker />
       <RecentlyViewedRow />
       <MyPlatformRows />
-      <GameRow title="Top 10 em alta" games={data.top10} ranked />
-      <GameRow
-        title="Mais zerados da semana no SavePoint"
-        games={weekly.map((w) => w.game)}
-        captions={weekly.map((w) => finishedCaption(w.count))}
-      />
-      {data.styleRows.map(({ style, games }) => (
-        <GameRow key={style.slug} title={`Em alta em ${style.name}`} games={games} />
-      ))}
-      <GameRow title="Para jogar com amigos" games={data.friends} />
       <GameRow title="Curtinhos e bem avaliados" games={data.short} />
-      <GameRow title="Sempre populares" games={data.evergreen} />
+      <GameRow title="Para jogar com amigos" games={data.friends} />
     </>
   );
 }

@@ -11,8 +11,7 @@ export function RatingComparison({ rows }: { rows: ComparisonRow[] }) {
   if (rows.length === 0) return null;
   return (
     <section aria-labelledby="comparacao" className="mt-12">
-      <h2 id="comparacao" className="flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-        <span aria-hidden="true" className="save-gem" />
+      <h2 id="comparacao" className="tab">
         Comparado com jogos parecidos
       </h2>
       <p className="mt-1 text-sm text-zinc-400">Nota geral (0 a 100) deste jogo e dos jogos da mesma franquia e do mesmo estúdio.</p>

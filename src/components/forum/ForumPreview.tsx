@@ -27,8 +27,7 @@ export function ForumPreview({ slug }: { slug: string }) {
 
   return (
     <section className="mt-12" aria-labelledby="forum-titulo">
-      <h2 id="forum-titulo" className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-        <span aria-hidden="true" className="save-gem" />
+      <h2 id="forum-titulo" className="mb-4 tab">
         Fórum
       </h2>
       {data.topics.length === 0 ? (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Pixelify_Sans, Silkscreen } from "next/font/google";
+import { Atkinson_Hyperlegible, Pixelify_Sans } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { LoginErrorToast } from "@/components/LoginErrorToast";
 import { CompareBar } from "@/components/CompareBar";
@@ -13,16 +13,11 @@ import { WishlistDealsBanner } from "@/components/WishlistDeals";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+/** Texto: feita para ler bem, inclusive números (a fonte pixel confunde 5, 6 e 8). */
+const atkinson = Atkinson_Hyperlegible({
+  variable: "--font-atkinson",
   subsets: ["latin"],
-});
-
-/** Fonte em pixel: só para rótulos e títulos de fileira. */
-const silkscreen = Silkscreen({
-  variable: "--font-silkscreen",
-  subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "700"],
 });
 
 /** Fonte em pixel legível em tamanho grande: menu de pausa e nomes de jogos em destaque. */
@@ -44,7 +39,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${bricolage.variable} ${silkscreen.variable} ${pixelify.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${atkinson.variable} ${pixelify.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip text-zinc-100">
         {/* useSearchParams pede um Suspense para não tirar as páginas estáticas do build. */}
         <Suspense fallback={null}>

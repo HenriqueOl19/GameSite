@@ -31,7 +31,7 @@ describe("MyList", () => {
     render(<MyList />);
     expect(screen.getByText("Sua lista está vazia. Use o ♡ nos jogos para salvar, ou traga sua biblioteca da Steam.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver jogos em alta" })).toHaveAttribute("href", "/em-alta");
-    expect(screen.getByText("A lista fica salva neste navegador. Em outro aparelho, a lista é outra.")).toBeInTheDocument();
+    expect(screen.getByText("A lista fica salva neste navegador. Entre com o Google para ter a mesma lista em outro aparelho.")).toBeInTheDocument();
   });
 
   it("separa os jogos em seções por situação, com contagem", () => {
@@ -42,9 +42,9 @@ describe("MyList", () => {
     expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei", "Recomendados para você"]);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
     expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
-    expect(within(quero).getByRole("button", { name: "Elden Ring" })).toBeInTheDocument();
-    expect(within(quero).getByRole("button", { name: "Hollow Knight" })).toBeInTheDocument();
-    expect(within(quero).queryByRole("button", { name: "Hades" })).not.toBeInTheDocument();
+    expect(within(quero).getByRole("link", { name: "Elden Ring" })).toBeInTheDocument();
+    expect(within(quero).getByRole("link", { name: "Hollow Knight" })).toBeInTheDocument();
+    expect(within(quero).queryByRole("link", { name: "Hades" })).not.toBeInTheDocument();
     const jogando = screen.getByRole("region", { name: "Jogando agora" });
     expect(within(jogando).getByText("1 jogo")).toBeInTheDocument();
     expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("MyList", () => {
     fill();
     render(<MyList />);
     const nav = screen.getByRole("navigation", { name: "Resumo da lista" });
-    const link = within(nav).getByRole("link", { name: /Zerei.*1/ });
+    const link = within(nav).getByRole("link", { name: "1 zerado" });
     const target = document.getElementById(link.getAttribute("href")!.slice(1));
     expect(target).toBe(screen.getByRole("region", { name: "Zerei" }));
   });
@@ -85,10 +85,9 @@ describe("MyList", () => {
     render(<MyList />);
     fireEvent.change(screen.getByRole("combobox", { name: "Situação de Hades" }), { target: { value: "zerei" } });
     expect(listStore.get()?.hades?.status).toBe("zerei");
-    fireEvent.click(within(screen.getByRole("region", { name: "Zerei" })).getByRole("button", { name: "Hades" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover Hades da lista" }));
     expect(listStore.get()?.hades).toBeUndefined();
-    expect(screen.queryByRole("button", { name: "Hades" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Hades" })).not.toBeInTheDocument();
   });
 
   it("'Compartilhar lista' copia o link da lista", async () => {

@@ -17,8 +17,7 @@ export function GameRow({
   if (games.length === 0) return null;
   return (
     <section className="mt-12">
-      <h2 className="mb-4 flex items-center gap-3 font-pixel text-base text-cyan-300 sm:text-lg">
-        <span aria-hidden="true" className="save-gem" />
+      <h2 className="mb-4 tab">
         {title}
       </h2>
       <RowScroller>
