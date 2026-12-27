@@ -32,16 +32,20 @@ afterEach(() => {
 const names = () =>
   within(screen.getByRole("region", { name: "Quero jogar" }))
     .getAllByRole("listitem")
-    .map((li) => within(li).getAllByRole("link")[0].textContent ?? "");
+    .map((li) => within(li).getByRole("button").getAttribute("aria-label") ?? "");
+const pick = (name: string) => fireEvent.click(within(screen.getByRole("region", { name: "Quero jogar" })).getByRole("button", { name }));
 
 describe("ordem do Quero jogar", () => {
   it("na minha ordem, o primeiro é o Próximo e as setas mudam a posição", () => {
     render(<MyList />);
     expect(names()[0]).toMatch(/Longo/);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
-    expect(within(within(quero).getAllByRole("listitem")[0]).getByText("Próximo")).toBeInTheDocument();
+    expect(within(quero).getByText("Próximo")).toBeInTheDocument();
     expect(within(quero).getByRole("button", { name: "Subir Longo" })).toBeDisabled();
+    pick("Sem tempo");
+    expect(within(quero).queryByText("Próximo")).toBeNull();
     expect(within(quero).getByRole("button", { name: "Descer Sem tempo" })).toBeDisabled();
+    pick("Curto");
     fireEvent.click(within(quero).getByRole("button", { name: "Subir Curto" }));
     expect(names().map((n) => n.replace(/\d.*/, ""))[0]).toMatch(/Curto/);
   });
@@ -49,13 +53,16 @@ describe("ordem do Quero jogar", () => {
   it("mostra o tempo para zerar (∞ para jogos sem fim)", async () => {
     render(<MyList />);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
+    pick("Curto");
     expect(await within(quero).findByText("~7 h")).toBeInTheDocument();
+    pick("Longo");
     expect(within(quero).getByLabelText("Tempo para zerar: mais de 400 horas")).toHaveTextContent("∞");
   });
 
   it("mais curtos primeiro (sem tempo vai para o fim) e mais bem avaliados, sem setas", async () => {
     render(<MyList />);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
+    pick("Curto");
     await within(quero).findByText("~7 h");
     fireEvent.change(within(quero).getByLabelText("Ordenar Quero jogar"), { target: { value: "curtos" } });
     await waitFor(() => expect(names().map((n) => n.match(/Curto|Longo|Sem tempo/)?.[0])).toEqual(["Curto", "Longo", "Sem tempo"]));

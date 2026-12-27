@@ -4,6 +4,7 @@
   --font-sans: var(--font-bricolage);
   --font-display: var(--font-bricolage);
   --font-pixel: var(--font-silkscreen);
+  --font-menu: var(--font-pixelify);
 }
 
 /* Tema "Ponto de save": as escalas que o site inteiro usa ganham novas cores.
@@ -233,6 +234,11 @@ body::after {
   .shine::after {
     transition: none !important;
   }
+}
+
+/* A Pixelify junta "fi" numa ligadura estranha. */
+.font-menu {
+  font-variant-ligatures: none;
 }
 
 /* Esconde a barra de rolagem mantendo a rolagem. */

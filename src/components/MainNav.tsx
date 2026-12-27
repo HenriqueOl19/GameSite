@@ -65,7 +65,7 @@ function GroupPanel({ group, id, open, pathname, onNavigate }: { group: NavGroup
     <div
       id={id}
       hidden={!open}
-      className="absolute left-0 top-full z-40 mt-3 w-[min(30rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-zinc-950/95 p-2 shadow-2xl shadow-black/60 backdrop-blur-xl"
+      className="absolute left-0 top-full z-40 mt-3 w-[min(30rem,calc(100vw-2rem))] border-[3px] border-cyan-400 bg-zinc-900 p-2 shadow-[6px_6px_0_rgb(0_0_0/0.5)]"
     >
       <ul className={`grid gap-1 ${group.items.length > 2 ? "sm:grid-cols-2" : ""}`}>
         {group.items.map((item) => {
@@ -76,8 +76,11 @@ function GroupPanel({ group, id, open, pathname, onNavigate }: { group: NavGroup
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
-                className={`group flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-cyan-300 ${active ? "bg-white/5" : ""}`}
+                className={`group relative flex items-start gap-3 p-3 pl-7 transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-cyan-300 ${active ? "bg-zinc-800" : ""}`}
               >
+                <span aria-hidden="true" className={`font-pixel absolute left-2 top-5 text-[10px] text-cyan-400 ${active ? "" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}>
+                  ▶
+                </span>
                 <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-zinc-900 text-cyan-200 transition-colors group-hover:border-violet-400/50">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     <path d={item.icon} />
@@ -167,7 +170,7 @@ export function MainNav() {
           <div
             id={panelId}
             hidden={!open}
-            className="absolute left-0 top-full z-40 mt-3 w-[min(56rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-zinc-950/95 p-5 shadow-2xl shadow-black/60 backdrop-blur-xl"
+            className="absolute left-0 top-full z-40 mt-3 w-[min(56rem,calc(100vw-2rem))] border-[3px] border-cyan-400 bg-zinc-900 p-5 shadow-[6px_6px_0_rgb(0_0_0/0.5)]"
           >
             <p
               id={`${panelId}-pop`}

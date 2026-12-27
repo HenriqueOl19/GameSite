@@ -42,9 +42,9 @@ describe("MyList", () => {
     expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei", "Recomendados para você"]);
     const quero = screen.getByRole("region", { name: "Quero jogar" });
     expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
-    expect(within(quero).getByRole("link", { name: /Elden Ring/ })).toBeInTheDocument();
-    expect(within(quero).getByRole("link", { name: /Hollow Knight/ })).toBeInTheDocument();
-    expect(within(quero).queryByRole("link", { name: /Hades/ })).not.toBeInTheDocument();
+    expect(within(quero).getByRole("button", { name: "Elden Ring" })).toBeInTheDocument();
+    expect(within(quero).getByRole("button", { name: "Hollow Knight" })).toBeInTheDocument();
+    expect(within(quero).queryByRole("button", { name: "Hades" })).not.toBeInTheDocument();
     const jogando = screen.getByRole("region", { name: "Jogando agora" });
     expect(within(jogando).getByText("1 jogo")).toBeInTheDocument();
     expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
@@ -85,9 +85,10 @@ describe("MyList", () => {
     render(<MyList />);
     fireEvent.change(screen.getByRole("combobox", { name: "Situação de Hades" }), { target: { value: "zerei" } });
     expect(listStore.get()?.hades?.status).toBe("zerei");
+    fireEvent.click(within(screen.getByRole("region", { name: "Zerei" })).getByRole("button", { name: "Hades" }));
     fireEvent.click(screen.getByRole("button", { name: "Remover Hades da lista" }));
     expect(listStore.get()?.hades).toBeUndefined();
-    expect(screen.queryByRole("link", { name: /Hades/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hades" })).not.toBeInTheDocument();
   });
 
   it("'Compartilhar lista' copia o link da lista", async () => {

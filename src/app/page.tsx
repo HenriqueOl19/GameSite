@@ -1,6 +1,6 @@
 import { GameRow } from "@/components/GameRow";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { SaveHero } from "@/components/SaveHero";
+import { PauseScreen } from "@/components/PauseScreen";
 import { RecentlyViewedRow } from "@/components/RecentlyViewedRow";
 import { SurprisePicker } from "@/components/SurprisePicker";
 import { MatchPromo } from "@/components/match/MatchPromo";
@@ -41,7 +41,7 @@ export default async function Home() {
   return (
     <>
       <h1 className="sr-only">Jogos em alta agora</h1>
-      <SaveHero />
+      <PauseScreen />
       <HeroCarousel games={data.heroes} />
       <PlatformPrompt />
       <MatchPromo />
