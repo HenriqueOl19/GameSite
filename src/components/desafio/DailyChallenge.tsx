@@ -135,7 +135,7 @@ function Stats({ record, puzzle }: { record: SavedDay; puzzle: Puzzle }) {
   const today = record.done && record.solved ? record.guesses.length : null;
   return (
     <section aria-labelledby="desafio-stats" className="panel p-5">
-      <h2 id="desafio-stats" className="font-display text-base font-bold text-white">
+      <h2 id="desafio-stats" className="font-menu text-base font-semibold text-white">
         Suas estatísticas
       </h2>
       <dl className="mt-3 grid grid-cols-4 gap-2 text-center">
@@ -250,7 +250,7 @@ export function DailyChallenge() {
       </p>
     );
   }
-  if (!puzzle || !state) return <div role="status" aria-label="Carregando desafio" className="mx-auto mt-8 aspect-[3/4] w-full max-w-[16.5rem] animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  if (!puzzle || !state) return <div role="status" aria-label="Carregando desafio" className="mx-auto mt-8 aspect-[3/4] w-full max-w-[16.5rem] animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
 
   const p = puzzle;
   const tries = record.guesses.length;
@@ -304,7 +304,7 @@ export function DailyChallenge() {
       <div className="space-y-5">
         {record.done ? (
           <div className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-white">
+            <h2 className="font-menu text-2xl font-semibold text-white">
               {record.solved ? (tries === 1 ? "Acertou de primeira!" : `Acertou em ${tries}!`) : "Não foi dessa vez"}
             </h2>
             {record.answer && (

@@ -35,7 +35,7 @@ export function ProfileLists({ handle }: { handle: string }) {
     <section aria-labelledby="perfil-listas" className="space-y-6">
       <div>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="perfil-listas" className="font-display text-xl font-bold text-white">
+          <h2 id="perfil-listas" className="font-menu text-xl font-semibold text-white">
             Listas
           </h2>
           {state.mine && (
@@ -58,7 +58,7 @@ export function ProfileLists({ handle }: { handle: string }) {
       </div>
       {state.mine && state.liked.length > 0 && (
         <div>
-          <h3 className="font-display text-lg font-bold text-white">Listas que curti</h3>
+          <h3 className="font-menu text-lg font-semibold text-white">Listas que curti</h3>
           <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {state.liked.map((l) => (
               <li key={l.id}>

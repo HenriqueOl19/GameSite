@@ -64,7 +64,7 @@ export function NotificationBell() {
           className="fixed inset-x-3 top-16 z-40 rounded-xl border border-white/10 bg-zinc-900/95 p-1.5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
         >
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
-            <h2 className="font-display text-base font-bold text-white">Avisos</h2>
+            <h2 className="font-menu text-base font-semibold text-white">Avisos</h2>
             {unread > 0 && (
               <button type="button" onClick={() => void markNoticesRead()} className="rounded text-xs font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 Marcar como lidos

@@ -6,7 +6,7 @@ import { ClubJoin } from "./ClubJoin";
 import { ClubVote } from "./ClubVote";
 
 const panel = "panel p-5";
-const sectionTitle = "font-display text-xl font-bold text-white";
+const sectionTitle = "font-menu text-xl font-semibold text-white";
 
 /** Página do clube: jogo do mês, conversa por semana, votação e meses anteriores. */
 function Voting({ page }: { page: ClubPage }) {
@@ -51,7 +51,7 @@ export function ClubView({ page, hours }: { page: ClubPage; hours: number | null
           {g.coverUrl ? <Image src={g.coverUrl} alt={g.name} fill sizes="160px" className="object-cover" priority /> : <span className="flex h-full items-end p-3 text-sm">{g.name}</span>}
         </Link>
         <div className="min-w-0 flex-1">
-          <h2 id="clube-jogo" className="font-display text-2xl font-bold text-white sm:text-3xl">
+          <h2 id="clube-jogo" className="font-menu text-2xl font-semibold text-white sm:text-3xl">
             Clube de {monthName(page.month)}: {g.name}
           </h2>
           <p className="mt-1 text-sm text-zinc-400">

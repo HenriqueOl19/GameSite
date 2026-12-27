@@ -125,11 +125,11 @@ export function SteamImport() {
             aria-modal="true"
             aria-labelledby={`${inputId}-t`}
             onKeyDown={(e) => e.key === "Escape" && close()}
-            className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black sm:rounded-2xl"
+            className="flex max-h-[92vh] w-full max-w-2xl flex-col rounded-t-2xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black sm:rounded-sm"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/10 p-5">
               <div>
-                <h2 id={`${inputId}-t`} className="font-display text-xl font-bold text-white">
+                <h2 id={`${inputId}-t`} className="font-menu text-xl font-semibold text-white">
                   Importar da Steam
                 </h2>
                 <p className="mt-1 text-sm text-zinc-400">Traga os jogos da sua biblioteca para a Minha lista, com as horas jogadas.</p>

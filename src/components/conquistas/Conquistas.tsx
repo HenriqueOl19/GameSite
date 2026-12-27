@@ -104,7 +104,7 @@ function GoalCard({ items, year, now }: { items: MotorItem[]; year: number; now:
   const g = target !== null ? goalProgress(items, year, target, now) : null;
   return (
     <section aria-labelledby="meta-titulo" className={`${panel} sm:col-span-2`}>
-      <h2 id="meta-titulo" className="font-display text-xl font-bold text-white">
+      <h2 id="meta-titulo" className="font-menu text-xl font-semibold text-white">
         Meta de {year}
       </h2>
       <div className="mt-3">
@@ -218,7 +218,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
   const times = useTimesToBeat(items.filter((i) => i.status === "zerei").map((i) => i.id));
   const maxListLikes = useMaxListLikes(conta.status === "user");
   const clubGames = useClubGames();
-  if (list === null) return <div role="status" aria-label="Carregando as conquistas" className="mt-8 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
+  if (list === null) return <div role="status" aria-label="Carregando as conquistas" className="mt-8 h-64 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />;
 
   const date = new Date(now);
   const year = date.getFullYear();
@@ -235,7 +235,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <GoalCard items={items} year={year} now={now} />
         <section aria-labelledby="sequencia-titulo" className={panel}>
-          <h2 id="sequencia-titulo" className="font-display text-lg font-bold text-white">
+          <h2 id="sequencia-titulo" className="font-menu text-lg font-semibold text-white">
             Sequência
           </h2>
           {s.current > 0 ? (
@@ -246,7 +246,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
           <p className="mt-1 text-sm text-zinc-400">Meses seguidos com pelo menos um jogo zerado. Recorde: {months(s.best)}.</p>
         </section>
         <section aria-labelledby="desafio-titulo" className={panel}>
-          <h2 id="desafio-titulo" className="font-display text-lg font-bold text-white">
+          <h2 id="desafio-titulo" className="font-menu text-lg font-semibold text-white">
             Desafio de {MONTHS[month - 1]}
           </h2>
           <p className="mt-2 text-lg text-zinc-100">{ch.title}</p>
@@ -262,7 +262,7 @@ export function Conquistas({ now: nowProp }: { now?: number }) {
 
       <section aria-labelledby="selos-titulo">
         <div className="flex items-baseline gap-3">
-          <h2 id="selos-titulo" className="font-display text-xl font-bold text-white">
+          <h2 id="selos-titulo" className="font-menu text-xl font-semibold text-white">
             Selos
           </h2>
           <p className="text-sm text-zinc-400">

@@ -66,7 +66,7 @@ function Card({ game, drag, leaving, onPointerDown, onPointerMove, onPointerUp }
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       style={{ transform: `translate(${x}px, ${y}px) rotate(${x / 18}deg)`, transition: moving && !leaving ? "none" : `transform ${FLY_MS}ms ease-out` }}
-      className="absolute inset-0 cursor-grab touch-none select-none overflow-hidden rounded-3xl border border-white/10 bg-zinc-900 shadow-2xl shadow-black/60 active:cursor-grabbing"
+      className="absolute inset-0 cursor-grab touch-none select-none overflow-hidden rounded-sm border border-white/10 bg-zinc-900 shadow-2xl shadow-black/60 active:cursor-grabbing"
     >
       {game.coverUrl ? (
         <Image src={game.coverUrl} alt="" fill sizes="(min-width: 640px) 360px, 85vw" priority draggable={false} className="pointer-events-none object-cover" />
@@ -75,7 +75,7 @@ function Card({ game, drag, leaving, onPointerDown, onPointerMove, onPointerUp }
       )}
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-5 pb-5 pt-24">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold leading-tight text-white">{game.name}</h2>
+          <h2 className="font-menu text-2xl font-semibold leading-tight text-white">{game.name}</h2>
           {game.rating !== null && <span className="shrink-0 rounded-lg bg-emerald-500 px-2 py-0.5 text-sm font-bold text-zinc-950">{game.rating}</span>}
         </div>
         <p className="mt-1 text-sm text-zinc-300">{[game.year, ...game.genres.slice(0, 3)].filter(Boolean).join(" · ")}</p>
@@ -177,7 +177,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [showResult]);
 
-  if (!state || !list) return <div role="status" aria-label="Embaralhando" className="mx-auto mt-8 aspect-[3/4] w-full max-w-sm animate-pulse rounded-3xl bg-zinc-800/60 motion-reduce:animate-none" />;
+  if (!state || !list) return <div role="status" aria-label="Embaralhando" className="mx-auto mt-8 aspect-[3/4] w-full max-w-sm animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
 
   if (showResult) return <MatchSuggestions state={state} onBack={() => setShowResult(false)} />;
 
@@ -219,8 +219,8 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
       {current ? (
         <>
           <div className="relative aspect-[3/4] w-full">
-            <div aria-hidden="true" className="absolute inset-x-6 -bottom-3 top-3 rounded-3xl border border-white/5 bg-zinc-900/70" />
-            <div aria-hidden="true" className="absolute inset-x-3 -bottom-1.5 top-1.5 rounded-3xl border border-white/5 bg-zinc-900" />
+            <div aria-hidden="true" className="absolute inset-x-6 -bottom-3 top-3 rounded-sm border border-white/5 bg-zinc-900/70" />
+            <div aria-hidden="true" className="absolute inset-x-3 -bottom-1.5 top-1.5 rounded-sm border border-white/5 bg-zinc-900" />
             <Card key={current.slug} game={current} drag={drag} leaving={leaving} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} />
           </div>
           <div className="mt-6 flex items-end justify-center gap-5">

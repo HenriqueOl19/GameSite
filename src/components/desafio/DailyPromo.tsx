@@ -5,7 +5,7 @@ export function DailyPromo() {
   return (
     <Link
       href="/desafio"
-      className="group mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-300/20 bg-zinc-900/80 px-6 py-4 hover:border-amber-300/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+      className="group mt-4 flex flex-wrap items-center justify-between gap-4 rounded-sm border border-amber-300/20 bg-zinc-900/80 px-6 py-4 hover:border-amber-300/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
     >
       <span className="flex items-center gap-4">
         <span aria-hidden="true" className="grid h-11 w-11 grid-cols-3 gap-0.5 overflow-hidden rounded-lg">

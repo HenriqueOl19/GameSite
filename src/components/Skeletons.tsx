@@ -11,7 +11,7 @@ function statusProps(announce: boolean) {
 }
 
 export function HeroSkeleton({ announce = true }: Props) {
-  return <div {...statusProps(announce)} className={`${block} mt-6 h-[22rem] rounded-2xl sm:h-[26rem]`} />;
+  return <div {...statusProps(announce)} className={`${block} mt-6 h-[22rem] rounded-sm sm:h-[26rem]`} />;
 }
 
 export function RowSkeleton({ announce = true }: Props) {

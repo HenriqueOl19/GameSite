@@ -180,7 +180,7 @@ export default async function CompararPage({ searchParams }: Props) {
         {failed ? (
           <p className="mt-8 rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
         ) : (
-          <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+          <div className="mt-8 rounded-sm border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
             <p className="text-zinc-300">
               Escolha pelo menos 2 jogos para comparar. Use o botão{" "}
               <ScaleIcon className="inline h-4 w-4 align-[-2px] text-cyan-300" />

@@ -21,7 +21,7 @@ export function EditList({ id }: { id: number }) {
     };
   }, [id, conta.status]);
   if (conta.status !== "user") return <ListEditor />;
-  if (list === undefined) return <div role="status" aria-label="Carregando a lista" className="mt-8 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
+  if (list === undefined) return <div role="status" aria-label="Carregando a lista" className="mt-8 h-64 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />;
   if (list === null) return <p className="mt-8 panel p-8 text-center text-zinc-400">Lista não encontrada ou não é sua.</p>;
   return (
     <ListEditor

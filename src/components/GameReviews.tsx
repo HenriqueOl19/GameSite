@@ -138,7 +138,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
   if (conta.status === "off" || conta.status === "loading") return null;
   if (failed) return null;
   if (!data) {
-    return <div role="status" aria-label="Carregando avaliações" className="mt-12 h-40 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+    return <div role="status" aria-label="Carregando avaliações" className="mt-12 h-40 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   }
 
   const me = signedIn ? data.me : null;

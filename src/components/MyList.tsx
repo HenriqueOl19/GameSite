@@ -32,7 +32,7 @@ function ListSkeleton() {
     <div role="status" aria-label="Carregando sua lista" className="mt-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((n) => (
-          <div key={n} className="h-28 animate-pulse rounded-2xl bg-zinc-800/70 motion-reduce:animate-none" />
+          <div key={n} className="h-28 animate-pulse rounded-sm bg-zinc-800/70 motion-reduce:animate-none" />
         ))}
       </div>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -492,7 +492,7 @@ export function MyList() {
   if (items.length === 0) {
     return (
       <>
-        <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+        <div className="mt-8 rounded-sm border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
           <p className="text-zinc-300">Sua lista está vazia. Use o ♡ nos jogos para salvar, ou traga sua biblioteca da Steam.</p>
           <div className="mt-4 flex justify-center">
             <SteamImport />

@@ -63,7 +63,7 @@ function FeedRow({ item }: { item: FeedItem }) {
 function People({ people }: { people: Person[] }) {
   return (
     <aside className={card}>
-      <h2 className="font-display text-base font-bold text-white">Quem você segue</h2>
+      <h2 className="font-menu text-base font-semibold text-white">Quem você segue</h2>
       <ul aria-label="Quem você segue" className="mt-3 space-y-2">
         {people.map((p) => (
           <li key={p.handle}>
@@ -115,7 +115,7 @@ export function FollowingFeed() {
     );
   }
   if (!signedIn || state.status === "loading") {
-    return <div role="status" aria-label="Carregando atividade" className="mt-8 h-60 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />;
+    return <div role="status" aria-label="Carregando atividade" className="mt-8 h-60 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />;
   }
   if (state.status === "error") {
     return (
@@ -140,7 +140,7 @@ export function FollowingFeed() {
   return (
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
       <section aria-labelledby="atividade-titulo" className={card}>
-        <h2 id="atividade-titulo" className="font-display text-base font-bold text-white">
+        <h2 id="atividade-titulo" className="font-menu text-base font-semibold text-white">
           Atividade recente
         </h2>
         {state.feed.length === 0 ? (

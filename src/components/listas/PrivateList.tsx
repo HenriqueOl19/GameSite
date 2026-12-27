@@ -23,10 +23,10 @@ export function PrivateList({ id }: { id: number }) {
   }, [id, conta.status]);
 
   const waiting = conta.status === "loading" || (conta.status === "user" && list === undefined);
-  if (waiting) return <div role="status" aria-label="Carregando a lista" className="mt-10 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
+  if (waiting) return <div role="status" aria-label="Carregando a lista" className="mt-10 h-64 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />;
   if (!list)
     return (
-      <div className="mt-10 rounded-2xl border border-dashed border-white/15 p-8 text-center">
+      <div className="mt-10 rounded-sm border border-dashed border-white/15 p-8 text-center">
         <h1 className="font-display text-2xl font-bold text-white">Lista não encontrada</h1>
         <p className="mt-2 text-zinc-400">Ela pode ter sido excluída ou não é pública.</p>
       </div>

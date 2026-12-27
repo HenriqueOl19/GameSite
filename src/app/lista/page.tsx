@@ -19,7 +19,7 @@ const GROUPS: { status: SharedStatus; label: string }[] = [
 
 function Message({ text }: { text: string }) {
   return (
-    <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+    <div className="mt-8 rounded-sm border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
       <p className="text-zinc-300">{text}</p>
       <Link
         href="/minha-lista"

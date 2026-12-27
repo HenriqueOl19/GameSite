@@ -25,7 +25,7 @@ function RankList({ title, rows }: { title: string; rows: { label: string; count
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
     <section aria-label={title} className="panel p-5">
-      <h3 className="font-display text-lg font-bold text-white">{title}</h3>
+      <h3 className="font-menu text-lg font-semibold text-white">{title}</h3>
       <ol className="mt-4 space-y-3">
         {rows.map((r) => (
           <li key={r.label}>
@@ -65,7 +65,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
   const items = list ? Object.values(list) : [];
   const recap = buildRecap(items, year, {});
   const times = useTimesToBeat(recap.games.map((g) => g.id));
-  if (list === null) return <div role="status" aria-label="Carregando a retrospectiva" className="mt-8 h-64 animate-pulse rounded-2xl bg-zinc-800/50 motion-reduce:animate-none" />;
+  if (list === null) return <div role="status" aria-label="Carregando a retrospectiva" className="mt-8 h-64 animate-pulse rounded-sm bg-zinc-800/50 motion-reduce:animate-none" />;
 
   const r = buildRecap(items, year, times);
   const years = recapYears(items, currentYear);
@@ -94,7 +94,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="font-display text-5xl font-black tracking-tight text-white sm:text-7xl">
+        <h2 className="font-menu text-5xl font-semibold text-white sm:text-7xl">
           <span className="text-brand-gradient">{r.year}</span>
           <span className="sr-only"> nos jogos</span>
         </h2>
@@ -129,7 +129,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
       </div>
 
       {r.games.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
+        <div className="mt-8 rounded-sm border border-dashed border-white/15 bg-white/[0.03] p-8 text-center">
           <p className="text-zinc-300">Nenhum jogo zerado em {r.year}. Marque “Zerei” nos jogos da sua lista para montar a retrospectiva.</p>
           <Link href="/minha-lista" className="bg-brand-gradient mt-4 inline-block rounded-full px-5 py-2 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
             Ir para a Minha lista
@@ -145,7 +145,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
           </dl>
 
           <section aria-label="Jogos zerados por mês" className="mt-6 panel p-5">
-            <h3 className="font-display text-lg font-bold text-white">Mês a mês</h3>
+            <h3 className="font-menu text-lg font-semibold text-white">Mês a mês</h3>
             <ol className="mt-4 grid h-32 grid-cols-12 items-end gap-1.5 sm:gap-3">
               {r.months.map((n, i) => (
                 <li key={i} className="flex h-full flex-col items-center justify-end gap-1" title={`${MONTHS[i]}: ${games(n)}`}>
@@ -164,7 +164,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
           </div>
 
           <section aria-label={`Jogos zerados em ${r.year}`} className="mt-10">
-            <h3 className="font-display text-2xl font-bold text-white">Zerados em {r.year}</h3>
+            <h3 className="font-menu text-2xl font-semibold text-white">Zerados em {r.year}</h3>
             <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
               {r.games.map((g) => (
                 <li key={g.slug}>

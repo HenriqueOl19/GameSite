@@ -49,7 +49,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
     <div className="mx-auto mt-8 max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Jogos parecidos para você</h2>
+          <h2 className="font-menu text-2xl font-semibold text-white sm:text-3xl">Jogos parecidos para você</h2>
           <p className="mt-1 text-zinc-400">
             Com base nos {liked.length === 1 ? "1 jogo" : `${liked.length} jogos`} que você curtiu
             {mine.length > 0 ? `, só nos seus consoles (${mine.map((f) => PLATFORM_LABEL[f]).join(", ")})` : ""}. Toque no coração para salvar.
@@ -65,7 +65,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
         </div>
       </div>
 
-      {load.status === "loading" && <div role="status" aria-label="Buscando jogos parecidos" className="mt-6 h-64 animate-pulse rounded-2xl bg-zinc-800/60 motion-reduce:animate-none" />}
+      {load.status === "loading" && <div role="status" aria-label="Buscando jogos parecidos" className="mt-6 h-64 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />}
       {load.status === "error" && (
         <p role="alert" className="mt-6 text-rose-300">
           Não foi possível buscar jogos parecidos agora. Tente de novo em alguns minutos.

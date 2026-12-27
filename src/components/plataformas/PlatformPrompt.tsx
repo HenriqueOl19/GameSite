@@ -13,7 +13,7 @@ export function PlatformPrompt() {
 
   return (
     <section aria-labelledby="plataformas-convite" className="mt-6 panel px-5 py-4">
-      <h2 id="plataformas-convite" className="font-display text-lg font-bold text-white">
+      <h2 id="plataformas-convite" className="font-menu text-lg font-semibold text-white">
         Em quais plataformas você joga?
       </h2>
       <p className="mt-1 text-sm text-zinc-400">O site destaca os jogos que saem nos seus consoles e mostra o que está em alta neles.</p>
