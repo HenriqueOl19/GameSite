@@ -78,67 +78,80 @@ export default async function GamePage({ params }: Props) {
   const hasMedia = game.videos.length > 0 || game.screenshots.length > 0;
   const release = releasePhrase(game.release, new Date());
   const facts = [release.text, game.developer].filter(Boolean).join(" · ");
+  // A arte grande do topo; sem ela, uma imagem do jogo.
+  const heroArt = game.heroUrl ?? game.screenshots[0] ?? null;
   const techLine = [...game.perspectives, ...game.engines.map((e) => `Motor ${e}`)].join(" · ");
 
   return (
     <article className="relative">
       {/* Dados estruturados para buscadores (schema.org VideoGame). */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(gameJsonLd(game, SITE_URL)) }} />
-      {/* Fundo "luz ambiente": a arte do jogo bem desfocada, de ponta a ponta da tela,
-          desbotando suave em todas as bordas até o preto (sem bordas visíveis). */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 -top-32 -z-10 h-[44rem] w-screen -translate-x-1/2 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_35%,black_25%,transparent_100%)]"
-      >
-        {game.heroUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={game.heroUrl} alt="" className="h-full w-full scale-110 object-cover opacity-45 blur-3xl saturate-150" />
-        ) : (
-          <div className="h-full w-full bg-zinc-800 blur-3xl" />
-        )}
-      </div>
+      {/* Abertura de matéria: a arte do jogo nítida, de ponta a ponta do conteúdo. */}
+      {heroArt && (
+        <figure data-hero className="relative mt-6 h-52 overflow-hidden border-2 border-zinc-800 bg-zinc-900 shadow-[4px_4px_0_0_#0d1230] sm:h-80 lg:h-[24rem]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={heroArt} alt="" className="h-full w-full object-cover" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent" />
+        </figure>
+      )}
 
-      <div className="panel mt-6 flex flex-col gap-6 p-5 sm:flex-row sm:p-8">
+      <header className={`relative flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-7 ${heroArt ? "-mt-20 px-4 sm:-mt-28 sm:px-8" : "mt-8"}`}>
         {/* Capa sobre um bloco âmbar deslocado, como no destaque da home. */}
-        <div className="relative w-40 shrink-0 self-start sm:w-52">
-          <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-2.5 translate-y-2.5 bg-cyan-400/85" />
-          <div className="pixel-corners relative aspect-[3/4] overflow-hidden bg-zinc-800">
+        <div className="relative w-36 shrink-0 self-start sm:w-48">
+          <span aria-hidden="true" className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-cyan-400" />
+          <div className="relative aspect-[3/4] overflow-hidden border-2 border-zinc-950 bg-zinc-800">
             {game.coverUrl ? (
-              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="208px" className="object-cover" priority />
+              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="192px" className="object-cover" priority />
             ) : (
               <div className="flex h-full items-end p-3 text-sm text-zinc-300">{game.name}</div>
             )}
           </div>
         </div>
 
-        <div className="min-w-0">
-          <h1 className="font-menu text-3xl font-semibold leading-tight text-white sm:text-[2.6rem]">{game.name}</h1>
+        <div className="min-w-0 pb-1">
+          <h1 className="font-menu text-4xl font-semibold leading-tight text-white sm:text-5xl">{game.name}</h1>
           <RatingPills
             ratings={game.ratings}
             links={{ critics: `/jogo/${game.slug}/critica`, players: `/jogo/${game.slug}/jogadores` }}
             extra={<CommunityPill slug={game.slug} />}
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <p className="text-zinc-400">{facts}</p>
-            {release.countdown && (
-              <span className="bg-brand-gradient rounded-full px-2.5 py-0.5 text-xs font-bold text-zinc-950">
-                {release.countdown}
-              </span>
-            )}
+            <p className="text-zinc-300">{facts}</p>
+            {release.countdown && <span className="bg-brand-gradient px-2.5 py-0.5 text-xs font-bold text-zinc-950">{release.countdown}</span>}
           </div>
+        </div>
+      </header>
+
+      <div className="mt-8 grid gap-8 border-b-[3px] border-cyan-400 pb-8 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-12">
+        <div className="min-w-0">
+          {game.summary && (
+            <Suspense fallback={<SummarySkeleton />}>
+              <GameSummaryText text={game.summary} />
+            </Suspense>
+          )}
+          <RecordView game={summary} />
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <SaveToListButton game={summary} />
+            <CompareButton game={summary} variant="pill" />
+            <FollowButton game={{ slug: game.slug, name: game.name, coverUrl: game.coverUrl }} />
+            <ShareButton title={game.name} />
+          </div>
+        </div>
+
+        <aside aria-label="Ficha rápida" className="min-w-0">
           {game.tags.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2">
               {game.tags.map((tag) => (
                 <li key={tag.name}>
                   {tag.styleSlug ? (
                     <Link
                       href={`/estilo/${tag.styleSlug}`}
-                      className="block pixel-corners border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200 transition hover:border-violet-400/60 hover:bg-violet-500/15 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+                      className="block pixel-corners bg-zinc-800 px-3 py-1 text-xs font-bold text-zinc-100 transition hover:bg-violet-500 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
                     >
                       {tag.name}
                     </Link>
                   ) : (
-                    <span className="block pixel-corners border border-white/5 px-3 py-1 text-xs text-zinc-400">{tag.name}</span>
+                    <span className="block pixel-corners border border-zinc-800 px-3 py-1 text-xs text-zinc-400">{tag.name}</span>
                   )}
                 </li>
               ))}
@@ -153,19 +166,7 @@ export default async function GamePage({ params }: Props) {
             </p>
           )}
           <PlatformStrip platforms={game.platforms} otherPlatforms={game.otherPlatforms} />
-          {game.summary && (
-            <Suspense fallback={<SummarySkeleton />}>
-              <GameSummaryText text={game.summary} />
-            </Suspense>
-          )}
-          <RecordView game={summary} />
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <SaveToListButton game={summary} />
-            <CompareButton game={summary} variant="pill" />
-            <FollowButton game={{ slug: game.slug, name: game.name, coverUrl: game.coverUrl }} />
-            <ShareButton title={game.name} />
-          </div>
-        </div>
+        </aside>
       </div>
 
       <StoreLinks stores={game.stores} officialLinks={game.officialLinks} slug={game.slug} />
@@ -179,10 +180,6 @@ export default async function GamePage({ params }: Props) {
         friends={game.friends}
       />
 
-      <GameReviews slug={game.slug} game={summary} />
-      <ForumPreview slug={game.slug} />
-      <GameLists slug={game.slug} gameName={game.name} />
-
       {hasMedia && (
         <section className="mt-12">
           <h2 className="mb-4 tab">
@@ -192,6 +189,10 @@ export default async function GamePage({ params }: Props) {
           <Gallery images={game.screenshots.slice(0, 6)} title={game.name} />
         </section>
       )}
+
+      <GameReviews slug={game.slug} game={summary} />
+      <ForumPreview slug={game.slug} />
+      <GameLists slug={game.slug} gameName={game.name} />
 
       <GameExtras extras={game.extras} />
       <GameRow title="Da mesma franquia" games={game.franchiseGames} />

@@ -13,7 +13,7 @@ export function StoreLinks({ stores, officialLinks, slug }: { stores: StoreLink[
   if (stores.length === 0 && officialLinks.length === 0) return null;
   const content = (
     <section aria-labelledby="onde-comprar" className="mt-10">
-      <h2 id="onde-comprar" className="font-menu text-xl font-semibold text-white">
+      <h2 id="onde-comprar" className="tab">
         Onde comprar
       </h2>
       {stores.length > 0 && (
