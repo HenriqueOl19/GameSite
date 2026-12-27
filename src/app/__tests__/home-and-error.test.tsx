@@ -8,6 +8,7 @@ const getEmBreve = vi.fn();
 vi.mock("@/lib/catalog/catalog", async (orig) => ({ ...(await orig<object>()), getJogo: (s: string) => getJogo(s), getEmBreve: () => getEmBreve() }));
 const getPromocoes = vi.fn();
 vi.mock("@/lib/precos/promocoes", async (orig) => ({ ...(await orig<object>()), getPromocoes: () => getPromocoes() }));
+vi.mock("@/components/comecar/ComecarRedirect", () => ({ ComecarRedirect: () => null }));
 vi.mock("@/lib/translate/deepl", () => ({ traduzirResumo: async (t: string) => ({ text: `PT ${t}`, translated: true }) }));
 
 import ErrorPage from "../error";
