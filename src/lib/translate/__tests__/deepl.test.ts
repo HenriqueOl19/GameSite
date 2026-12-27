@@ -38,6 +38,16 @@ describe("traduzirResumo", () => {
     delete process.env.DEEPL_API_KEY;
   });
 
+  it("dois pedidos do mesmo texto ao mesmo tempo (título e corpo da página) fazem uma só chamada", async () => {
+    const fetchMock = vi.fn(async () => json({ translations: [{ text: "Erga-se, Maculado." }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const traduzirResumo = await load();
+    const [a, b] = await Promise.all([traduzirResumo(ORIGINAL), traduzirResumo(ORIGINAL)]);
+    expect(a.text).toBe("Erga-se, Maculado.");
+    expect(b.text).toBe("Erga-se, Maculado.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("traduz pelo DeepL gratuito, de inglês para português do Brasil", async () => {
     const fetchMock = vi.fn().mockResolvedValue(json({ translations: [{ text: "Levante-se, Maculado." }] }));
     vi.stubGlobal("fetch", fetchMock);
