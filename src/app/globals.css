@@ -44,6 +44,14 @@
   --color-violet-800: #9b2a4b;
   --color-violet-900: #7a2440;
   --color-violet-950: #47101f;
+
+  /* Carregando: pisca em degraus, como tela de jogo antigo. */
+  --animate-pulse: pulse 1.5s steps(3, jump-none) infinite;
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
 }
 
 :root {
