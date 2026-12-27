@@ -23,6 +23,7 @@ import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
 import { SteamImport } from "./SteamImport";
 import { formatSteamTime } from "@/lib/browser/steam";
+import type { PlatformFamily } from "@/lib/catalog/types";
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
@@ -194,15 +195,15 @@ function SlotMeta({ item, time }: { item: ListItem; time?: number }) {
 }
 
 /** Um jogo da lista como arquivo salvo: capa, número, situação e o cursor ▶ (fixo no primeiro). */
-function ListEntry({ item, index, wish, slot, time }: { item: ListItem; index: number; wish?: Wish; slot?: BacklogSlot; time?: number }) {
+function ListEntry({ item, index, wish, slot, time, as: Tag = "li" }: { item: ListItem; index: number; wish?: Wish; slot?: BacklogSlot; time?: number; as?: "li" | "div" }) {
   const selectId = useId();
   const cursor =
-    index === 0
+    index === 0 || Tag === "div"
       ? "opacity-100 animate-cursor"
       : "opacity-0 group-hover/slot:opacity-100 group-hover/slot:animate-cursor group-focus-within/slot:opacity-100 group-focus-within/slot:animate-cursor";
   return (
-    <li
-      className={`group/slot pixel-corners relative border-2 bg-zinc-900/70 p-3 pl-8 transition-colors hover:border-cyan-400 hover:bg-zinc-800/70 focus-within:border-cyan-400 ${index === 0 ? "border-cyan-400/70" : "border-zinc-800"}`}
+    <Tag
+      className={`group/slot pixel-corners relative border-2 bg-zinc-900/70 p-3 pl-8 transition-colors hover:border-cyan-400 hover:bg-zinc-800/70 focus-within:border-cyan-400 ${index === 0 || Tag === "div" ? "border-cyan-400/70" : "border-zinc-800"}`}
     >
       <span aria-hidden="true" className={`font-pixel absolute left-2.5 top-[2.6rem] text-cyan-400 ${cursor}`}>
         ▶
@@ -266,7 +267,61 @@ function ListEntry({ item, index, wish, slot, time }: { item: ListItem; index: n
           </button>
         </div>
       </div>
-    </li>
+    </Tag>
+  );
+}
+
+/** Cores das lombadas: escuras, para o título claro se ler bem. */
+const SPINE_COLORS = ["#8e2b2b", "#2f4f4f", "#3b3b6e", "#6b3fa0", "#a8432a", "#245e3b", "#1f4e79", "#7a5c1e", "#5c2a4a", "#3d3d3d"];
+const SPINE_PLATFORM: Record<PlatformFamily, string> = { pc: "PC", playstation: "PS", xbox: "XBOX", nintendo: "NINT", mobile: "CEL" };
+
+/** Cor, altura e largura fixas por jogo (pelo id), para a estante não mudar a cada visita. */
+function spineLook(id: number) {
+  const h = Math.abs(Math.imul(id, 2654435761)) >>> 0;
+  return { color: SPINE_COLORS[h % SPINE_COLORS.length], height: 150 + (h % 35), width: 46 + ((h >>> 8) % 14) };
+}
+
+/** Uma lombada de caixa: título na vertical, plataforma embaixo, estrela nos zerados. Clicar puxa a caixa. */
+function Spine({ item, selected, onSelect }: { item: ListItem; selected: boolean; onSelect: () => void }) {
+  const look = spineLook(item.id);
+  const platform = item.platformFamilies[0];
+  return (
+    <button
+      type="button"
+      aria-label={item.name}
+      aria-pressed={selected}
+      onClick={onSelect}
+      style={{ backgroundColor: look.color, height: look.height, width: look.width }}
+      className={`relative flex flex-col items-center justify-between overflow-hidden rounded-t-sm pt-2 text-[#fff4e0] shadow-[inset_-4px_0_0_rgb(0_0_0/0.25),inset_2px_0_0_rgb(255_255_255/0.12)] transition-transform duration-300 ease-[cubic-bezier(0.2,0.9,0.3,1.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 motion-reduce:transition-none ${
+        selected ? "-translate-y-3 ring-2 ring-cyan-400" : "hover:-translate-y-2 hover:-rotate-1"
+      }`}
+    >
+      {item.status === "zerei" && (
+        <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-cyan-300 [clip-path:polygon(50%_0,61%_35%,98%_35%,68%_57%,79%_91%,50%_70%,21%_91%,32%_57%,2%_35%,39%_35%)]" />
+      )}
+      <span aria-hidden="true" className="font-menu min-h-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap py-1 text-base font-semibold [writing-mode:vertical-rl]">
+        {item.name}
+      </span>
+      <span aria-hidden="true" className="font-pixel block w-full shrink-0 bg-[#fff4e0]/90 py-0.5 text-center text-[8px] text-zinc-950">
+        {platform ? SPINE_PLATFORM[platform] : "?"}
+      </span>
+    </button>
+  );
+}
+
+/** Prateleira: as lombadas em fileiras de mesma altura, cada fileira sobre uma tábua. */
+function Shelf({ title, items, selected, onSelect }: { title: string; items: ListItem[]; selected: string; onSelect: (slug: string) => void }) {
+  return (
+    <ul
+      aria-label={`Estante: ${title}`}
+      className="flex flex-wrap gap-x-1 bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_200px,#9c6440_200px,#9c6440_203px,#7a4a2a_203px,#7a4a2a_216px)] px-3"
+    >
+      {items.map((item) => (
+        <li key={item.slug} className="flex h-[216px] items-end pb-4">
+          <Spine item={item} selected={item.slug === selected} onSelect={() => onSelect(item.slug)} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -357,6 +412,9 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   const [sort, setSort] = useState<BacklogSort>("minha");
   const times = useTimesToBeat(backlog || status === "jogando" ? raw.map((i) => i.id) : []);
   const items = backlog ? sortBacklog(raw, sort, times) : raw;
+  const [chosen, setChosen] = useState<string | null>(null);
+  const selectedIndex = Math.max(0, items.findIndex((i) => i.slug === chosen));
+  const shelf = status !== "desejo";
   return (
     <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
       <div className="flex flex-wrap items-center gap-3">
@@ -401,17 +459,24 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
             <span className="mt-1 block text-sm text-zinc-400">{s.empty}</span>
           </span>
         </div>
+      ) : shelf ? (
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+          <Shelf title={s.title} items={items} selected={items[selectedIndex].slug} onSelect={setChosen} />
+          <div className="lg:mb-4">
+            <ListEntry
+              as="div"
+              key={items[selectedIndex].slug}
+              item={items[selectedIndex]}
+              index={selectedIndex}
+              time={times[items[selectedIndex].id]}
+              slot={backlog ? { index: selectedIndex, total: items.length, manual: sort === "minha", time: times[items[selectedIndex].id] } : undefined}
+            />
+          </div>
+        </div>
       ) : (
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => (
-            <ListEntry
-              key={item.slug}
-              item={item}
-              index={index}
-              time={times[item.id]}
-              wish={wish}
-              slot={backlog ? { index, total: items.length, manual: sort === "minha", time: times[item.id] } : undefined}
-            />
+            <ListEntry key={item.slug} item={item} index={index} time={times[item.id]} wish={wish} />
           ))}
         </ul>
       )}

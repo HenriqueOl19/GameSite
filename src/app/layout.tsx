@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Silkscreen } from "next/font/google";
+import { Bricolage_Grotesque, Pixelify_Sans, Silkscreen } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { LoginErrorToast } from "@/components/LoginErrorToast";
 import { CompareBar } from "@/components/CompareBar";
@@ -25,6 +25,13 @@ const silkscreen = Silkscreen({
   weight: "400",
 });
 
+/** Fonte em pixel legível em tamanho grande: menu de pausa e nomes de jogos em destaque. */
+const pixelify = Pixelify_Sans({
+  variable: "--font-pixelify",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
@@ -37,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${bricolage.variable} ${silkscreen.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${bricolage.variable} ${silkscreen.variable} ${pixelify.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip text-zinc-100">
         {/* useSearchParams pede um Suspense para não tirar as páginas estáticas do build. */}
         <Suspense fallback={null}>
