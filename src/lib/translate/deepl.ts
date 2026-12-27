@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { shareInFlight } from "@/lib/util/emAndamento";
 
 const DEEPL_URL = "https://api-free.deepl.com/v2/translate";
 const TIMEOUT_MS = 4000;
@@ -25,7 +26,11 @@ async function translateWithDeepl(text: string): Promise<string> {
   return translated;
 }
 
-const cachedTranslate = unstable_cache(translateWithDeepl, ["deepl", "en-pt-br"], { revalidate: TRANSLATION_TTL });
+// O título e o corpo da página pedem a mesma tradução ao mesmo tempo: os dois esperam uma só chamada.
+const cachedTranslate = shareInFlight(
+  unstable_cache(translateWithDeepl, ["deepl", "en-pt-br"], { revalidate: TRANSLATION_TTL }),
+  (text: string) => text,
+);
 
 /**
  * Traduz o resumo para português. Sem chave configurada ou em qualquer falha do DeepL

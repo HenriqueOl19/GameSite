@@ -1,6 +1,7 @@
 import "server-only";
 import { hasKnownWordStart, mergeSoundResults, nameContainsQuery, POPULARITY_FIELD, rankTextResults, type TextRow } from "./buscaTexto";
 import { matchBySound, type SoundEntry } from "./buscaSom";
+import { shareInFlight } from "@/lib/util/emAndamento";
 import { igdbQuery } from "@/lib/igdb/client";
 import { POPULARITY_TYPE_PLAYING, REVALIDATE } from "@/lib/igdb/constants";
 import { escapeApicalypse } from "@/lib/igdb/escape";
@@ -241,7 +242,7 @@ export async function getLancadosEntre(
   });
 }
 
-export async function getJogo(slug: string): Promise<GameDetail | null> {
+async function loadJogo(slug: string): Promise<GameDetail | null> {
   const raw = await igdbQuery<unknown>(
     "games",
     `fields ${GAME_DETAIL_FIELDS}; where slug = "${escapeApicalypse(slug)}"; limit 1;`,
@@ -273,6 +274,12 @@ export async function getJogo(slug: string): Promise<GameDetail | null> {
     studioGames,
   };
 }
+
+/**
+ * Detalhe do jogo. O título e o corpo da página pedem o mesmo jogo ao mesmo tempo; como o IGDB é
+ * consultado por POST (que o Next não junta sozinho), os pedidos iguais em andamento dividem as consultas.
+ */
+export const getJogo = shareInFlight(loadJogo, (slug) => slug);
 
 const RELATED_LIMIT = 20;
 

@@ -295,6 +295,21 @@ describe("getJogo", () => {
     expect(g?.tags[0]).toEqual({ name: "RPG", styleSlug: "rpg" });
   });
 
+  it("dois pedidos do mesmo jogo ao mesmo tempo (título e corpo da página) consultam o IGDB uma vez só", async () => {
+    igdbQuery.mockResolvedValue([fixture]);
+    const [a, b] = await Promise.all([getJogo("elden-ring"), getJogo("elden-ring")]);
+    expect(a?.name).toBe("Elden Ring");
+    expect(b?.name).toBe("Elden Ring");
+    expect(igdbQuery.mock.calls.filter((c) => String(c[1]).includes('where slug = "elden-ring"'))).toHaveLength(1);
+  });
+
+  it("depois de pronto, um pedido novo consulta de novo (o cache de dados do Next é que guarda)", async () => {
+    igdbQuery.mockResolvedValue([fixture]);
+    await getJogo("elden-ring");
+    await getJogo("elden-ring");
+    expect(igdbQuery.mock.calls.filter((c) => String(c[1]).includes('where slug = "elden-ring"'))).toHaveLength(2);
+  });
+
   it("slug inexistente devolve null", async () => {
     igdbQuery.mockResolvedValue([]);
     await expect(getJogo("nao-existe")).resolves.toBeNull();
