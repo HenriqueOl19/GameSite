@@ -1,4 +1,4 @@
-const block = "animate-pulse rounded-xl bg-zinc-800/70 motion-reduce:animate-none";
+const block = "animate-pulse rounded-md bg-zinc-800/70 motion-reduce:animate-none";
 
 /**
  * Cada esqueleto é um aviso "Carregando" para leitores de tela. Quando vários aparecem juntos,

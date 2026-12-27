@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ContinueSlot } from "./ContinueSlot";
 
 const MOTES = [
   { left: "44%", top: "70%", size: "h-1.5 w-1.5", color: "bg-cyan-200", delay: "0s" },
@@ -19,20 +19,7 @@ export function SaveHero() {
         <p className="mt-3 max-w-xl text-base text-zinc-300 sm:text-lg">
           Marque o que está jogando, o que zerou e o que quer jogar. A gente lembra por você.
         </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href="/minha-lista"
-            className="bg-brand-gradient pixel-corners px-5 py-2.5 text-sm font-bold text-zinc-950 transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            Abrir minha lista
-          </Link>
-          <Link
-            href="/match"
-            className="pixel-corners bg-zinc-800 px-5 py-2.5 text-sm font-semibold text-zinc-100 transition hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-          >
-            Achar um jogo novo
-          </Link>
-        </div>
+        <ContinueSlot />
       </div>
       <div aria-hidden="true" className="relative hidden h-56 w-64 shrink-0 sm:block">
         <div className="animate-crystal-glow absolute left-1/2 top-1/2 -ml-28 -mt-28 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgb(255_179_71/0.45),rgb(255_111_145/0.12)_55%,transparent_70%)]" />
