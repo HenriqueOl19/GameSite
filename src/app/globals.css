@@ -104,10 +104,15 @@ body::after {
 
 /* Painel do céu (era o vidro fosco). */
 @utility glass {
-  background-color: rgb(26 34 73 / 0.85);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgb(255 255 255 / 0.1);
+  background-color: var(--color-zinc-900);
+  border: 2px solid var(--color-zinc-800);
+}
+
+/* Janela de jogo: fundo sólido, borda e sombra dura (no lugar dos cartões arredondados translúcidos). */
+@utility panel {
+  background-color: var(--color-zinc-900);
+  border: 2px solid var(--color-zinc-800);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 0.35);
 }
 
 /* Cantos em degrau, como pixel. */

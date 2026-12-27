@@ -73,7 +73,7 @@ export default async function StylePageRoute({ params, searchParams }: Props) {
         {result === null ? (
           <p className="rounded-md bg-zinc-900 p-4 text-zinc-300">Não foi possível carregar os jogos agora.</p>
         ) : result.games.length === 0 && filtered ? (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+          <div className="panel p-6">
             <p className="font-semibold text-white">Nenhum jogo de {style.name} combina com esses filtros.</p>
             {sort === "em-alta" && (
               <p className="mt-1 text-sm text-zinc-400">

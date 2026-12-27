@@ -62,7 +62,7 @@ export function FollowButton({ game, variant = "full" }: { game: FollowedGame; v
         disabled={busy || (conta.status === "user" && follows === null)}
         aria-pressed={conta.status === "user" ? following : undefined}
         aria-label={following ? t.onLabel(game.name) : t.offLabel(game.name)}
-        className={`inline-flex items-center gap-1.5 rounded-full border font-semibold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300 ${size} ${look}`}
+        className={`pixel-corners inline-flex items-center gap-1.5 border font-semibold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300 ${size} ${look}`}
       >
         {following ? <CheckIcon className="h-4 w-4" /> : <BellIcon className="h-4 w-4" />}
         {following ? t.on : t.off}

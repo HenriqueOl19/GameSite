@@ -12,8 +12,8 @@ type Props = {
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="glass rounded-2xl p-5">
-      <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-zinc-300">{title}</h2>
+    <section className="panel p-5">
+      <h2 className="font-pixel mb-3 text-xs text-cyan-300">{title}</h2>
       {children}
     </section>
   );

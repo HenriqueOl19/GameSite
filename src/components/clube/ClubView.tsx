@@ -5,7 +5,7 @@ import { monthName, VOTING_DAY } from "@/lib/clube/datas";
 import { ClubJoin } from "./ClubJoin";
 import { ClubVote } from "./ClubVote";
 
-const panel = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const panel = "panel p-5";
 const sectionTitle = "font-display text-xl font-bold text-white";
 
 /** Página do clube: jogo do mês, conversa por semana, votação e meses anteriores. */
@@ -78,7 +78,7 @@ export function ClubView({ page, hours }: { page: ClubPage; hours: number | null
         <h2 id="clube-conversa" className={sectionTitle}>
           Conversa
         </h2>
-        <ul className="mt-3 divide-y divide-white/5 rounded-2xl border border-white/10 bg-white/[0.03]">
+        <ul className="mt-3 divide-y divide-white/5 panel">
           {page.topics.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 px-5 py-3">
               <Link href={`/jogo/${g.slug}/forum/${t.id}`} className="font-semibold text-white hover:text-cyan-200">

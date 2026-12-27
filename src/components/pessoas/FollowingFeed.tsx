@@ -13,7 +13,7 @@ import { StarsView } from "../Stars";
 type Data = { following: Person[]; feed: FeedItem[] };
 type State = { status: "loading" } | { status: "error" } | ({ status: "ok" } & Data);
 
-const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const card = "panel p-5";
 const linkClass = "font-semibold text-white hover:text-cyan-200 hover:underline";
 const KIND_ICON: Record<FeedItem["kind"], string> = { zerou: "✓", avaliou: "★", lista: "☰", topico: "💬" };
 

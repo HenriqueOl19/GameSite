@@ -13,7 +13,7 @@ const games = (n: number) => (n === 1 ? "1 jogo zerado" : `${n} jogos zerados`);
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <div className="panel p-4">
       <dt className="text-sm text-zinc-400">{label}</dt>
       <dd className="mt-1 font-display text-2xl font-bold text-white">{value}</dd>
       {hint && <dd className="mt-1 text-xs text-zinc-500">{hint}</dd>}
@@ -24,7 +24,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 function RankList({ title, rows }: { title: string; rows: { label: string; count: number }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
-    <section aria-label={title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <section aria-label={title} className="panel p-5">
       <h3 className="font-display text-lg font-bold text-white">{title}</h3>
       <ol className="mt-4 space-y-3">
         {rows.map((r) => (
@@ -144,7 +144,7 @@ export function Recap({ currentYear }: { currentYear: number }) {
             <Stat label="Mês mais forte" value={r.busiestMonth ? MONTHS[r.busiestMonth.month - 1] : "—"} />
           </dl>
 
-          <section aria-label="Jogos zerados por mês" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <section aria-label="Jogos zerados por mês" className="mt-6 panel p-5">
             <h3 className="font-display text-lg font-bold text-white">Mês a mês</h3>
             <ol className="mt-4 grid h-32 grid-cols-12 items-end gap-1.5 sm:gap-3">
               {r.months.map((n, i) => (

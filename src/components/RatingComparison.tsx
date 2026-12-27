@@ -16,7 +16,7 @@ export function RatingComparison({ rows }: { rows: ComparisonRow[] }) {
         Comparado com jogos parecidos
       </h2>
       <p className="mt-1 text-sm text-zinc-400">Nota geral (0 a 100) deste jogo e dos jogos da mesma franquia e do mesmo estúdio.</p>
-      <div className="mt-5 rounded-2xl border border-white/10 bg-zinc-900/60 p-4 sm:p-6">
+      <div className="mt-5 panel p-4 sm:p-6">
         <ol className="space-y-0.5">
           {rows.map((row) => (
             <li key={row.id}>

@@ -136,7 +136,7 @@ export function AdminPanel() {
         ) : (
           <ul className="mt-4 space-y-3">
             {state.items.map((item) => (
-              <li key={item.key} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <li key={item.key} className="panel p-4">
                 <div className="flex flex-wrap items-center gap-3 text-sm">
                   <Link href={item.href} className="font-semibold text-white underline hover:text-cyan-200">
                     {item.linkText}

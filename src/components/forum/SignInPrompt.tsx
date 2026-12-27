@@ -8,7 +8,7 @@ import { ProviderIcon } from "../ProviderIcon";
 /** "Entre para participar." com os botões de entrar. */
 export function SignInPrompt({ providers, text = "Entre para participar." }: { providers: Provider[]; text?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <div className="flex flex-wrap items-center gap-3 panel p-4">
       <p className="text-sm text-zinc-300">{text}</p>
       {providers.map((p) => (
         <button

@@ -27,7 +27,7 @@ export function TopicForm({ initial, onSubmit, onCancel }: { initial?: TopicValu
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+    <form onSubmit={submit} className="space-y-4 panel p-5">
       <div>
         <label htmlFor={`${id}-tag`} className={label}>
           Etiqueta

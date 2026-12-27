@@ -26,7 +26,7 @@ import { Spoiler } from "./Spoiler";
 import { TopicForm } from "./TopicForm";
 import { DELETED_TITLE, badge } from "./TopicRow";
 
-const box = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
+const box = "panel p-5";
 const smallBtn = "rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
 const notice = "rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-100";
 

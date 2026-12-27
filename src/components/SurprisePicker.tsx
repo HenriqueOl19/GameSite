@@ -39,7 +39,7 @@ export function SurprisePicker() {
   const query = params.toString().replace(/%2C/g, ",");
 
   return (
-    <div className="mt-6 rounded-2xl border border-white/10 bg-gradient-to-r from-cyan-500/10 via-white/[0.03] to-violet-500/10 px-4 py-4 sm:px-5">
+    <div className="mt-6 panel px-4 py-4 sm:px-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="font-display text-base font-bold text-white">Sem ideia do que jogar?</p>

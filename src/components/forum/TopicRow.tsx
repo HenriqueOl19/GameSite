@@ -10,7 +10,7 @@ export const badge = "rounded-full px-2 py-0.5 text-[11px] font-semibold";
 /** Uma linha da lista de tópicos. */
 export function TopicRow({ slug, topic }: { slug: string; topic: TopicSummary }) {
   return (
-    <li className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition-colors hover:border-violet-400/40">
+    <li className="panel p-4 transition-colors hover:border-violet-400/40">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`${badge} bg-violet-500/20 text-violet-100`}>{FORUM_TAG_LABEL[topic.tag]}</span>
         {topic.spoiler && <span className={`${badge} bg-amber-500/15 text-amber-100`}>Spoiler</span>}

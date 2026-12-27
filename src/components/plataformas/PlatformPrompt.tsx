@@ -12,7 +12,7 @@ export function PlatformPrompt() {
   if (mine === null || dismissed !== false || (mine.length > 0 && !touched)) return null;
 
   return (
-    <section aria-labelledby="plataformas-convite" className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4">
+    <section aria-labelledby="plataformas-convite" className="mt-6 panel px-5 py-4">
       <h2 id="plataformas-convite" className="font-display text-lg font-bold text-white">
         Em quais plataformas você joga?
       </h2>

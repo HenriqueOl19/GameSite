@@ -232,7 +232,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
           <p className="mt-4 hidden text-center text-xs text-zinc-500 sm:block">Arraste a carta ou use as setas: ← pular, ↑ já zerei, → quero jogar</p>
         </>
       ) : (
-        <div className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
+        <div className="w-full panel p-6 text-center">
           <p className="text-zinc-300">Você viu todos os jogos do baralho por hoje.</p>
           <button type="button" onClick={() => resetMatch()} className="mt-4 rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10">
             Recomeçar

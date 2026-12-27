@@ -32,7 +32,7 @@ export function ForumPreview({ slug }: { slug: string }) {
         Fórum
       </h2>
       {data.topics.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="flex flex-wrap items-center gap-3 panel p-5">
           <p className="text-sm text-zinc-400">Ninguém abriu um tópico ainda.</p>
           <Link href={all} className="rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Criar o primeiro tópico

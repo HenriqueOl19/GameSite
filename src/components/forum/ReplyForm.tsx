@@ -24,7 +24,7 @@ export function ReplyForm({ initial, onSubmit, onCancel }: { initial?: { body: s
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <form onSubmit={submit} className="space-y-3 panel p-4">
       <label htmlFor={`${id}-body`} className="block text-sm font-semibold text-white">
         {initial ? "Editar resposta" : "Sua resposta"}
       </label>
