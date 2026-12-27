@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { PlayNow } from "./PlayNow";
 import { useId, useState, type ReactNode } from "react";
@@ -17,7 +18,7 @@ import {
 import { useLowestNow } from "@/lib/browser/historicoPrecos";
 import { formatBRL, parseBRL } from "@/lib/precos/formato";
 import type { StorePrice } from "@/lib/precos/types";
-import { GameCard } from "./GameCard";
+import { RatingBadge } from "./GameCard";
 import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
 import { SteamImport } from "./SteamImport";
@@ -156,43 +157,114 @@ function BacklogBar({ item, slot }: { item: ListItem; slot: BacklogSlot }) {
   );
 }
 
-function ListEntry({ item, wish, slot }: { item: ListItem; wish?: Wish; slot?: BacklogSlot }) {
-  const selectId = useId();
+const monthYear = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
+const dayMonth = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { day: "numeric", month: "short", timeZone: "America/Sao_Paulo" });
+const SEGMENTS = 10;
+
+/** Barra em blocos (como de jogo): quanto da história já foi, pelas horas da Steam. */
+function ProgressBlocks({ minutes, seconds }: { minutes: number; seconds: number }) {
+  const ratio = Math.min(1, (minutes * 60) / seconds);
+  const filled = Math.round(ratio * SEGMENTS);
   return (
-    <li>
-      <GameCard game={item} hideSave />
-      {item.steamMinutes !== undefined && item.steamMinutes > 0 && <p className="mt-1 text-xs text-zinc-500">{formatSteamTime(item.steamMinutes)}</p>}
-      {slot && <BacklogBar item={item} slot={slot} />}
-      {wish && (
-        <>
-          <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
-          <TargetField item={item} />
-        </>
-      )}
-      <div className="mt-2 flex items-center gap-2">
-        <label htmlFor={selectId} className="sr-only">
-          Situação de {item.name}
-        </label>
-        <select
-          id={selectId}
-          value={item.status}
-          onChange={(e) => saveToList(item, e.target.value as ListStatus)}
-          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-zinc-900 px-2 py-1.5 text-xs font-semibold text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {LIST_STATUS_LABEL[s]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => removeFromList(item.slug)}
-          aria-label={`Remover ${item.name} da lista`}
-          className="rounded-lg border border-white/10 px-2 py-1.5 text-xs font-semibold text-zinc-400 hover:border-rose-300/60 hover:text-rose-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
-        >
-          Remover
-        </button>
+    <span role="img" aria-label={`Cerca de ${Math.round(ratio * 100)}% da história, pelo tempo jogado na Steam`} className="mt-1.5 flex gap-[3px]">
+      {Array.from({ length: SEGMENTS }, (_, i) => (
+        <span key={i} className={`h-2 w-3 ${i < filled ? "bg-cyan-400" : "bg-zinc-700"}`} />
+      ))}
+    </span>
+  );
+}
+
+/** A linha de situação do arquivo: quando foi salvo, zerado ou quanto jogou. */
+function SlotMeta({ item, time }: { item: ListItem; time?: number }) {
+  const steam = item.steamMinutes !== undefined && item.steamMinutes > 0 ? formatSteamTime(item.steamMinutes) : null;
+  if (item.status === "zerei") {
+    return (
+      <>
+        <span className="block text-xs text-zinc-400">{item.finishedAt ? `Zerado em ${monthYear(item.finishedAt)}` : "Zerado"}</span>
+        <span className="font-pixel mt-0.5 block text-[11px] text-violet-400">100% concluído</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="block text-xs text-zinc-400">{steam ?? `Salvo em ${dayMonth(item.addedAt)}`}</span>
+      {item.status === "jogando" && steam && time !== undefined && !isEndless(time) && <ProgressBlocks minutes={item.steamMinutes!} seconds={time} />}
+    </>
+  );
+}
+
+/** Um jogo da lista como arquivo salvo: capa, número, situação e o cursor ▶ (fixo no primeiro). */
+function ListEntry({ item, index, wish, slot, time }: { item: ListItem; index: number; wish?: Wish; slot?: BacklogSlot; time?: number }) {
+  const selectId = useId();
+  const cursor =
+    index === 0
+      ? "opacity-100 animate-cursor"
+      : "opacity-0 group-hover/slot:opacity-100 group-hover/slot:animate-cursor group-focus-within/slot:opacity-100 group-focus-within/slot:animate-cursor";
+  return (
+    <li
+      className={`group/slot pixel-corners relative border-2 bg-zinc-900/70 p-3 pl-8 transition-colors hover:border-cyan-400 hover:bg-zinc-800/70 focus-within:border-cyan-400 ${index === 0 ? "border-cyan-400/70" : "border-zinc-800"}`}
+    >
+      <span aria-hidden="true" className={`font-pixel absolute left-2.5 top-[2.6rem] text-cyan-400 ${cursor}`}>
+        ▶
+      </span>
+      <div className="flex gap-3">
+        <span className="relative h-[5.5rem] w-16 shrink-0 overflow-hidden bg-zinc-800">
+          {item.coverUrl ? (
+            <Image src={item.coverUrl} alt="" fill sizes="64px" className="object-cover" />
+          ) : (
+            <span aria-hidden="true" className="grid h-full place-items-center text-2xl text-zinc-600">
+              ?
+            </span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="font-pixel block text-[11px] text-cyan-300">Arquivo {String(index + 1).padStart(2, "0")}</span>
+          <span className="mt-0.5 flex items-start justify-between gap-2">
+            {/* O link cobre o arquivo todo (os controles ficam por cima); o nome dele é só o do jogo. */}
+            <Link
+              href={`/jogo/${item.slug}`}
+              className="line-clamp-2 font-bold leading-tight text-white outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:decoration-cyan-300 focus-visible:decoration-2"
+            >
+              {item.name}
+            </Link>
+            <RatingBadge rating={item.rating} className="shrink-0" />
+          </span>
+          <SlotMeta item={item} time={time} />
+        </span>
+      </div>
+      <div className="relative z-10">
+        {slot && <BacklogBar item={item} slot={slot} />}
+        {wish && (
+          <>
+            <WishPrice prices={wish.prices ? (wish.prices[item.slug] ?? []) : undefined} alert={wish.deals?.[item.slug]} lowest={wish.lowest?.has(item.slug)} />
+            <TargetField item={item} />
+          </>
+        )}
+        <div className="mt-2.5 flex items-center gap-2">
+          <label htmlFor={selectId} className="sr-only">
+            Situação de {item.name}
+          </label>
+          <select
+            id={selectId}
+            value={item.status}
+            onChange={(e) => saveToList(item, e.target.value as ListStatus)}
+            className="min-w-0 flex-1 rounded-md border border-white/10 bg-zinc-950 px-2 py-1.5 text-xs font-semibold text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {LIST_STATUS_LABEL[s]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => removeFromList(item.slug)}
+            aria-label={`Remover ${item.name} da lista`}
+            className="rounded-md border border-white/10 px-2 py-1.5 text-xs font-semibold text-zinc-400 hover:border-rose-300/60 hover:text-rose-200 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          >
+            Remover
+          </button>
+        </div>
       </div>
     </li>
   );
@@ -283,13 +355,13 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   const headingId = `${baseId}-h-${status}`;
   const backlog = status === "quero";
   const [sort, setSort] = useState<BacklogSort>("minha");
-  const times = useTimesToBeat(backlog ? raw.map((i) => i.id) : []);
+  const times = useTimesToBeat(backlog || status === "jogando" ? raw.map((i) => i.id) : []);
   const items = backlog ? sortBacklog(raw, sort, times) : raw;
   return (
     <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ${s.chip}`}>{s.icon}</span>
-        <div className="min-w-0">
+        <div className="min-w-[12rem] flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3">
             <h2 id={headingId} className="font-display text-2xl font-bold text-white">
               {s.title}
@@ -320,13 +392,23 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
       </div>
       <div aria-hidden="true" className={`mt-4 h-px bg-gradient-to-r ${s.bar} opacity-40`} />
       {items.length === 0 ? (
-        <p className="mt-5 rounded-xl border border-dashed border-white/10 bg-white/[0.02] px-4 py-5 text-sm text-zinc-500">{s.empty}</p>
+        <div className="pixel-corners mt-5 flex items-center gap-4 border-2 border-dashed border-zinc-700 p-4">
+          <span aria-hidden="true" className="grid h-[5.5rem] w-16 shrink-0 place-items-center border-2 border-dashed border-zinc-600 text-3xl text-zinc-500">
+            +
+          </span>
+          <span>
+            <span className="block font-bold text-zinc-200">Espaço livre</span>
+            <span className="mt-1 block text-sm text-zinc-400">{s.empty}</span>
+          </span>
+        </div>
       ) : (
-        <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, index) => (
             <ListEntry
               key={item.slug}
               item={item}
+              index={index}
+              time={times[item.id]}
               wish={wish}
               slot={backlog ? { index, total: items.length, manual: sort === "minha", time: times[item.id] } : undefined}
             />
