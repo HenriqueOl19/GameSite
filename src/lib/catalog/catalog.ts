@@ -221,6 +221,18 @@ export async function getJogosDoEstilo(
 const RELEASED_BATCH = 200;
 
 /** Dos slugs dados, os que saíram entre `from` e `to` (segundos) com dia exato — para os avisos de lançamento. */
+/** Lançamentos entre `from` e `to` (segundos) nos gêneros dados, bem avaliados ou esperados; os mais esperados primeiro. */
+export async function getLancamentosDosEstilos(genreIds: number[], from: number, to: number): Promise<GameSummary[]> {
+  if (genreIds.length === 0) return [];
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; where first_release_date >= ${from} & first_release_date <= ${to} & genres = (${genreIds.join(",")}) & ` +
+      `(aggregated_rating >= 75 | hypes >= 20) & ${baseFilters()}; sort hypes desc; limit 100;`,
+    { revalidate: 3600 },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
 export async function getLancadosEntre(
   slugs: string[],
   from: number,

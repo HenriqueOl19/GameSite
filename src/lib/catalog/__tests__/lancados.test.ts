@@ -4,7 +4,7 @@ const igdbQuery = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/igdb/client", () => ({ igdbQuery: (...a: unknown[]) => igdbQuery(...a) }));
 vi.mock("@/lib/precos/assinaturas", () => ({ getGamePassIds: async () => new Set() }));
 
-import { getLancadosEntre } from "../catalog";
+import { getLancadosEntre, getLancamentosDosEstilos } from "../catalog";
 
 beforeEach(() => {
   igdbQuery.mockReset();
@@ -31,6 +31,24 @@ describe("getLancadosEntre", () => {
 
   it("sem slugs não consulta", async () => {
     expect(await getLancadosEntre([], 0, 1)).toEqual([]);
+    expect(igdbQuery).not.toHaveBeenCalled();
+  });
+});
+
+describe("getLancamentosDosEstilos", () => {
+  it("lançamentos do período nos gêneros pedidos, bem avaliados ou esperados, os mais esperados primeiro", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A", genres: [{ id: 12, name: "Role-playing (RPG)" }], platforms: [{ id: 130, platform_family: 5 }] }]);
+    const games = await getLancamentosDosEstilos([12, 10], 50, 300);
+    expect(games.map((g) => [g.slug, g.genres])).toEqual([["a", ["RPG"]]]);
+    const body = igdbQuery.mock.calls[0][1] as string;
+    expect(body).toContain("first_release_date >= 50 & first_release_date <= 300");
+    expect(body).toContain("genres = (12,10)");
+    expect(body).toContain("(aggregated_rating >= 75 | hypes >= 20)");
+    expect(body).toContain("sort hypes desc");
+  });
+
+  it("sem gêneros não consulta", async () => {
+    expect(await getLancamentosDosEstilos([], 0, 1)).toEqual([]);
     expect(igdbQuery).not.toHaveBeenCalled();
   });
 });

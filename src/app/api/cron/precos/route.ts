@@ -1,6 +1,7 @@
 import { pruneNotices } from "@/lib/avisos/dados";
 import { releaseAlerts, targetAlerts } from "@/lib/avisos/diario";
-import { getLancadosEntre } from "@/lib/catalog/catalog";
+import { tasteAlerts } from "@/lib/avisos/gosto";
+import { getLancadosEntre, getLancamentosDosEstilos } from "@/lib/catalog/catalog";
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
 import { collectDaily } from "@/lib/precos/coleta";
@@ -16,7 +17,7 @@ const step = (p: Promise<number>) => p.catch(() => null);
 
 /**
  * Tarefa diária (Vercel Cron com "Authorization: Bearer $CRON_SECRET"): coleta os preços do dia e depois
- * manda os avisos de preço-alvo e de lançamento e apaga os avisos antigos.
+ * manda os avisos de preço-alvo, de lançamento e do gosto (semanal) e apaga os avisos antigos.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
   const result = await collectDaily(db, deps, { today, deadline: deps.now() + BUDGET_MS });
   const alvo = await step(targetAlerts(db, today));
   const lancamentos = await step(releaseAlerts(db, getLancadosEntre, today));
+  const gosto = await step(tasteAlerts(db, getLancamentosDosEstilos, today));
   const apagados = await step(pruneNotices(db));
-  return Response.json({ ...result, avisos: { alvo, lancamentos, apagados } }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ...result, avisos: { alvo, lancamentos, gosto, apagados } }, { headers: { "Cache-Control": "no-store" } });
 }
