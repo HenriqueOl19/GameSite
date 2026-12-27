@@ -24,7 +24,7 @@ function Swap({ month, game, onDone }: { month: string; game: GameSummary; onDon
           Trocar {game.name} por (endereço do jogo)
           <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="ex.: hollow-knight" className="mt-1 block w-56 rounded-lg border border-white/15 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100" />
         </label>
-        <button type="button" onClick={() => void swap()} disabled={!slug.trim()} className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-zinc-100 hover:bg-white/10 disabled:opacity-50">
+        <button type="button" onClick={() => void swap()} disabled={!slug.trim()} className="pixel-corners border border-white/15 px-3 py-1.5 text-sm text-zinc-100 hover:bg-white/10 disabled:opacity-50">
           Trocar
         </button>
       </div>

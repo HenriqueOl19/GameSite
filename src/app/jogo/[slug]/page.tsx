@@ -133,12 +133,12 @@ export default async function GamePage({ params }: Props) {
                   {tag.styleSlug ? (
                     <Link
                       href={`/estilo/${tag.styleSlug}`}
-                      className="block rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200 transition hover:border-violet-400/60 hover:bg-violet-500/15 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+                      className="block pixel-corners border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-200 transition hover:border-violet-400/60 hover:bg-violet-500/15 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
                     >
                       {tag.name}
                     </Link>
                   ) : (
-                    <span className="block rounded-full border border-white/5 px-3 py-1 text-xs text-zinc-400">{tag.name}</span>
+                    <span className="block pixel-corners border border-white/5 px-3 py-1 text-xs text-zinc-400">{tag.name}</span>
                   )}
                 </li>
               ))}

@@ -16,7 +16,7 @@ export function Spoiler({ spoiler, children }: { spoiler: boolean; children: Rea
         <button
           type="button"
           onClick={() => setShown(true)}
-          className="rounded-full border border-amber-300/50 bg-zinc-950/80 px-4 py-1.5 text-sm font-semibold text-amber-100 hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="pixel-corners border border-amber-300/50 bg-zinc-950/80 px-4 py-1.5 text-sm font-semibold text-amber-100 hover:bg-zinc-900 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           Mostrar spoiler
         </button>

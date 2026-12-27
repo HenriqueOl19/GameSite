@@ -13,7 +13,7 @@ type Item = { key: string; href: string; linkText: string; badge?: React.ReactNo
 type State = { status: "loading" } | { status: "denied" } | { status: "error" } | { status: "ok"; items: Item[] };
 
 const date = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-const btn = "rounded-full border px-3 py-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300";
+const btn = "pixel-corners border px-3 py-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300";
 const post = (url: string, body: unknown) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 const TABS: { id: Tab; label: string; url: string; toItems: (data: unknown) => Item[] }[] = [

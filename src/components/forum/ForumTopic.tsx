@@ -27,7 +27,7 @@ import { TopicForm } from "./TopicForm";
 import { DELETED_TITLE, badge } from "./TopicRow";
 
 const box = "panel p-5";
-const smallBtn = "rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
+const smallBtn = "pixel-corners border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
 const notice = "rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-100";
 
 type State = { status: "loading" } | { status: "missing" } | { status: "error" } | { status: "ok"; page: TopicPage };
@@ -255,7 +255,7 @@ export function ForumTopic({ slug, id }: { slug: string; id: number }) {
       </ol>
 
       {page.hasMore && (
-        <button type="button" onClick={() => void more()} disabled={loadingMore} className="rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
+        <button type="button" onClick={() => void more()} disabled={loadingMore} className="pixel-corners border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300">
           Ver mais respostas
         </button>
       )}

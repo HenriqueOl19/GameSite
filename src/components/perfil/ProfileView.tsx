@@ -48,7 +48,7 @@ function PlayingNow({ games }: { games: NonNullable<Profile["list"]>["playing"] 
           <li key={g.slug}>
             <Link
               href={`/jogo/${g.slug}`}
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/70 py-1 pl-1 pr-3 text-sm font-medium text-white backdrop-blur hover:border-white/30 hover:bg-zinc-900"
+              className="flex items-center gap-2 pixel-corners border border-white/15 bg-zinc-950/70 py-1 pl-1 pr-3 text-sm font-medium text-white backdrop-blur hover:border-white/30 hover:bg-zinc-900"
             >
               <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-zinc-800">
                 {g.coverUrl && <Image src={g.coverUrl} alt="" fill sizes="28px" className="object-cover" />}
@@ -94,7 +94,7 @@ function Hero({ p, mine }: { p: Profile; mine: boolean }) {
             {!mine && p.list && (
               <Link
                 href={`/u/${p.handle}/comparar`}
-                className="rounded-full border border-white/20 bg-zinc-950/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                className="pixel-corners border border-white/20 bg-zinc-950/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
               >
                 Comparar listas
               </Link>
@@ -184,7 +184,7 @@ function Badges({ p }: { p: Profile }) {
           <h3 className="mt-5 text-sm font-semibold text-zinc-300">Selos de jogo</h3>
           <ul aria-label="Selos de jogo" className="mt-2 flex flex-wrap gap-2">
             {p.gameBadges.map((b) => (
-              <li key={b.id} title={b.hint} className="flex items-center gap-2 rounded-full border border-violet-400/40 bg-zinc-900/80 py-1 pl-1.5 pr-3 text-sm text-white">
+              <li key={b.id} title={b.hint} className="flex items-center gap-2 pixel-corners border border-violet-400/40 bg-zinc-900/80 py-1 pl-1.5 pr-3 text-sm text-white">
                 <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-white/10">
                   {b.icon}
                 </span>
@@ -221,7 +221,7 @@ function ListPanel({ list }: { list: NonNullable<Profile["list"]> }) {
           <h3 className="mt-5 text-sm font-semibold text-zinc-200">Gêneros favoritos</h3>
           <ul className="mt-2 flex flex-wrap gap-2">
             {list.genres.map((g) => (
-              <li key={g.name} className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-100">
+              <li key={g.name} className="pixel-corners border border-cyan-300/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-100">
                 {g.name}
               </li>
             ))}

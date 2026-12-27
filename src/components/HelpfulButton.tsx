@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toggleHelpful } from "@/lib/browser/comunidade";
 
-const BTN = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
+const BTN = "inline-flex items-center gap-1.5 pixel-corners border px-3 py-1 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 disabled:opacity-60";
 
 /** "👍 Útil · N". Só conectado e em texto de outra pessoa vira botão; senão mostra só o número (e nada com zero). */
 export function HelpfulButton({ kind, id, count, voted, canVote }: { kind: "review" | "reply"; id: number; count: number; voted: boolean; canVote: boolean }) {

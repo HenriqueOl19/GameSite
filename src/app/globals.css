@@ -118,6 +118,10 @@ body::after {
 /* Cantos em degrau, como pixel. */
 @utility pixel-corners {
   clip-path: polygon(0 5px, 5px 5px, 5px 0, calc(100% - 5px) 0, calc(100% - 5px) 5px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 5px calc(100% - 5px), 0 calc(100% - 5px));
+  /* O recorte esconderia o contorno de foco do teclado. */
+  &:focus-visible {
+    clip-path: none;
+  }
 }
 
 /* Losango do cristal ao lado dos títulos de seção. */

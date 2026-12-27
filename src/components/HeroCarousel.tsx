@@ -140,7 +140,7 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-zinc-300">
                   <RatingBadge rating={game.rating} />
                   {game.genres.slice(0, 2).map((g) => (
-                    <span key={g} className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs">
+                    <span key={g} className="pixel-corners border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs">
                       {g}
                     </span>
                   ))}

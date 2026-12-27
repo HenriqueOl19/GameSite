@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }: Props) {
               <Link
                 href={c.href}
                 aria-label={`Remover filtro: ${c.label}`}
-                className="flex items-center gap-1.5 rounded-full border border-violet-400/50 bg-violet-500/15 px-3 py-1 text-sm font-semibold text-violet-100 hover:bg-violet-500/25 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="flex items-center gap-1.5 pixel-corners border border-violet-400/50 bg-violet-500/15 px-3 py-1 text-sm font-semibold text-violet-100 hover:bg-violet-500/25 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 {c.label} <span aria-hidden="true">×</span>
               </Link>
@@ -111,7 +111,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <div className="mt-8 text-center">
           <Link
             href={href(f, { page: f.page + 1 })}
-            className="inline-block rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm font-semibold text-zinc-100 hover:border-violet-400/60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+            className="inline-block pixel-corners border border-white/15 bg-white/5 px-5 py-2 text-sm font-semibold text-zinc-100 hover:border-violet-400/60 focus-visible:outline-2 focus-visible:outline-cyan-300"
           >
             Carregar mais
           </Link>

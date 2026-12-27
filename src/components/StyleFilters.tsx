@@ -102,7 +102,7 @@ export function StyleFilters({ styleName, basePath, sort, filters: f, now }: Pro
               <Link
                 href={c.href}
                 aria-label={`Tirar filtro: ${c.label}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-1 text-sm text-violet-100 hover:bg-violet-500/20 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="inline-flex items-center gap-1.5 pixel-corners border border-violet-400/40 bg-violet-500/10 px-3 py-1 text-sm text-violet-100 hover:bg-violet-500/20 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 {c.label}
                 <span aria-hidden="true" className="text-violet-300">✕</span>

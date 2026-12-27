@@ -34,7 +34,7 @@ export function ForumPreview({ slug }: { slug: string }) {
       {data.topics.length === 0 ? (
         <div className="flex flex-wrap items-center gap-3 panel p-5">
           <p className="text-sm text-zinc-400">Ninguém abriu um tópico ainda.</p>
-          <Link href={all} className="rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <Link href={all} className="pixel-corners border border-white/15 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Criar o primeiro tópico
           </Link>
         </div>
@@ -45,7 +45,7 @@ export function ForumPreview({ slug }: { slug: string }) {
               <TopicRow key={t.id} slug={slug} topic={t} />
             ))}
           </ul>
-          <Link href={all} className="mt-4 inline-block rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <Link href={all} className="mt-4 inline-block pixel-corners border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Ver todos os tópicos
           </Link>
         </>

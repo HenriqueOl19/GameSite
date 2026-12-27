@@ -65,7 +65,7 @@ export function ClubVote({ month, candidates }: { month: string; candidates: Gam
                     onClick={() => void vote(c.slug)}
                     disabled={busy}
                     aria-label={`Votar em ${c.name}`}
-                    className="mt-3 w-full rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-zinc-100 hover:border-violet-400/60 hover:bg-violet-500/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                    className="mt-3 w-full pixel-corners border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-zinc-100 hover:border-violet-400/60 hover:bg-violet-500/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
                   >
                     {me?.vote ? "Trocar para este" : "Votar"}
                   </button>

@@ -17,7 +17,7 @@ import { StarsInput, StarsView } from "./Stars";
 const MAX = 1000;
 const date = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 const box = "panel p-5";
-const smallBtn = "rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
+const smallBtn = "pixel-corners border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300";
 
 function ReviewCard({ review, label, actions, notice, canVote = false }: { review: Review; label: string; actions?: React.ReactNode; notice?: string; canVote?: boolean }) {
   return (
@@ -99,7 +99,7 @@ function ReviewForm({ initial, onSubmit, onCancel }: { initial: Review | null; o
           {busy ? "Verificando…" : initial ? "Salvar" : "Publicar avaliação"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded-full border border-white/15 px-4 py-2 text-sm text-zinc-200 hover:bg-white/10">
+          <button type="button" onClick={onCancel} className="pixel-corners border border-white/15 px-4 py-2 text-sm text-zinc-200 hover:bg-white/10">
             Cancelar
           </button>
         )}
@@ -205,7 +205,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
                 key={p}
                 type="button"
                 onClick={() => void signInWith(p)}
-                className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="flex items-center gap-2 pixel-corners border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 <ProviderIcon provider={p} />
                 Entrar com {PROVIDER_LABEL[p]}
@@ -267,7 +267,7 @@ export function GameReviews({ slug, game }: { slug: string; game: GameSummary })
           type="button"
           onClick={() => void more()}
           disabled={loadingMore}
-          className="mt-4 rounded-full border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="mt-4 pixel-corners border border-white/15 px-5 py-2 text-sm font-semibold text-zinc-100 hover:bg-white/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           Ver mais avaliações
         </button>

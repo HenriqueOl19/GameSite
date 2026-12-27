@@ -43,7 +43,7 @@ function ProfileSettings({ fallbackHandle }: { fallbackHandle?: string }) {
           Perfil público
         </h2>
         {handle && (
-          <Link href={`/u/${handle}`} className="ml-auto rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <Link href={`/u/${handle}`} className="ml-auto pixel-corners border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Meu perfil
           </Link>
         )}
@@ -103,7 +103,7 @@ function FollowedGames() {
                 type="button"
                 onClick={() => void setFollowing(g, false)}
                 aria-label={`Deixar de seguir ${g.name}`}
-                className="rounded-full border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+                className="pixel-corners border border-white/15 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
               >
                 Deixar de seguir
               </button>
@@ -150,7 +150,7 @@ export function ContaPanel() {
               key={p}
               type="button"
               onClick={() => void signInWith(p)}
-              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 py-2 text-sm font-bold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
+              className="flex items-center gap-2 pixel-corners border border-white/15 bg-white/10 px-5 py-2 text-sm font-bold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-cyan-300"
             >
               <ProviderIcon provider={p} className="h-5 w-5" />
               Entrar com {PROVIDER_LABEL[p]}
@@ -187,7 +187,7 @@ export function ContaPanel() {
         <button
           type="button"
           onClick={() => void signOutConta()}
-          className="rounded-full border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="pixel-corners border border-white/15 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           Sair
         </button>
@@ -219,7 +219,7 @@ export function ContaPanel() {
           type="button"
           onClick={() => void remove()}
           disabled={busy}
-          className="mt-4 rounded-full border border-rose-400/50 bg-rose-500/15 px-4 py-1.5 text-sm font-bold text-rose-100 hover:bg-rose-500/25 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
+          className="mt-4 pixel-corners border border-rose-400/50 bg-rose-500/15 px-4 py-1.5 text-sm font-bold text-rose-100 hover:bg-rose-500/25 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
           Excluir minha conta
         </button>
