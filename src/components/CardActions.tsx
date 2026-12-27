@@ -2,6 +2,7 @@
 
 import { useCompare } from "@/lib/browser/comparar";
 import { removeFromList, saveToList, useListItem } from "@/lib/browser/lista";
+import { announceSaved } from "@/lib/browser/salvoAviso";
 import type { GameSummary } from "@/lib/catalog/types";
 import { CompareButton, ROUND_ACTION } from "./CompareButton";
 import { HeartIcon } from "./icons";
@@ -33,7 +34,11 @@ export function CardActions({
       {showSave && (
       <button
         type="button"
-        onClick={() => (saved ? removeFromList(game.slug) : saveToList(game, "quero"))}
+        onClick={() => {
+          if (saved) return removeFromList(game.slug);
+          saveToList(game, "quero");
+          announceSaved(game.name, "quero");
+        }}
         aria-label={saved ? `Remover ${game.name} da lista` : `Salvar ${game.name} na lista`}
         className={`${ROUND_ACTION} ${saved ? "border-rose-300/70 bg-rose-500/30 text-rose-100" : "border-white/15 bg-zinc-950/70 text-zinc-100 hover:border-rose-300/60 hover:bg-rose-500/15"}`}
       >

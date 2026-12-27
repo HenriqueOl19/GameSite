@@ -99,12 +99,16 @@ export default async function GamePage({ params }: Props) {
       </div>
 
       <div className="glass mt-6 flex flex-col gap-6 rounded-2xl p-5 sm:flex-row sm:p-8">
-        <div className="relative aspect-[3/4] w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-800 shadow-2xl ring-1 ring-white/15 sm:w-52">
-          {game.coverUrl ? (
-            <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="208px" className="object-cover" priority />
-          ) : (
-            <div className="flex h-full items-end p-3 text-sm text-zinc-300">{game.name}</div>
-          )}
+        {/* Capa sobre um bloco âmbar deslocado, como no destaque da home. */}
+        <div className="relative w-40 shrink-0 self-start sm:w-52">
+          <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-2.5 translate-y-2.5 bg-cyan-400/85" />
+          <div className="pixel-corners relative aspect-[3/4] overflow-hidden bg-zinc-800">
+            {game.coverUrl ? (
+              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="208px" className="object-cover" priority />
+            ) : (
+              <div className="flex h-full items-end p-3 text-sm text-zinc-300">{game.name}</div>
+            )}
+          </div>
         </div>
 
         <div className="min-w-0">

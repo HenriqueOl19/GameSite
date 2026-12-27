@@ -40,7 +40,7 @@ export default async function ListasPage({ searchParams }: Props) {
           <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">Listas da comunidade</h1>
           <p className="mt-2 text-zinc-400">Seleções de jogos feitas por quem joga: para começar um gênero, jogar com amigos, matar uma tarde. Curta as boas e monte a sua.</p>
         </div>
-        <Link href="/listas/nova" className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 shadow-lg shadow-violet-900/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+        <Link href="/listas/nova" className="bg-brand-gradient rounded-full px-5 py-2.5 text-sm font-bold text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
           Criar lista
         </Link>
       </div>

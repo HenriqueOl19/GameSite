@@ -160,13 +160,17 @@ export function HeroCarousel({ games, intervalMs = 6000 }: { games: TrendingGame
                 </Link>
               </div>
               {game.coverUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")}
-                  alt=""
-                  loading={i === 0 ? "eager" : "lazy"}
-                  className="hidden aspect-[3/4] w-44 shrink-0 animate-crystal pixel-corners object-cover shadow-2xl md:block lg:w-52"
-                />
+                // Capa parada, sobre um bloco âmbar deslocado; só desliza para o lugar quando o slide entra.
+                <div className={`relative hidden shrink-0 -rotate-2 md:block ${isActive ? "animate-cover-in" : ""}`}>
+                  <span aria-hidden="true" className="pixel-corners absolute inset-0 translate-x-3 translate-y-3 bg-cyan-400/85" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")}
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    className="pixel-corners relative aspect-[3/4] w-44 object-cover lg:w-52"
+                  />
+                </div>
               )}
             </div>
           </div>

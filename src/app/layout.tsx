@@ -6,6 +6,7 @@ import { CompareBar } from "@/components/CompareBar";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
+import { SaveToast } from "@/components/SaveToast";
 import { BadgeToast } from "@/components/conquistas/BadgeToast";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { WishlistDealsBanner } from "@/components/WishlistDeals";
@@ -58,6 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CompareBar />
         <AccountSync />
         <LoginErrorToast />
+        <SaveToast />
         <BadgeToast />
       </body>
     </html>

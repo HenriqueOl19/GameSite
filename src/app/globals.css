@@ -174,6 +174,36 @@ body::after {
 @utility animate-mote {
   animation: mote-rise 4s linear infinite;
 }
+@keyframes save-in {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+@keyframes save-gem {
+  30% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+  60% {
+    transform: scale(0.95) rotate(4deg);
+  }
+}
+/* Capa do destaque entrando quando o slide troca. */
+@keyframes cover-in {
+  from {
+    transform: translateX(28px) rotate(5deg);
+    opacity: 0;
+  }
+}
+@utility animate-save-in {
+  animation: save-in 0.3s ease-out both;
+}
+@utility animate-save-gem {
+  animation: save-gem 0.7s ease-out;
+}
+@utility animate-cover-in {
+  animation: cover-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
 @utility animate-cursor {
   animation: cursor-blink 1.1s linear infinite;
 }
@@ -186,7 +216,10 @@ body::after {
   .animate-crystal,
   .animate-crystal-glow,
   .animate-mote,
-  .animate-cursor {
+  .animate-cursor,
+  .animate-save-in,
+  .animate-save-gem,
+  .animate-cover-in {
     animation: none;
   }
   .shine::after {
