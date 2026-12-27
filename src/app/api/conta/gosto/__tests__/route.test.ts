@@ -25,7 +25,7 @@ describe("/api/conta/gosto", () => {
 
   it("PUT guarda só o que é válido; formato errado 400; sem sessão 401", async () => {
     const res = await PUT(req("PUT", { gosto: { gosta: ["rpg", "x"], evita: [], amados: [], feitoEm: 9, puladoEm: null } }));
-    const expected = { gosta: ["rpg"], evita: [], amados: [], feitoEm: 9, puladoEm: null };
+    const expected = { gosta: ["rpg"], evita: [], amados: [], feitoEm: 9, puladoEm: null, naoCurti: [], rejeicoes: {}, mantidos: [] };
     expect(await res.json()).toEqual({ gosto: expected });
     expect(m.setTaste.mock.calls[0].slice(1)).toEqual(["u1", expected]);
     expect((await PUT(req("PUT", { gosto: "rpg" }))).status).toBe(400);

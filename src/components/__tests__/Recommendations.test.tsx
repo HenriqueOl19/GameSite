@@ -48,4 +48,12 @@ describe("Recomendados para você", () => {
       ),
     );
   });
+
+  it("não mostra jogos marcados como 'não curti'", async () => {
+    gostoStore.set({ ...EMPTY_GOSTO, naoCurti: ["tunic"] });
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ games: [g("tunic", "A"), g("hades", "B")] })));
+    render(<Recommendations slugs={["a", "b", "c"]} />);
+    expect(await screen.findByRole("link", { name: /HADES/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /TUNIC/ })).toBeNull();
+  });
 });

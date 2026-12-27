@@ -11,6 +11,7 @@ import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { avoids } from "@/lib/perfil/sugestoes";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { GameCard } from "../GameCard";
+import { NaoCurtiButton, useNaoCurti } from "../comecar/NaoCurti";
 
 type Suggestion = { game: GameSummary; reason: string };
 type Load = { status: "loading" } | { status: "error" } | { status: "ok"; suggestions: Suggestion[] };
@@ -20,6 +21,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
   const list = useList();
   const mine = useMyPlatforms() ?? [];
   const gosto = useGosto() ?? EMPTY_GOSTO;
+  const { dismiss, prompt } = useNaoCurti();
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const liked = state.liked.map((l) => l.slug);
   // Os jogos que a pessoa amou (na configuração) também servem de base para os parecidos.
@@ -49,7 +51,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
 
   // Quem entrou na lista depois (pelo coração do card) some da sugestão só na próxima vez: aqui fica marcado.
   const inList = list ?? {};
-  const suggestions = load.status === "ok" ? load.suggestions.filter((s) => !avoids(gosto, s.game)) : [];
+  const suggestions = load.status === "ok" ? load.suggestions.filter((s) => !avoids(gosto, s.game) && !gosto.naoCurti.includes(s.game.slug)) : [];
 
   return (
     <div className="mx-auto mt-8 max-w-5xl">
@@ -71,6 +73,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
         </div>
       </div>
 
+      {prompt && <div className="mt-6">{prompt}</div>}
       {load.status === "loading" && <div role="status" aria-label="Buscando jogos parecidos" className="mt-6 h-64 animate-pulse rounded-sm bg-zinc-800/60 motion-reduce:animate-none" />}
       {load.status === "error" && (
         <p role="alert" className="mt-6 text-rose-300">
@@ -85,6 +88,7 @@ export function MatchSuggestions({ state, onBack }: { state: MatchState; onBack:
           {suggestions.map((s) => (
             <li key={s.game.slug}>
               <GameCard game={s.game} subtitle={inList[s.game.slug] ? "Na sua lista" : s.reason} />
+              <NaoCurtiButton game={s.game} onClick={dismiss} />
             </li>
           ))}
         </ul>

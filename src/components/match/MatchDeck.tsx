@@ -133,7 +133,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
   const current = useMemo(() => {
     if (!state || !list) return null;
     // Os jogos que a pessoa já disse que amou não precisam virar carta.
-    const seen = new Set([...state.seen, ...Object.keys(list), ...gosto.amados.map((a) => a.slug)]);
+    const seen = new Set([...state.seen, ...Object.keys(list), ...gosto.amados.map((a) => a.slug), ...gosto.naoCurti]);
     if (pinned && !seen.has(pinned.slug)) return pinned;
     // Com consoles marcados, só jogos que saem neles.
     // Com consoles marcados, só jogos que saem neles; estilos dispensados no perfil ficam de fora.
