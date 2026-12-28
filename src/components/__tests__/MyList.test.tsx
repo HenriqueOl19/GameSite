@@ -40,8 +40,8 @@ describe("MyList", () => {
     saveToList(game(4, "hollow-knight", "Hollow Knight"), "quero");
     render(<MyList />);
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Lista de desejos", "Zerei", "Recomendados para você"]);
-    const quero = screen.getByRole("region", { name: "Quero jogar" });
+    expect(headings).toEqual(["Jogando agora", "Quero jogar", "Zerei", "Recomendados para você"]);
+    const quero = screen.getByRole("region", { name: "Na estante" });
     expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
     expect(within(quero).getByRole("link", { name: "Elden Ring" })).toBeInTheDocument();
     expect(within(quero).getByRole("link", { name: "Hollow Knight" })).toBeInTheDocument();
@@ -89,11 +89,11 @@ describe("MyList", () => {
     expect(within(screen.getByRole("navigation", { name: "Resumo da lista" })).queryByText(/pausado/)).not.toBeInTheDocument();
   });
 
-  it("jogo não lançado: seletor só com Quero jogar e Lista de desejos, sem Começar", () => {
+  it("jogo não lançado: seletor só com Quero jogar, sem Começar", () => {
     saveToList({ ...game(9, "futuro", "Futuro"), year: 2031, releaseDate: Date.UTC(2031, 0, 1) }, "quero");
     render(<MyList />);
     const select = screen.getByRole("combobox", { name: "Situação de Futuro" });
-    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Quero jogar", "Lista de desejos"]);
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Quero jogar"]);
     expect(screen.queryByRole("button", { name: "Começar a jogar Futuro" })).not.toBeInTheDocument();
   });
 
@@ -106,12 +106,57 @@ describe("MyList", () => {
     expect(target).toBe(screen.getByRole("region", { name: "Zerei" }));
   });
 
-  it("a lista de desejos tem seção e opção no seletor", () => {
+  it("Quero jogar junta estante (comprados) e vitrine (falta comprar), com uma contagem só no resumo", () => {
     saveToList(game(5, "hades", "Hades"), "desejo");
+    saveToList(game(6, "celeste", "Celeste"), "quero");
     render(<MyList />);
-    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
-    expect(within(desejos).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
-    expect(within(desejos).getByRole("combobox", { name: "Situação de Hades" })).toHaveValue("desejo");
+    const quero = screen.getByRole("region", { name: "Quero jogar" });
+    expect(within(quero).getByText("2 jogos")).toBeInTheDocument();
+    const vitrine = within(quero).getByRole("region", { name: "Na vitrine" });
+    const estante = within(quero).getByRole("region", { name: "Na estante" });
+    expect(within(vitrine).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+    expect(within(estante).getByRole("link", { name: /Celeste/ })).toBeInTheDocument();
+    expect(within(vitrine).getByRole("combobox", { name: "Situação de Hades" })).toHaveValue("quero");
+    expect(within(vitrine).getByRole("combobox", { name: "Situação de Hades" }).querySelectorAll("option")).toHaveLength(4);
+    const nav = screen.getByRole("navigation", { name: "Resumo da lista" });
+    expect(within(nav).getByRole("link", { name: "2 quero jogar" })).toHaveAttribute("href", "#lista-quero");
+    expect(within(nav).queryByText(/desejo/)).toBeNull();
+  });
+
+  it("na vitrine: etiqueta com o preço na capa e 'Comprei' leva para a estante (no fim da fila)", () => {
+    saveToList(game(5, "hades", "Hades"), "desejo");
+    saveToList(game(6, "celeste", "Celeste"), "quero");
+    render(<MyList />);
+    const vitrine = screen.getByRole("region", { name: "Na vitrine" });
+    expect(within(vitrine).getByTestId("etiqueta-preco")).toBeInTheDocument();
+    act(() => fireEvent.click(within(vitrine).getByRole("button", { name: "Marcar Hades como comprado" })));
+    expect(listStore.get()?.hades?.status).toBe("quero");
+    const estante = screen.getByRole("region", { name: "Na estante" });
+    expect(within(estante).getAllByRole("link").map((l) => l.textContent).filter((t) => t === "Hades" || t === "Celeste")).toEqual(["Celeste", "Hades"]);
+    expect(screen.queryByRole("region", { name: "Na vitrine" })).toBeNull();
+  });
+
+  it("na estante: cartucho na capa; clicar nele desfaz a compra", () => {
+    saveToList(game(6, "celeste", "Celeste"), "quero");
+    render(<MyList />);
+    const estante = screen.getByRole("region", { name: "Na estante" });
+    act(() => fireEvent.click(within(estante).getByRole("button", { name: "Celeste está na estante: desmarcar compra" })));
+    expect(listStore.get()?.celeste?.status).toBe("desejo");
+  });
+
+  it("escolher Quero jogar no seletor de quem estava jogando vai para a estante", () => {
+    saveToList(game(2, "hades", "Hades"), "jogando");
+    render(<MyList />);
+    fireEvent.change(screen.getByRole("combobox", { name: "Situação de Hades" }), { target: { value: "quero" } });
+    expect(listStore.get()?.hades?.status).toBe("quero");
+  });
+
+  it("Quero jogar vazio mostra um aviso só", () => {
+    saveToList(game(2, "hades", "Hades"), "jogando");
+    render(<MyList />);
+    const quero = screen.getByRole("region", { name: "Quero jogar" });
+    expect(within(quero).getByText("Nada aqui ainda. Use o ♡ nos jogos para salvar.")).toBeInTheDocument();
+    expect(within(quero).queryByRole("region")).toBeNull();
   });
 
   it("seção vazia mostra um aviso curto", () => {

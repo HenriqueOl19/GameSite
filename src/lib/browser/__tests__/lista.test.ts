@@ -201,7 +201,7 @@ describe("lista no navegador", () => {
   });
 
   it("rótulos dos status", () => {
-    expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", pausado: "Pausado", desejo: "Lista de desejos", zerei: "Zerei" });
+    expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", pausado: "Pausado", desejo: "Quero jogar", zerei: "Zerei" });
   });
 });
 
@@ -220,3 +220,49 @@ describe("jogo ainda não lançado", () => {
   });
 });
 
+
+describe("Quero jogar único: na estante (quero) ou na vitrine (desejo)", () => {
+  it("os dois estados aparecem como Quero jogar; o menu tem só 4 situações", () => {
+    expect(lista.LIST_STATUS_LABEL.desejo).toBe("Quero jogar");
+    expect(lista.LIST_STATUS_LABEL.quero).toBe("Quero jogar");
+    expect(lista.MENU_STATUSES).toEqual(["quero", "jogando", "pausado", "zerei"]);
+    expect(lista.isWant("quero")).toBe(true);
+    expect(lista.isWant("desejo")).toBe(true);
+    expect(lista.isWant("jogando")).toBe(false);
+  });
+
+  it("salvar em Quero jogar: jogo novo vai para a vitrine (falta comprar); quem já está fica onde está", () => {
+    lista.saveWant(game("novo"));
+    expect(lista.listStore.get()?.novo.status).toBe("desejo");
+    lista.saveToList(game("meu"), "quero");
+    lista.saveWant(game("meu"));
+    expect(lista.listStore.get()?.meu.status).toBe("quero");
+  });
+
+  it("voltar de Jogando, Pausado ou Zerei para Quero jogar vai para a estante: o jogo já é seu", () => {
+    for (const s of ["jogando", "pausado", "zerei"] as const) {
+      lista.saveToList(game(`g-${s}`), s);
+      lista.saveWant(game(`g-${s}`));
+      expect(lista.listStore.get()?.[`g-${s}`].status).toBe("quero");
+    }
+  });
+
+  it("Comprei leva da vitrine para a estante (no fim da fila) e desfazer volta, mantendo o preço-alvo", () => {
+    lista.saveWant(game("hades"));
+    lista.setTarget("hades", 5000);
+    lista.setPurchased("hades", true);
+    const bought = lista.listStore.get()?.hades;
+    expect(bought?.status).toBe("quero");
+    expect(bought?.position).toEqual(expect.any(Number));
+    lista.setPurchased("hades", false);
+    expect(lista.listStore.get()?.hades).toMatchObject({ status: "desejo", target: 5000 });
+  });
+
+  it("Comprei não mexe em quem está jogando, pausado, zerado ou fora da lista", () => {
+    lista.saveToList(game("jog"), "jogando");
+    lista.setPurchased("jog", false);
+    expect(lista.listStore.get()?.jog.status).toBe("jogando");
+    lista.setPurchased("fora", true);
+    expect(lista.listStore.get()?.fora).toBeUndefined();
+  });
+});

@@ -2,13 +2,13 @@
 
 import { allowedStatuses } from "@/lib/catalog/lancamento";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { LIST_STATUS_LABEL, removeFromList, saveToList, useListItem, type ListStatus } from "@/lib/browser/lista";
+import { isWant, LIST_STATUS_LABEL, MENU_STATUSES, removeFromList, saveToList, saveWant, useListItem, type ListStatus } from "@/lib/browser/lista";
 import { announceSaved } from "@/lib/browser/salvoAviso";
 import type { GameSummary } from "@/lib/catalog/types";
 import { PILL_ACTION } from "./CompareButton";
 import { CheckIcon, HeartIcon } from "./icons";
+import { PurchaseToggle } from "./PurchaseToggle";
 
-const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
 /**
  * Abre um menu com as situações e, se salvo, "Remover da lista".
@@ -16,7 +16,7 @@ const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
  */
 export function SaveToListButton({ game, compact = false }: { game: GameSummary; compact?: boolean }) {
   const item = useListItem(game.slug);
-  // Antes do lançamento: só Quero jogar e Lista de desejos.
+  // Antes do lançamento: só Quero jogar.
   const allowed = allowedStatuses(game);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -57,15 +57,20 @@ export function SaveToListButton({ game, compact = false }: { game: GameSummary;
   };
 
   const choose = (status: ListStatus) => {
-    saveToList(game, status);
+    // "Quero jogar" decide sozinho entre vitrine (jogo novo) e estante (já era seu).
+    if (status === "quero") saveWant(game);
+    else saveToList(game, status);
     announceSaved(game.name, status);
     close();
   };
 
   const saved = item ? item.status : null;
+  // No menu, estante e vitrine são o mesmo "Quero jogar".
+  const menuSaved: ListStatus | null = saved && isWant(saved) ? "quero" : saved;
   const menuItem = "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-100 hover:bg-white/10 focus:bg-white/10 focus:outline-none";
 
   return (
+    <>
     <div ref={wrapRef} className="relative">
       <button
         ref={buttonRef}
@@ -95,9 +100,9 @@ export function SaveToListButton({ game, compact = false }: { game: GameSummary;
           onKeyDown={onMenuKey}
           className="absolute left-0 top-full z-30 mt-2 w-48 rounded-xl border border-white/10 bg-zinc-900 p-1.5 shadow-2xl shadow-black/60"
         >
-          {STATUSES.filter((s) => allowed.includes(s)).map((s) => (
-            <button key={s} type="button" role="menuitemradio" aria-checked={saved === s} tabIndex={-1} onClick={() => choose(s)} className={menuItem}>
-              <span className="w-4">{saved === s && <CheckIcon className="h-4 w-4 text-rose-300" />}</span>
+          {MENU_STATUSES.filter((s) => allowed.includes(s)).map((s) => (
+            <button key={s} type="button" role="menuitemradio" aria-checked={menuSaved === s} tabIndex={-1} onClick={() => choose(s)} className={menuItem}>
+              <span className="w-4">{menuSaved === s && <CheckIcon className="h-4 w-4 text-rose-300" />}</span>
               {LIST_STATUS_LABEL[s]}
             </button>
           ))}
@@ -122,5 +127,8 @@ export function SaveToListButton({ game, compact = false }: { game: GameSummary;
         </div>
       )}
     </div>
+    {/* Comprado ou não, ao lado do botão (fora do comparador). */}
+    {!compact && <PurchaseToggle game={game} variant="pill" />}
+    </>
   );
 }

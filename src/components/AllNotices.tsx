@@ -31,7 +31,7 @@ export function AllNotices() {
         <p className="p-4 text-zinc-400">Carregando…</p>
       ) : items.length === 0 ? (
         <p className="p-4 text-zinc-400">
-          Nenhum aviso por enquanto. Siga jogos e defina preços-alvo na <Link href="/minha-lista" className="underline hover:text-white">lista de desejos</Link> para receber avisos aqui.
+          Nenhum aviso por enquanto. Siga jogos e defina preços-alvo no <Link href="/minha-lista#lista-vitrine" className="underline hover:text-white">Quero jogar</Link> para receber avisos aqui.
         </p>
       ) : (
         <NoticeList items={items} />

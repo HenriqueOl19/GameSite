@@ -26,7 +26,7 @@ describe("Minha lista: arquivos salvos com as ações do caderno", () => {
     const zerei = within(nav).getByRole("link", { name: "1 zerado" });
     expect(zerei).toHaveTextContent("1Zerei");
     expect(zerei).toHaveAttribute("href", "#lista-zerei");
-    expect(within(nav).getByRole("link", { name: "0 na fila" })).toHaveTextContent("0Quero jogar");
+    expect(within(nav).getByRole("link", { name: "0 quero jogar" })).toHaveTextContent("0Quero jogar");
   });
 
   it("o topo oferece o cartão de jogador", () => {

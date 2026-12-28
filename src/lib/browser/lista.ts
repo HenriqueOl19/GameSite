@@ -6,6 +6,11 @@ import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 import { cloud } from "./nuvem";
 
+/**
+ * "Quero jogar" é uma lista só, com dois estados guardados como antes (sem migração):
+ * `quero` = já comprado, "na estante" (entra na fila de jogar); `desejo` = falta comprar,
+ * "na vitrine" (mostra o preço de hoje e recebe aviso de promoção e preço-alvo).
+ */
 export type ListStatus = "quero" | "jogando" | "pausado" | "desejo" | "zerei";
 /**
  * `target`: preço-alvo em centavos (lista de desejos). `finishedAt`: quando foi marcado "Zerei" (ms).
@@ -18,9 +23,15 @@ export const LIST_STATUS_LABEL: Record<ListStatus, string> = {
   quero: "Quero jogar",
   jogando: "Jogando",
   pausado: "Pausado",
-  desejo: "Lista de desejos",
+  desejo: "Quero jogar",
   zerei: "Zerei",
 };
+
+/** As situações que a pessoa escolhe no menu ("Quero jogar" cobre estante e vitrine). */
+export const MENU_STATUSES: ListStatus[] = ["quero", "jogando", "pausado", "zerei"];
+
+/** Está no "Quero jogar" (comprado ou não)? */
+export const isWant = (status: ListStatus) => status === "quero" || status === "desejo";
 
 const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
@@ -79,6 +90,24 @@ export function saveToList(game: GameSummary, status: ListStatus): void {
   };
   listStore.set({ ...list, [game.slug]: item });
   cloud.saveItem(item);
+}
+
+/**
+ * Salvar em "Quero jogar": jogo novo vai para a vitrine (falta comprar); quem já está no Quero jogar
+ * fica onde está; quem veio de Jogando, Pausado ou Zerei vai para a estante (o jogo já é seu).
+ */
+export function saveWant(game: GameSummary): void {
+  const prev = (listStore.get() ?? {})[game.slug];
+  const status: ListStatus = !prev ? "desejo" : isWant(prev.status) ? prev.status : "quero";
+  saveToList(game, status);
+}
+
+/** "Comprei": da vitrine para a estante (fim da fila); desfazer volta para a vitrine. Só no Quero jogar. */
+export function setPurchased(slug: string, bought: boolean): void {
+  const item = (listStore.get() ?? {})[slug];
+  if (!item || !isWant(item.status)) return;
+  const status: ListStatus = bought ? "quero" : "desejo";
+  if (item.status !== status) saveToList(item, status);
 }
 
 export type SteamImportEntry = { game: GameSummary; status: ListStatus; minutes: number };

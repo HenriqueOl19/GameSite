@@ -75,7 +75,7 @@ export function NotificationBell() {
             <p className="px-3 py-4 text-sm text-zinc-400">Não foi possível carregar os avisos agora.</p>
           ) : items.length === 0 ? (
             <p className="px-3 py-4 text-sm text-zinc-400">
-              {status === "idle" ? "Carregando…" : "Nenhum aviso por enquanto. Siga jogos e defina preços-alvo na lista de desejos para receber avisos aqui."}
+              {status === "idle" ? "Carregando…" : "Nenhum aviso por enquanto. Siga jogos e defina preços-alvo no Quero jogar para receber avisos aqui."}
             </p>
           ) : (
             <div className="max-h-[min(70vh,28rem)] overflow-y-auto">

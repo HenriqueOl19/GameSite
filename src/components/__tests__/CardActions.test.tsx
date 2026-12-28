@@ -17,12 +17,28 @@ beforeEach(() => {
 });
 
 describe("CardActions", () => {
-  it("salvar grava 'quero' e troca o nome do botão", () => {
+  it("salvar põe no Quero jogar, na vitrine (falta comprar), e troca o nome do botão", () => {
     render(<CardActions game={ELDEN} />);
     fireEvent.click(screen.getByRole("button", { name: "Salvar Elden Ring na lista" }));
-    expect(listStore.get()?.["elden-ring"]?.status).toBe("quero");
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("desejo");
     fireEvent.click(screen.getByRole("button", { name: "Remover Elden Ring da lista" }));
     expect(listStore.get()).toEqual({});
+  });
+
+  it("etiqueta de preço marca como comprado (cartucho na estante); clicar de novo desfaz", () => {
+    render(<CardActions game={ELDEN} />);
+    expect(screen.queryByRole("button", { name: /comprado|estante/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Salvar Elden Ring na lista" }));
+    fireEvent.click(screen.getByRole("button", { name: "Marcar Elden Ring como comprado" }));
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("quero");
+    fireEvent.click(screen.getByRole("button", { name: "Elden Ring está na estante: desmarcar compra" }));
+    expect(listStore.get()?.["elden-ring"]?.status).toBe("desejo");
+  });
+
+  it("jogando, pausado ou zerado não mostram a etiqueta de compra", () => {
+    saveToList(ELDEN, "jogando");
+    render(<CardActions game={ELDEN} />);
+    expect(screen.queryByRole("button", { name: /comprado|estante/ })).toBeNull();
   });
 
   it("zerei marca o jogo como zerado; desmarcar volta para Jogando", () => {

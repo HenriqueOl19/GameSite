@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: "Lista compartilhada — SavePoint", 
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const GROUPS: { status: SharedStatus; label: string }[] = [
-  { status: "quero", label: "Quero jogar" },
+/** "Quero jogar" junta os comprados (quero) e os que faltam comprar (desejo). */
+const GROUPS: { status: SharedStatus; label: string; also?: SharedStatus }[] = [
+  { status: "quero", label: "Quero jogar", also: "desejo" },
   { status: "jogando", label: "Jogando" },
   { status: "pausado", label: "Pausados" },
-  { status: "desejo", label: "Lista de desejos" },
   { status: "zerei", label: "Zerei" },
 ];
 
@@ -67,8 +67,8 @@ export default async function SharedListPage({ searchParams }: Props) {
         Alguém compartilhou esta lista com você: {shared.length} {shared.length === 1 ? "jogo" : "jogos"}.
       </p>
       {shared.length > 0 && <ImportListButtons items={shared} />}
-      {GROUPS.map(({ status: s, label }) => {
-        const group = shared.filter((g) => g.status === s);
+      {GROUPS.map(({ status: s, label, also }) => {
+        const group = shared.filter((g) => g.status === s || g.status === also);
         if (group.length === 0) return null;
         const id = `grupo-${s}`;
         return (

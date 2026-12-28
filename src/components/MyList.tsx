@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PlayNow } from "./PlayNow";
 import { useId, useState, type ReactNode } from "react";
-import { backlogOrder, LIST_STATUS_LABEL, moveInBacklog, removeFromList, saveToList, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
+import { backlogOrder, isWant, LIST_STATUS_LABEL, MENU_STATUSES, moveInBacklog, removeFromList, saveToList, saveWant, setPurchased, setTarget, useList, type ListItem, type ListStatus } from "@/lib/browser/lista";
 import { useTimesToBeat } from "@/lib/browser/tempos";
 import { ENDLESS_HOURS, formatHours, isEndless } from "@/lib/catalog/ficha";
 import {
@@ -29,8 +29,8 @@ import { formatSteamTime } from "@/lib/browser/steam";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { announceSaved } from "@/lib/browser/salvoAviso";
 import { useConta } from "@/lib/browser/conta";
+import { CartridgeIcon, PriceTagIcon } from "./icons";
 
-const STATUSES = Object.keys(LIST_STATUS_LABEL) as ListStatus[];
 
 function ListSkeleton() {
   return (
@@ -153,9 +153,39 @@ function ProgressBlocks({ minutes, seconds }: { minutes: number; seconds: number
 
 function Cover({ item, className }: { item: ListItem; className: string }) {
   return (
-    <span className={`relative shrink-0 overflow-hidden border-2 border-zinc-950 bg-zinc-800 ${className}`}>
+    <span className={`relative block shrink-0 overflow-hidden border-2 border-zinc-950 bg-zinc-800 ${className}`}>
       {item.coverUrl && <Image src={item.coverUrl} alt="" fill sizes="96px" className="object-cover" />}
     </span>
+  );
+}
+
+/** Etiqueta de loja pendurada na capa, com o menor preço de hoje: jogo que falta comprar (na vitrine). */
+function PriceTag({ wish, item }: { wish: Wish; item: ListItem }) {
+  const prices = wish.prices ? (wish.prices[item.slug] ?? []) : undefined;
+  const best = prices ? (wish.deals?.[item.slug]?.price ?? lowestPrice(prices)) : null;
+  const text = prices === undefined ? "…" : !best ? "R$ ?" : best.free ? "Grátis" : formatBRL(best.final).replace(/,00$/, "");
+  return (
+    <span data-testid="etiqueta-preco" aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-2 z-10 flex -rotate-6 items-center">
+      <span className="relative bg-amber-300 py-0.5 pl-3 pr-1.5 text-[11px] font-extrabold tabular-nums text-zinc-950 shadow-[2px_2px_0_0_#0d1230] [clip-path:polygon(8px_0,100%_0,100%_100%,8px_100%,0_50%)]">
+        <span className="absolute left-[5px] top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-zinc-950/70" />
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/** Cartucho encaixado na capa: jogo comprado, na estante. Clicar desfaz a compra. */
+function CartridgeBadge({ item }: { item: ListItem }) {
+  return (
+    <button
+      type="button"
+      onClick={() => setPurchased(item.slug, false)}
+      aria-label={`${item.name} está na estante: desmarcar compra`}
+      title="Na estante (comprado). Clique para desmarcar."
+      className="absolute -bottom-2 -right-2 z-10 grid h-7 w-7 place-items-center rounded-full border-2 border-zinc-950 bg-emerald-400 text-zinc-950 shadow-[2px_2px_0_0_#0d1230] hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+    >
+      <CartridgeIcon filled className="h-4 w-4" />
+    </button>
   );
 }
 
@@ -170,11 +200,16 @@ function ItemControls({ item }: { item: ListItem }) {
       </label>
       <select
         id={selectId}
-        value={item.status}
-        onChange={(e) => saveToList(item, e.target.value as ListStatus)}
+        value={isWant(item.status) ? "quero" : item.status}
+        onChange={(e) => {
+          // "Quero jogar" decide entre vitrine e estante (quem já jogou, já tem o jogo).
+          const next = e.target.value as ListStatus;
+          if (next === "quero") saveWant(item);
+          else saveToList(item, next);
+        }}
         className="max-w-[9.5rem] border-2 border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-xs font-bold text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
       >
-        {STATUSES.filter((s) => allowed.includes(s) || s === item.status).map((s) => (
+        {MENU_STATUSES.filter((s) => allowed.includes(s) || s === item.status).map((s) => (
           <option key={s} value={s}>
             {LIST_STATUS_LABEL[s]}
           </option>
@@ -257,7 +292,11 @@ function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: n
     >
       <span aria-hidden="true" className={`absolute left-2.5 top-[2.9rem] text-sm text-cyan-400 before:content-['▶'] ${cursor}`} />
       <div className="flex gap-3">
-        <Cover item={item} className="h-[5.5rem] w-16" />
+        <span className="relative block shrink-0">
+          <Cover item={item} className="h-[5.5rem] w-16" />
+          {item.status === "desejo" && wish && <PriceTag wish={wish} item={item} />}
+          {item.status === "quero" && <CartridgeBadge item={item} />}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="text-[11px] text-cyan-300">
             <span className="font-pixel">Arquivo</span> <span className="font-bold">{String(index + 1).padStart(2, "0")}</span>
@@ -313,6 +352,12 @@ function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: n
               className={ACT_MAIN}
             >
               Retomar
+            </button>
+          )}
+          {item.status === "desejo" && (
+            <button type="button" onClick={() => setPurchased(item.slug, true)} aria-label={`Marcar ${item.name} como comprado`} className={`${ACT_MAIN} flex items-center gap-1`}>
+              <PriceTagIcon className="h-3.5 w-3.5" />
+              Comprei
             </button>
           )}
           {item.status === "quero" && !isUnreleased(item) && (
@@ -419,28 +464,20 @@ const SECTIONS: Record<ListStatus, SectionCopy> = {
     tab: "!bg-orange-300",
   },
   quero: {
-    title: "Quero jogar",
+    title: "Na estante",
     subtitle: "Já é seu, falta jogar. O primeiro da fila é o próximo.",
-    empty: "Nada na fila. Use o ♡ nos jogos para salvar.",
-    icon: (
-      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
-        <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75v17.1a.75.75 0 0 1-1.18.61L12 18.06l-4.82 3.4A.75.75 0 0 1 6 20.85V3.75Z" />
-      </svg>
-    ),
-    chip: "bg-cyan-400 text-zinc-950",
+    empty: "",
+    icon: <CartridgeIcon filled className={ICON} />,
+    chip: "bg-emerald-400 text-zinc-950",
     tab: "",
   },
   desejo: {
-    title: "Lista de desejos",
-    subtitle: "A gente avisa quando cair abaixo do seu preço.",
-    empty: "Nenhum jogo na lista de desejos. No ♡ de um jogo, escolha \"Lista de desejos\".",
-    icon: (
-      <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
-        <path d="M9.5 2.5c1.2 0 2 .7 2.5 1.6.5-.9 1.3-1.6 2.5-1.6a2.75 2.75 0 0 1 2.4 4H20a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-7V6.5h-2V11H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.1a2.75 2.75 0 0 1 2.4-4Zm0 1.75a1 1 0 0 0 0 2h1.3c-.2-1.1-.6-2-1.3-2Zm5 0c-.7 0-1.1.9-1.3 2h1.3a1 1 0 0 0 0-2ZM4.5 12.5H11V21H6a1.5 1.5 0 0 1-1.5-1.5v-7Zm8.5 0h6.5v7A1.5 1.5 0 0 1 18 21h-5v-8.5Z" />
-      </svg>
-    ),
-    chip: "bg-violet-500 text-zinc-950",
-    tab: "!bg-violet-500 !text-zinc-950",
+    title: "Na vitrine",
+    subtitle: "Falta comprar. A gente avisa quando entrar em promoção ou chegar no seu preço.",
+    empty: "",
+    icon: <PriceTagIcon className={ICON} />,
+    chip: "bg-amber-300 text-zinc-950",
+    tab: "",
   },
   zerei: {
     title: "Zerei",
@@ -455,7 +492,23 @@ const SECTIONS: Record<ListStatus, SectionCopy> = {
     tab: "!bg-sky-300",
   },
 };
-const SECTION_ORDER: ListStatus[] = ["jogando", "pausado", "quero", "desejo", "zerei"];
+/** "Quero jogar": uma seção só, com a estante (quero) e a vitrine (desejo) dentro. */
+const WANT_COPY: SectionCopy = {
+  title: "Quero jogar",
+  subtitle: "Na estante, os que já são seus; na vitrine, os que faltam comprar.",
+  empty: "Nada aqui ainda. Use o ♡ nos jogos para salvar.",
+  icon: (
+    <svg viewBox="0 0 24 24" className={ICON} fill="currentColor" aria-hidden="true">
+      <path d="M6 3.75A1.75 1.75 0 0 1 7.75 2h8.5A1.75 1.75 0 0 1 18 3.75v17.1a.75.75 0 0 1-1.18.61L12 18.06l-4.82 3.4A.75.75 0 0 1 6 20.85V3.75Z" />
+    </svg>
+  ),
+  chip: "bg-cyan-400 text-zinc-950",
+  tab: "",
+};
+const SECTION_ORDER: ListStatus[] = ["jogando", "pausado", "quero", "zerei"];
+const copyOf = (st: ListStatus) => (st === "quero" ? WANT_COPY : SECTIONS[st]);
+/** Âncoras dos grupos do Quero jogar. */
+const SUB_ID: Partial<Record<ListStatus, string>> = { quero: "lista-estante", desejo: "lista-vitrine" };
 /** Seções que só aparecem quando têm jogos (a maioria das listas não tem pausados). */
 const ONLY_WHEN_FILLED: ListStatus[] = ["pausado"];
 const plural = (n: number) => (n === 1 ? "1 jogo" : `${n} jogos`);
@@ -480,9 +533,11 @@ function wishSummary(items: ListItem[], prices: WishlistPrices): string | null {
   return `Comprar tudo hoje: ${formatBRL(t.total)}, na loja mais barata de cada jogo.${savings}${missing}`;
 }
 
-function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
+/** Uma seção da lista; `sub`: grupo dentro do Quero jogar (estante ou vitrine), com título menor. */
+function ListSection({ status, items: raw, baseId, wish, sub = false }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish; sub?: boolean }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
+  const Heading = sub ? "h3" : "h2";
   const backlog = status === "quero";
   const [sort, setSort] = useState<BacklogSort>("minha");
   const times = useTimesToBeat(backlog || status === "jogando" ? raw.map((i) => i.id) : []);
@@ -521,12 +576,12 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   }
 
   return (
-    <section id={`lista-${status}`} aria-labelledby={headingId} className="scroll-mt-24">
+    <section id={sub ? SUB_ID[status] : `lista-${status}`} aria-labelledby={headingId} className={`scroll-mt-24 ${sub ? "border-l-2 border-zinc-800 pl-4" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className={`grid h-8 w-8 place-items-center ${s.chip}`}>{s.icon}</span>
-        <h2 id={headingId} className={`tab ${s.tab}`}>
+        <span className={`grid place-items-center ${sub ? "h-7 w-7" : "h-8 w-8"} ${s.chip}`}>{s.icon}</span>
+        <Heading id={headingId} className={sub ? "font-menu text-lg font-semibold text-white" : `tab ${s.tab}`}>
           {s.title}
-        </h2>
+        </Heading>
         <span className="text-sm font-bold text-zinc-300">{plural(items.length)}</span>
         <span className="text-sm text-zinc-400">{s.subtitle}</span>
         {backlog && raw.length > 1 && (
@@ -555,10 +610,37 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   );
 }
 
+/** "Quero jogar": a estante (comprados, na fila) e a vitrine (falta comprar), cada uma só quando tem jogos. */
+function WantSection({ items, baseId, wish }: { items: ListItem[]; baseId: string; wish: Wish }) {
+  const headingId = `${baseId}-h-quero-jogar`;
+  const owned = items.filter((i) => i.status === "quero");
+  const shelf = items.filter((i) => i.status === "desejo");
+  return (
+    <section id="lista-quero" aria-labelledby={headingId} className="scroll-mt-24">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className={`grid h-8 w-8 place-items-center ${WANT_COPY.chip}`}>{WANT_COPY.icon}</span>
+        <h2 id={headingId} className="tab">
+          {WANT_COPY.title}
+        </h2>
+        <span className="text-sm font-bold text-zinc-300">{plural(items.length)}</span>
+        <span className="text-sm text-zinc-400">{WANT_COPY.subtitle}</span>
+      </div>
+      {items.length === 0 ? (
+        <p className="mt-3 border-2 border-dashed border-zinc-700 p-4 text-sm text-zinc-400">{WANT_COPY.empty}</p>
+      ) : (
+        <div className="mt-6 space-y-10">
+          {owned.length > 0 && <ListSection status="quero" items={owned} baseId={baseId} sub />}
+          {shelf.length > 0 && <ListSection status="desejo" items={shelf} baseId={baseId} wish={wish} sub />}
+        </div>
+      )}
+    </section>
+  );
+}
+
 const SUMMARY_WORD: Record<ListStatus, [string, string]> = {
   jogando: ["jogando", "jogando"],
   pausado: ["pausado", "pausados"],
-  quero: ["na fila", "na fila"],
+  quero: ["quero jogar", "quero jogar"],
   desejo: ["desejo", "desejos"],
   zerei: ["zerado", "zerados"],
 };
@@ -600,7 +682,8 @@ export function MyList() {
     );
   }
 
-  const byStatus = (st: ListStatus) => items.filter((i) => i.status === st);
+  // No resumo e nas seções, "Quero jogar" junta estante (quero) e vitrine (desejo).
+  const byStatus = (st: ListStatus) => items.filter((i) => (st === "quero" ? isWant(i.status) : i.status === st));
   const shown = SECTION_ORDER.filter((st) => !ONLY_WHEN_FILLED.includes(st) || byStatus(st).length > 0);
   const parts = shown.map((st) => {
     const n = byStatus(st).length;
@@ -637,7 +720,7 @@ export function MyList() {
       <nav aria-label="Resumo da lista" className="mt-5">
         <ul className={`grid grid-cols-2 gap-3 ${parts.length > 4 ? "sm:grid-cols-3 lg:grid-cols-5" : "sm:grid-cols-4"}`}>
           {parts.map((p) => {
-            const sec = SECTIONS[p.st];
+            const sec = copyOf(p.st);
             return (
               <li key={p.st}>
                 <a
@@ -658,9 +741,13 @@ export function MyList() {
       </nav>
       <PlayNow items={items} />
       <div className="mt-10 space-y-12">
-        {shown.map((st) => (
-          <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} wish={st === "desejo" ? { prices, deals, lowest } : undefined} />
-        ))}
+        {shown.map((st) =>
+          st === "quero" ? (
+            <WantSection key={st} items={byStatus(st)} baseId={baseId} wish={{ prices, deals, lowest }} />
+          ) : (
+            <ListSection key={st} status={st} items={byStatus(st)} baseId={baseId} />
+          ),
+        )}
       </div>
       <Recommendations slugs={items.map((i) => i.slug)} />
       {note}

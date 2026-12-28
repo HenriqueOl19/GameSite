@@ -15,7 +15,7 @@ export function isUnreleased(g: Dated, now: number = Date.now()): boolean {
   return g.year !== null && g.year > new Date(now).getUTCFullYear();
 }
 
-/** Situações possíveis na lista: antes do lançamento, só Quero jogar e Lista de desejos. */
+/** Situações possíveis na lista: antes do lançamento, só Quero jogar (na vitrine ou na estante). */
 export function allowedStatuses(g: Dated, now: number = Date.now()): ListStatus[] {
   return isUnreleased(g, now) ? BEFORE_RELEASE : ALL;
 }
