@@ -116,6 +116,7 @@ describe("página do jogo", () => {
     expect(container.querySelector('img[src="https://i.ytimg.com/vi/E3Huy2cdih0/hqdefault.jpg"]')).not.toBeNull();
     const similar = screen.getByRole("heading", { name: "Se você curtiu este, experimente" }).closest("section")!;
     expect(within(similar).getByRole("link", { name: /Dark Souls III/ })).toHaveAttribute("href", "/jogo/dark-souls-iii");
+    expect(within(similar).getByRole("link", { name: "Ver todos os jogos parecidos com Elden Ring" })).toHaveAttribute("href", "/parecidos/elden-ring");
   });
 
   it("sem trailer, imagens nem parecidos, as seções somem e a página não quebra", async () => {
