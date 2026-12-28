@@ -13,6 +13,16 @@ const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
     ],
   },
   {
+    title: "Plataformas",
+    links: [
+      { href: "/plataforma/pc", label: "PC" },
+      { href: "/plataforma/playstation", label: "PlayStation" },
+      { href: "/plataforma/xbox", label: "Xbox" },
+      { href: "/plataforma/nintendo", label: "Nintendo" },
+      { href: "/plataforma/celular", label: "Celular" },
+    ],
+  },
+  {
     title: "Jogar",
     links: [
       { href: "/match", label: "Match de jogos" },
@@ -49,7 +59,7 @@ export function SiteFooter() {
               Para decidir o que jogar. Seu progresso fica salvo neste navegador.
             </p>
           </div>
-          <nav aria-label="Rodapé" className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          <nav aria-label="Rodapé" className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
             {GROUPS.map((g) => (
               <div key={g.title}>
                 <h2 className="font-menu text-sm font-semibold text-zinc-100">{g.title}</h2>

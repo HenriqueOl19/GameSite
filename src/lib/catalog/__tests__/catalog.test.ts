@@ -30,6 +30,7 @@ import {
   getCandidatosClube,
   getBaralhoMatch,
   getParecidos,
+  getMelhoresDaPlataforma,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -839,5 +840,21 @@ describe("getCooperativos", () => {
     expect(body).toContain("game_modes = (3)");
     expect(body).toContain("first_release_date <");
     expect(out.map((g) => g.id)).toEqual([2, 3]);
+  });
+});
+
+describe("getMelhoresDaPlataforma", () => {
+  beforeEach(() => igdbQuery.mockReset());
+
+  it("mais bem avaliados da plataforma, já lançados e com muitas avaliações", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A" }, { id: 2, slug: "", name: "Sem slug" }]);
+    const games = await getMelhoresDaPlataforma("nintendo", 12, NOW);
+    const body = bodyFor("games");
+    expect(body).toContain("platforms.platform_family = 5");
+    expect(body).toContain("total_rating_count >= 100");
+    expect(body).toMatch(/first_release_date < \d+/);
+    expect(body).toContain("sort total_rating desc");
+    expect(body).toContain("limit 12");
+    expect(games.map((g) => g.slug)).toEqual(["a"]);
   });
 });

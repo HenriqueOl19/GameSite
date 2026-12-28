@@ -14,10 +14,17 @@ describe("rodapé", () => {
   it("separa os atalhos em grupos com título e leva à página Sobre", () => {
     render(<SiteFooter />);
     const nav = screen.getByRole("navigation", { name: "Rodapé" });
-    expect(within(nav).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Descobrir", "Jogar", "Comunidade", "O site"]);
+    expect(within(nav).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Descobrir", "Plataformas", "Jogar", "Comunidade", "O site"]);
     expect(within(nav).getByRole("link", { name: "Sobre o SavePoint" })).toHaveAttribute("href", "/sobre");
     expect(within(nav).getByRole("link", { name: "Desafio diário" })).toHaveAttribute("href", "/desafio");
     expect(within(nav).getByRole("link", { name: "Calendário" })).toHaveAttribute("href", "/lancamentos/calendario");
+  });
+
+  it("leva às páginas de cada plataforma", () => {
+    render(<SiteFooter />);
+    const nav = screen.getByRole("navigation", { name: "Rodapé" });
+    expect(within(nav).getByRole("link", { name: "Nintendo" })).toHaveAttribute("href", "/plataforma/nintendo");
+    expect(within(nav).getByRole("link", { name: "Celular" })).toHaveAttribute("href", "/plataforma/celular");
   });
 
   it("linha de créditos com o ano e o aviso de marcas", () => {
