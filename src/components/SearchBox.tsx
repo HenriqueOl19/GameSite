@@ -75,7 +75,7 @@ export function SearchBox() {
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
         placeholder="🔍 Jogo ou estilo…"
         aria-label="Buscar jogo ou estilo"
-        aria-controls={listId}
+        aria-controls={open && hasResults ? listId : undefined}
         className="w-full rounded-md bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none ring-1 ring-white/10 focus:ring-violet-400"
       />
       {open && hasResults && (

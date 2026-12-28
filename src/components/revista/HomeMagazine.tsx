@@ -243,7 +243,7 @@ export function WeeklyList({ items }: { items: WeeklyFinished[] }) {
 export function MatchBox() {
   return (
     <section aria-labelledby="revista-match" className="panel self-start p-4">
-      <h2 id="revista-match" className="tab !bg-violet-500 !text-white">
+      <h2 id="revista-match" className="tab !bg-violet-500 !text-zinc-950">
         Match de jogos
       </h2>
       <p className="font-menu mt-3 text-2xl font-semibold leading-tight text-white">Ache jogos parecidos com os que você curte</p>
