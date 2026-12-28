@@ -167,11 +167,14 @@ describe("perfil público", () => {
 
   it("com a lista ligada mostra contagens, gêneros e zerados", async () => {
     route(() =>
-      res({ enabled: true, profile: { ...PROFILE, list: { counts: { zerei: 2, jogando: 1, desejo: 0, quero: 3 }, finished: [{ slug: "celeste", name: "Celeste", coverUrl: null }], genres: [{ name: "RPG", count: 2 }] } } }),
+      res({ enabled: true, profile: { ...PROFILE, list: { counts: { zerei: 2, jogando: 1, desejo: 2, quero: 3 }, finished: [{ slug: "celeste", name: "Celeste", coverUrl: null }], genres: [{ name: "RPG", count: 2 }] } } }),
     );
     render(<ProfileView handle="pessoa-u9" />);
     const list = await screen.findByRole("region", { name: "Lista de jogos" });
     expect(within(list).getByText("Zerados")).toBeInTheDocument();
+    // Comprados e não comprados somam no Quero jogar.
+    expect(within(list).getByText("Quero jogar").nextElementSibling).toHaveTextContent("5");
+    expect(within(list).queryByText("Desejos")).not.toBeInTheDocument();
     expect(within(list).queryByText("Pausados")).not.toBeInTheDocument();
     expect(within(list).getByText("RPG")).toBeInTheDocument();
     expect(within(list).getByRole("link", { name: "Celeste" })).toHaveAttribute("href", "/jogo/celeste");

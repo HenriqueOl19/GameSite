@@ -205,8 +205,8 @@ function ListPanel({ list }: { list: NonNullable<Profile["list"]> }) {
     { label: "Jogando", value: list.counts.jogando },
     // Só com algum pausado (perfis antigos nem trazem a contagem).
     ...(list.counts.pausado ? [{ label: "Pausados", value: list.counts.pausado }] : []),
-    { label: "Desejos", value: list.counts.desejo },
-    { label: "Quero jogar", value: list.counts.quero },
+    // Comprados (quero) e os que faltam comprar (desejo) são um Quero jogar só.
+    { label: "Quero jogar", value: list.counts.quero + list.counts.desejo },
   ];
   return (
     <section aria-labelledby="perfil-lista" className={card}>

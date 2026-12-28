@@ -19,15 +19,15 @@ function readDismissed(): string | null {
 function bannerText(reasons: ("promo" | "alvo")[]): string {
   const n = reasons.length;
   if (reasons.every((r) => r === "promo")) {
-    return n === 1 ? "1 jogo da sua lista de desejos está em promoção." : `${n} jogos da sua lista de desejos estão em promoção.`;
+    return n === 1 ? "1 jogo que você quer comprar está em promoção." : `${n} jogos que você quer comprar estão em promoção.`;
   }
   if (reasons.every((r) => r === "alvo")) {
-    return n === 1 ? "1 jogo da sua lista de desejos chegou ao seu preço-alvo." : `${n} jogos da sua lista de desejos chegaram ao seu preço-alvo.`;
+    return n === 1 ? "1 jogo que você quer comprar chegou ao seu preço-alvo." : `${n} jogos que você quer comprar chegaram ao seu preço-alvo.`;
   }
-  return `${n} jogos da sua lista de desejos estão em promoção ou no seu preço-alvo.`;
+  return `${n} jogos que você quer comprar estão em promoção ou no seu preço-alvo.`;
 }
 
-/** Faixa abaixo do cabeçalho quando jogos da lista de desejos estão em promoção. */
+/** Faixa abaixo do cabeçalho quando jogos que faltam comprar estão em promoção. */
 export function WishlistDealsBanner() {
   const deals = useWishlistDeals();
   const pathname = usePathname();
@@ -55,8 +55,8 @@ export function WishlistDealsBanner() {
         <Cris className="h-8 w-7 shrink-0" />
         <p className="min-w-0 flex-1">{bannerText(Object.values(deals).map((a) => a.reason))}</p>
         <Link
-          href="/minha-lista#lista-desejo"
-          aria-label="Ver promoções da lista de desejos"
+          href="/minha-lista#lista-vitrine"
+          aria-label="Ver promoções no Quero jogar"
           className="bg-brand-gradient pixel-corners shrink-0 px-3 py-1 text-xs font-bold text-zinc-950 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
         >
           Ver

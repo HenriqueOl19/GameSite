@@ -141,7 +141,7 @@ export function ContaPanel() {
           Entre para levar sua lista para qualquer aparelho
         </h2>
         <p className="mt-2 text-sm text-zinc-400">
-          A Minha lista, a lista de desejos, os preços-alvo e os vistos recentemente ficam guardados na sua conta. O que já está neste
+          A Minha lista, os preços-alvo e os vistos recentemente ficam guardados na sua conta. O que já está neste
           navegador entra junto no primeiro login.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -163,7 +163,7 @@ export function ContaPanel() {
 
   const { user } = conta;
   const remove = async () => {
-    if (!window.confirm("Excluir sua conta? A lista, a lista de desejos e os vistos guardados nela serão apagados para sempre.")) return;
+    if (!window.confirm("Excluir sua conta? A lista, os preços-alvo e os vistos guardados nela serão apagados para sempre.")) return;
     setBusy(true);
     setError(false);
     try {
@@ -200,7 +200,7 @@ export function ContaPanel() {
         </h2>
         <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-zinc-300">
           <li>
-            A <Link href="/minha-lista" className="underline hover:text-white">Minha lista</Link>, com a lista de desejos e os preços-alvo
+            A <Link href="/minha-lista" className="underline hover:text-white">Minha lista</Link>, com o Quero jogar e os preços-alvo
           </li>
           <li>Os jogos vistos recentemente</li>
           <li>Os jogos que você segue e seus avisos (os avisos somem depois de 90 dias)</li>

@@ -66,7 +66,7 @@ describe("aviso de promoção da lista de desejos", () => {
     save("d1-zelda", "quero");
     render(<WishlistDealsBanner />);
     const banner = await screen.findByRole("status");
-    expect(banner).toHaveTextContent("1 jogo da sua lista de desejos está em promoção.");
+    expect(banner).toHaveTextContent("1 jogo que você quer comprar está em promoção.");
     expect(within(banner).getByRole("link", { name: "Ver promoções no Quero jogar" })).toHaveAttribute("href", "/minha-lista#lista-vitrine");
     expect(f.mock.calls.map((c) => c[0])).not.toContain("/api/precos?jogo=d1-zelda");
   });
@@ -76,7 +76,7 @@ describe("aviso de promoção da lista de desejos", () => {
     save("d2-hades", "desejo");
     save("d2-dead", "desejo");
     const { unmount } = render(<WishlistDealsBanner />);
-    expect(await screen.findByRole("status")).toHaveTextContent("2 jogos da sua lista de desejos estão em promoção.");
+    expect(await screen.findByRole("status")).toHaveTextContent("2 jogos que você quer comprar estão em promoção.");
     fireEvent.click(screen.getByRole("button", { name: "Fechar aviso" }));
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     unmount();
@@ -112,7 +112,7 @@ describe("aviso de promoção da lista de desejos", () => {
     save("d6-hades", "desejo");
     setTarget("d6-hades", 5000);
     render(<WishlistDealsBanner />);
-    expect(await screen.findByRole("status")).toHaveTextContent("1 jogo da sua lista de desejos chegou ao seu preço-alvo.");
+    expect(await screen.findByRole("status")).toHaveTextContent("1 jogo que você quer comprar chegou ao seu preço-alvo.");
   });
 
   it("selo no menu", async () => {

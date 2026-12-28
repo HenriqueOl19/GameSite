@@ -153,7 +153,7 @@ function ProgressBlocks({ minutes, seconds }: { minutes: number; seconds: number
 
 function Cover({ item, className }: { item: ListItem; className: string }) {
   return (
-    <span className={`relative shrink-0 overflow-hidden border-2 border-zinc-950 bg-zinc-800 ${className}`}>
+    <span className={`relative block shrink-0 overflow-hidden border-2 border-zinc-950 bg-zinc-800 ${className}`}>
       {item.coverUrl && <Image src={item.coverUrl} alt="" fill sizes="96px" className="object-cover" />}
     </span>
   );
@@ -165,9 +165,7 @@ function PriceTag({ wish, item }: { wish: Wish; item: ListItem }) {
   const best = prices ? (wish.deals?.[item.slug]?.price ?? lowestPrice(prices)) : null;
   const text = prices === undefined ? "…" : !best ? "R$ ?" : best.free ? "Grátis" : formatBRL(best.final).replace(/,00$/, "");
   return (
-    <span data-testid="etiqueta-preco" aria-hidden="true" className="pointer-events-none absolute -right-4 top-2 z-10 flex rotate-6 items-center">
-      {/* Barbante até o furo da etiqueta. */}
-      <span className="h-px w-3 bg-zinc-300/80" />
+    <span data-testid="etiqueta-preco" aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-2 z-10 flex -rotate-6 items-center">
       <span className="relative bg-amber-300 py-0.5 pl-3 pr-1.5 text-[11px] font-extrabold tabular-nums text-zinc-950 shadow-[2px_2px_0_0_#0d1230] [clip-path:polygon(8px_0,100%_0,100%_100%,8px_100%,0_50%)]">
         <span className="absolute left-[5px] top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-zinc-950/70" />
         {text}
@@ -294,7 +292,7 @@ function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: n
     >
       <span aria-hidden="true" className={`absolute left-2.5 top-[2.9rem] text-sm text-cyan-400 before:content-['▶'] ${cursor}`} />
       <div className="flex gap-3">
-        <span className="relative shrink-0">
+        <span className="relative block shrink-0">
           <Cover item={item} className="h-[5.5rem] w-16" />
           {item.status === "desejo" && wish && <PriceTag wish={wish} item={item} />}
           {item.status === "quero" && <CartridgeBadge item={item} />}

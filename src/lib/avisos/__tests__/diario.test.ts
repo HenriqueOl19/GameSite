@@ -72,20 +72,22 @@ describe("preço-alvo", () => {
 describe("lançamentos", () => {
   const launch = (slug: string, name: string, iso: string): ReleasedGame => ({ slug, name, coverUrl: `https://img/${slug}.jpg`, timestamp: Date.parse(iso) / 1000 });
 
-  it("avisa quem segue e quem tem na lista de desejos, sem repetir", async () => {
+  it("avisa quem segue e quem tem no Quero jogar (comprado ou não), sem repetir", async () => {
+    db = await testDb(["u1", "u2", "u3", "u4"]);
     await follow(db, "u1", { slug: "silk", name: "Silk", coverUrl: null });
     await follow(db, "u2", { slug: "silk", name: "Silk", coverUrl: null });
     await addItem("u2", "silk", "desejo", null);
     await addItem("u3", "silk", "desejo", null);
-    await addItem("u3", "outro", "quero", null);
+    await addItem("u4", "silk", "quero", null);
+    await addItem("u3", "outro", "jogando", null);
     const released = vi.fn(async () => [launch("silk", "Silk", "2026-12-23T03:00:00Z")]);
-    expect(await releaseAlerts(db, released, "2026-12-23")).toBe(3);
+    expect(await releaseAlerts(db, released, "2026-12-23")).toBe(4);
     expect(released).toHaveBeenCalledTimes(1);
     const [slugs, from, to] = released.mock.calls[0] as unknown as [string[], number, number];
     expect(slugs.sort()).toEqual(["silk"]);
     expect(new Date(from * 1000).toISOString()).toBe("2026-12-21T03:00:00.000Z");
     expect(new Date(to * 1000).toISOString()).toBe("2026-12-24T02:59:59.000Z");
-    for (const u of ["u1", "u2", "u3"]) {
+    for (const u of ["u1", "u2", "u3", "u4"]) {
       expect(await notices(u)).toEqual([expect.objectContaining({ kind: "lancamento", text: "Silk foi lançado hoje", href: "/jogo/silk" })]);
     }
     expect(await releaseAlerts(db, released, "2026-12-24")).toBe(0);

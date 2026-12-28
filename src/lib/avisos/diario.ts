@@ -56,11 +56,11 @@ export async function targetAlerts(db: Db, today: string): Promise<number> {
   return sent;
 }
 
-/** Lançamentos: avisa quem segue o jogo ou o tem na lista de desejos, no dia em que sai (ou até 2 dias depois). */
+/** Lançamentos: avisa quem segue o jogo ou o tem no Quero jogar (comprado ou não), no dia em que sai (ou até 2 dias depois). */
 export async function releaseAlerts(db: Db, released: ReleasedLookup, today: string): Promise<number> {
   const { rows } = await db.query<{ slug: string; user_id: string }>(
     `select slug, user_id from game_follows
-     union select slug, user_id from list_items where status = 'desejo'`,
+     union select slug, user_id from list_items where status in ('quero', 'desejo')`,
   );
   if (rows.length === 0) return 0;
   const users = new Map<string, string[]>();

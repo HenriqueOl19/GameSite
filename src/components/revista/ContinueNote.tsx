@@ -27,7 +27,7 @@ function progress(item: ListItem, time: number | undefined): string {
   return left >= 3600 ? `${played}, faltam umas ${formatHours(left)} para a história.` : `${played}, está quase no fim.`;
 }
 
-/** O recado do Cris no topo da home: onde a pessoa parou, a promoção da lista de desejos ou as boas-vindas. */
+/** O recado do Cris no topo da home: onde a pessoa parou, a promoção de um jogo que falta comprar ou as boas-vindas. */
 export function ContinueNote() {
   const list = useList();
   const deals = useWishlistDeals();
@@ -76,8 +76,8 @@ export function ContinueNote() {
         {body}
         {dealCount > 0 && (
           <p className="mt-2 border-t-2 border-zinc-800 pt-2 text-sm">
-            Psiu: {dealCount === 1 ? "um jogo da sua lista de desejos entrou" : `${dealCount} jogos da sua lista de desejos entraram`} em promoção.{" "}
-            <Link href="/minha-lista#lista-desejo" className="font-bold text-violet-400 underline underline-offset-2">
+            Psiu: {dealCount === 1 ? "um jogo que você quer comprar entrou" : `${dealCount} jogos que você quer comprar entraram`} em promoção.{" "}
+            <Link href="/minha-lista#lista-vitrine" className="font-bold text-violet-400 underline underline-offset-2">
               Ver
             </Link>
           </p>

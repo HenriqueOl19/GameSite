@@ -28,9 +28,11 @@ describe("lista compartilhada", () => {
     expect(screen.getByRole("button", { name: "Juntar à minha lista" })).toBeInTheDocument();
   });
 
-  it("mostra a lista de desejos", async () => {
-    await renderPage(encodeListLink([{ slug: "hades", status: "desejo" }]));
-    expect(within(screen.getByRole("region", { name: "Lista de desejos (1)" })).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+  it("comprados e não comprados aparecem juntos em Quero jogar", async () => {
+    await renderPage(encodeListLink([{ slug: "hades", status: "desejo" }, { slug: "elden-ring", status: "quero" }]));
+    const quero = screen.getByRole("region", { name: "Quero jogar (2)" });
+    expect(within(quero).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /desejos/ })).toBeNull();
   });
 
   it("link inválido mostra a mensagem", async () => {
