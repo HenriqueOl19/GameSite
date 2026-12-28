@@ -38,6 +38,7 @@ describe("sitemap", () => {
     expect(urls).toContain(`${SITE_URL}/parecidos/hades`);
     expect(urls).not.toContain(`${SITE_URL}/minha-lista`);
     for (const p of ["/sobre", "/match", "/desafio", "/privacidade"]) expect(urls).toContain(`${SITE_URL}${p}`);
+    for (const p of ["pc", "playstation", "xbox", "nintendo", "celular"]) expect(urls).toContain(`${SITE_URL}/plataforma/${p}`);
   });
 
   it("com o IGDB fora do ar, só as páginas fixas e os estilos", async () => {

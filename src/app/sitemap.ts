@@ -3,6 +3,7 @@ import { getAcabaramDeSair, getEmAlta, getEmBreve } from "@/lib/catalog/catalog"
 import { STYLES } from "@/lib/catalog/styles";
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
+import { PLATFORM_PAGES } from "@/lib/plataformas/paginas";
 import { sitemapLists } from "@/lib/listas/dados";
 import { listPath } from "@/lib/listas/slug";
 import { SITE_URL } from "@/lib/site";
@@ -36,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...FIXED.map(({ path, changeFrequency, priority }) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority })),
+    ...PLATFORM_PAGES.map((p) => ({ url: `${SITE_URL}/plataforma/${p.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
     ...STYLES.map((s) => ({ url: `${SITE_URL}/estilo/${s.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/jogo/${slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/parecidos/${slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),

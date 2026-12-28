@@ -182,6 +182,18 @@ export async function getSemprePopulares(limit = 20, now: Date = new Date()): Pr
   return raw.map(mapGameSummary);
 }
 
+/** Os mais bem avaliados de sempre numa plataforma (só jogos com muitas avaliações, para a nota valer). */
+export async function getMelhoresDaPlataforma(family: PlatformFamily, limit = 20, now: Date = new Date()): Promise<GameSummary[]> {
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; ` +
+      `where ${withPlatform(`first_release_date < ${releasedBy(now)} & total_rating_count >= 100`, family)} & ${baseFilters()}; ` +
+      `sort total_rating desc; limit ${limit};`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
 export async function getJogosDoEstilo(
   style: Style,
   sort: StyleSort,
