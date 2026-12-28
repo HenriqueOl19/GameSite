@@ -219,7 +219,15 @@ export default async function GamePage({ params }: Props) {
       <GameExtras extras={game.extras} />
       <GameRow title="Da mesma franquia" games={game.franchiseGames} />
       {game.developer && <GameRow title={`Mais da ${game.developer}`} games={game.studioGames} />}
-      <GameRow title="Se você curtiu este, experimente" games={game.similar} />
+      <GameRow
+        title="Se você curtiu este, experimente"
+        games={game.similar}
+        notice={
+          <Link href={`/parecidos/${game.slug}`} className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
+            Ver todos os jogos parecidos com {game.name}
+          </Link>
+        }
+      />
     </article>
   );
 }

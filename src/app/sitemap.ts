@@ -38,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...FIXED.map(({ path, changeFrequency, priority }) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority })),
     ...STYLES.map((s) => ({ url: `${SITE_URL}/estilo/${s.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/jogo/${slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...[...slugs].map((slug) => ({ url: `${SITE_URL}/parecidos/${slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...community.map((l) => ({ url: `${SITE_URL}${listPath(l.id, l.title)}`, lastModified: new Date(l.updatedAt), changeFrequency: "weekly" as const, priority: 0.6 })),
   ];
 }

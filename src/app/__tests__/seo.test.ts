@@ -35,6 +35,7 @@ describe("sitemap", () => {
     expect(urls).toContain(`${SITE_URL}/estilo/${STYLES[0].slug}`);
     expect(urls.filter((u) => u === `${SITE_URL}/jogo/hades`)).toHaveLength(1);
     expect(urls).toContain(`${SITE_URL}/jogo/futuro`);
+    expect(urls).toContain(`${SITE_URL}/parecidos/hades`);
     expect(urls).not.toContain(`${SITE_URL}/minha-lista`);
     for (const p of ["/sobre", "/match", "/desafio", "/privacidade"]) expect(urls).toContain(`${SITE_URL}${p}`);
   });
