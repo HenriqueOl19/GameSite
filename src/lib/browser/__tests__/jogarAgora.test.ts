@@ -46,6 +46,12 @@ describe("O que jogar agora", () => {
     expect(r[1].reasons).toContain("Você pausou no meio");
   });
 
+  it("jogo não lançado não é sugerido", () => {
+    const soon = item({ year: 2031, releaseDate: Date.UTC(2031, 0, 1) });
+    const ok = item({});
+    expect(suggestNow([soon, ok], {}, "sem-pressa", "qualquer", NOW).map((s) => s.item.slug)).toEqual([ok.slug]);
+  });
+
   it("clima filtra pelos estilos", () => {
     const rpg = item({ genres: ["RPG", "Aventura"] });
     const puzzle = item({ genres: ["Quebra-cabeça"] });

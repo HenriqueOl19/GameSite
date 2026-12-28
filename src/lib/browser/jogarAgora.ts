@@ -1,4 +1,5 @@
 import { isEndless } from "@/lib/catalog/ficha";
+import { isUnreleased } from "@/lib/catalog/lancamento";
 import { backlogOrder, type ListItem } from "./lista";
 
 export type TimeChoice = "hoje" | "fim-de-semana" | "sem-pressa";
@@ -35,6 +36,8 @@ export function suggestNow(items: ListItem[], times: Record<number, number>, tim
   const firstInQueue = queue[0]?.slug;
   const out: Suggestion[] = [];
   for (const i of [...playing, ...paused, ...queue]) {
+    // Ainda não saiu: não dá para jogar agora.
+    if (isUnreleased(i, now)) continue;
     if (!fitsMood(i)) continue;
     const secs = times[i.id];
     const known = typeof secs === "number" && secs > 0 && !isEndless(secs);

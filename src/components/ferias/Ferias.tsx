@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnreleased } from "@/lib/catalog/lancamento";
 import Image from "next/image";
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -35,7 +36,8 @@ export function Ferias() {
   const byNewest = (a: { addedAt: number }, b: { addedAt: number }) => b.addedAt - a.addedAt;
   // Já começados: os que está jogando, depois os pausados.
   const playing = [...all.filter((i) => i.status === "jogando").sort(byNewest), ...all.filter((i) => i.status === "pausado").sort(byNewest)];
-  const queue = backlogOrder(all.filter((i) => i.status === "quero"));
+  // Jogo que ainda não saiu não entra no plano das férias.
+  const queue = backlogOrder(all.filter((i) => i.status === "quero" && !isUnreleased(i)));
   const ordered = [...(withPlaying ? playing : []), ...queue];
   const times = useTimesToBeatLoaded(ordered.map((i) => i.id));
 

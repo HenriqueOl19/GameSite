@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnreleased } from "@/lib/catalog/lancamento";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -45,7 +46,8 @@ export function Duelo() {
   const [played, setPlayed] = useState<{ key: string; duel: Duel } | null>(null);
   const [moved, setMoved] = useState<string | null>(null);
 
-  const items = Object.values(list ?? {}).filter((i) => i.status === (mode === "zerados" ? "zerei" : "quero"));
+  // Na fila, jogo que ainda não saiu não entra: não dá para jogá-lo agora.
+  const items = Object.values(list ?? {}).filter((i) => (mode === "zerados" ? i.status === "zerei" : i.status === "quero" && !isUnreleased(i)));
   const byslug = new Map(items.map((i) => [i.slug, i]));
   const poolKey = items.map((i) => i.slug).sort().join(",");
   const startKey = `${mode}|${poolKey}|${restart}`;

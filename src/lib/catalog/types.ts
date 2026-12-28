@@ -47,6 +47,8 @@ export type GameSummary = {
   rating: number | null;
   genres: string[];
   platformFamilies: PlatformFamily[];
+  /** Data de lançamento (ms). `null`: o IGDB ainda não tem data. Ausente: item salvo antes deste campo. */
+  releaseDate?: number | null;
 };
 
 export type GameDetail = GameSummary & {

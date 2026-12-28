@@ -34,6 +34,12 @@ describe("CardActions", () => {
     expect(listStore.get()?.["elden-ring"]?.status).toBe("jogando");
   });
 
+  it("jogo não lançado: tem o coração, mas não o troféu", () => {
+    render(<CardActions game={{ ...ELDEN, year: 2031, releaseDate: Date.UTC(2031, 0, 1) }} />);
+    expect(screen.getByRole("button", { name: "Salvar Elden Ring na lista" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /como zerado/ })).not.toBeInTheDocument();
+  });
+
   it("sem o coração, também sem o zerei", () => {
     render(<CardActions game={ELDEN} showSave={false} />);
     expect(screen.queryByRole("button", { name: "Marcar Elden Ring como zerado" })).not.toBeInTheDocument();
