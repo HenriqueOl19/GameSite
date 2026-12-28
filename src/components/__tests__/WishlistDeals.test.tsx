@@ -67,7 +67,7 @@ describe("aviso de promoção da lista de desejos", () => {
     render(<WishlistDealsBanner />);
     const banner = await screen.findByRole("status");
     expect(banner).toHaveTextContent("1 jogo da sua lista de desejos está em promoção.");
-    expect(within(banner).getByRole("link", { name: "Ver promoções da lista de desejos" })).toHaveAttribute("href", "/minha-lista#lista-desejo");
+    expect(within(banner).getByRole("link", { name: "Ver promoções no Quero jogar" })).toHaveAttribute("href", "/minha-lista#lista-vitrine");
     expect(f.mock.calls.map((c) => c[0])).not.toContain("/api/precos?jogo=d1-zelda");
   });
 
@@ -126,7 +126,7 @@ describe("aviso de promoção da lista de desejos", () => {
     stubPrices({ "d5-hades": [price("steam", "Steam", 7497, 29990)] });
     save("d5-hades", "desejo");
     render(<MyList />);
-    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    const desejos = screen.getByRole("region", { name: "Na vitrine" });
     await waitFor(() => expect(within(desejos).getByText("-75%")).toBeInTheDocument());
     expect(desejos).toHaveTextContent(/R\$\s74,97 na Steam/);
   });
@@ -137,7 +137,7 @@ describe("aviso de promoção da lista de desejos", () => {
     save("t2-celeste", "desejo");
     save("t3-x", "desejo");
     render(<MyList />);
-    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    const desejos = screen.getByRole("region", { name: "Na vitrine" });
     await waitFor(() => expect(desejos).toHaveTextContent(/Comprar tudo hoje: R\$\s111,96, na loja mais barata de cada jogo\./));
     expect(desejos).toHaveTextContent(/Economia de R\$\s224,93 com as promoções\./);
     expect(desejos).toHaveTextContent("1 jogo sem preço fica de fora.");
@@ -152,7 +152,7 @@ describe("aviso de promoção da lista de desejos", () => {
     saveToList({ ...game("q1"), id: 7 }, "quero");
     saveToList({ ...game("q2"), id: 8 }, "quero");
     render(<MyList />);
-    const fila = screen.getByRole("region", { name: "Quero jogar" });
+    const fila = screen.getByRole("region", { name: "Na estante" });
     await waitFor(() => expect(fila).toHaveTextContent("Sua fila leva cerca de 60 h para zerar, umas 5 semanas jogando 2 h por dia."));
   });
 
@@ -160,7 +160,7 @@ describe("aviso de promoção da lista de desejos", () => {
     stubPrices({ "d7-hades": [price("steam", "Steam", 29990, 29990)] });
     save("d7-hades", "desejo");
     render(<MyList />);
-    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    const desejos = screen.getByRole("region", { name: "Na vitrine" });
     await waitFor(() => expect(desejos).toHaveTextContent(/Hoje: R\$\s299,90 na Steam/));
     const field = within(desejos).getByRole("textbox", { name: "Avisar abaixo de (R$) para D7-HADES" });
     fireEvent.change(field, { target: { value: "300" } });

@@ -145,7 +145,7 @@ describe("lista de desejos", () => {
     saveToList(g(1, "hades", "Hades"), "desejo");
     saveToList(g(2, "celeste", "Celeste"), "desejo");
     render(<MyList />);
-    const desejos = await screen.findByRole("region", { name: "Lista de desejos" });
+    const desejos = await screen.findByRole("region", { name: "Na vitrine" });
     expect(await within(desejos).findByText("Menor preço em 90 dias")).toBeInTheDocument();
     expect(within(desejos).getAllByText("Menor preço em 90 dias")).toHaveLength(1);
     expect(fetchMock.mock.calls.some(([u]) => String(u).startsWith("/api/precos/minimos?jogos="))).toBe(true);
