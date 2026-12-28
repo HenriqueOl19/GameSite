@@ -30,6 +30,16 @@ describe("/em-alta", () => {
     expect(screen.getByRole("link", { name: /^3º lugar: Jogo 3/ })).toBeInTheDocument();
   });
 
+  it("só as 2 primeiras capas têm prioridade de carregamento", async () => {
+    const comCapa = (id: number) => ({ ...game(id), coverUrl: `https://images.igdb.com/igdb/image/upload/t_cover_big/c${id}.jpg` });
+    getEmAlta.mockResolvedValue([comCapa(1), comCapa(2), comCapa(3), comCapa(4)]);
+    const { container } = render(await Page({ searchParams: Promise.resolve({}) }));
+    const imgs = Array.from(container.querySelectorAll("ol img"));
+    expect(imgs).toHaveLength(4);
+    expect(imgs.map((img) => img.getAttribute("fetchpriority"))).toEqual(["high", "high", null, null]);
+    expect(imgs.map((img) => img.getAttribute("loading"))).toEqual(["eager", "eager", "lazy", "lazy"]);
+  });
+
   it("se o IGDB falhar, cai na página de erro", async () => {
     getEmAlta.mockRejectedValue(new Error("fora do ar"));
     await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow();

@@ -29,7 +29,7 @@ export default async function EmAltaPage({ searchParams }: Props) {
       <ol className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
         {games.map((game, i) => (
           <li key={game.id}>
-            <GameCard game={game} rank={i + 1} eager={i < 4} />
+            <GameCard game={game} rank={i + 1} eager={i < 2} />
           </li>
         ))}
       </ol>
