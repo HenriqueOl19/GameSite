@@ -72,7 +72,10 @@ describe("GameCard premium", () => {
   it("com rank mostra o número decorativo e anuncia a posição no link", () => {
     render(<GameCard game={ELDEN} rank={3} />);
     expect(screen.getByText("3")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByRole("link").getAttribute("aria-label")).toMatch(/^3º lugar:/);
+    const link = screen.getByRole("link");
+    // Sem aria-label: o nome vem do próprio conteúdo, então inclui o texto visível (WCAG 2.5.3).
+    expect(link).not.toHaveAttribute("aria-label");
+    expect(link).toHaveAccessibleName(/^3º lugar: Elden Ring/);
   });
 
   it("o número fica numa coluna própria ao lado da capa (grade), para 1 ou 2 dígitos", () => {
@@ -99,7 +102,7 @@ describe("GameCard premium", () => {
   it("no Top 10 o nome acessível também anuncia as plataformas", () => {
     const g = { id: 1, slug: "x", name: "X", coverUrl: null, year: null, rating: null, genres: [], platformFamilies: [] };
     render(<GameCard game={{ ...g, platformFamilies: ["pc", "playstation"] }} rank={3} />);
-    expect(screen.getByRole("link", { name: "3º lugar: X. Disponível em: PC, PlayStation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^3º lugar: X.*Disponível em: PC, PlayStation/ })).toBeInTheDocument();
   });
 
   it("o número do ranking avança um pouco sobre a capa, na frente dela e sem contorno", () => {
