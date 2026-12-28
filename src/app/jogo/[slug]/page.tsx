@@ -105,8 +105,8 @@ export default async function GamePage({ params }: Props) {
       {/* Abertura de matéria: a arte do jogo nítida, de ponta a ponta do conteúdo. */}
       {heroArt && (
         <figure data-hero className="relative mt-6 h-52 overflow-hidden border-2 border-zinc-800 bg-zinc-900 shadow-[4px_4px_0_0_#0d1230] sm:h-80 lg:h-[24rem]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroArt} alt="" className="h-full w-full object-cover" />
+          {/* A arte é o maior elemento da página: carrega primeiro, no tamanho da tela. */}
+          <Image src={heroArt} alt="" fill sizes="(max-width: 1152px) 100vw, 1152px" preload fetchPriority="high" className="object-cover" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent" />
         </figure>
       )}
@@ -117,7 +117,7 @@ export default async function GamePage({ params }: Props) {
           <span aria-hidden="true" className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-cyan-400" />
           <div className="relative aspect-[3/4] overflow-hidden border-2 border-zinc-950 bg-zinc-800">
             {game.coverUrl ? (
-              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="192px" className="object-cover" priority />
+              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="192px" className="object-cover" preload />
             ) : (
               <div className="flex h-full items-end p-3 text-sm text-zinc-300">{game.name}</div>
             )}

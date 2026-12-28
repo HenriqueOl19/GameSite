@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preconnect } from "react-dom";
 import { Atkinson_Hyperlegible, Pixelify_Sans } from "next/font/google";
 import { AccountSync } from "@/components/AccountSync";
 import { LoginErrorToast } from "@/components/LoginErrorToast";
@@ -39,6 +40,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Quase toda página mostra capas do IGDB: abrir a conexão já no começo poupa uns 300 ms.
+  preconnect("https://images.igdb.com");
   return (
     <html lang="pt-BR" className={`${atkinson.variable} ${pixelify.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip text-zinc-100">

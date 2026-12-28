@@ -9,7 +9,7 @@ import { RESULT_AT } from "@/lib/match/motor";
 import { EMPTY_GOSTO } from "@/lib/perfil/gosto";
 import { MatchDeck } from "../match/MatchDeck";
 
-vi.mock("@/lib/browser/nuvem", () => ({ cloud: { saveItem: vi.fn(), removeItem: vi.fn() } }));
+vi.mock("@/lib/browser/nuvem", () => ({ cloud: { saveItem: vi.fn(), removeItem: vi.fn(), saveTaste: vi.fn() } }));
 
 const g = (i: number, genres = ["RPG"]): GameSummary => ({ id: i, slug: `j${i}`, name: `Jogo ${i}`, coverUrl: null, year: 2020, rating: 99 - i, genres, platformFamilies: [] });
 const DECK = Array.from({ length: 30 }, (_, i) => g(i + 1));

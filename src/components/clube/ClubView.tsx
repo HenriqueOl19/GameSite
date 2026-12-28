@@ -48,7 +48,7 @@ export function ClubView({ page, hours }: { page: ClubPage; hours: number | null
     <div className="mt-6 space-y-8">
       <section aria-labelledby="clube-jogo" className={`${panel} flex flex-col gap-5 sm:flex-row`}>
         <Link href={`/jogo/${g.slug}`} className="relative block aspect-[3/4] w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-800">
-          {g.coverUrl ? <Image src={g.coverUrl} alt={g.name} fill sizes="160px" className="object-cover" priority /> : <span className="flex h-full items-end p-3 text-sm">{g.name}</span>}
+          {g.coverUrl ? <Image src={g.coverUrl} alt={g.name} fill sizes="160px" className="object-cover" preload /> : <span className="flex h-full items-end p-3 text-sm">{g.name}</span>}
         </Link>
         <div className="min-w-0 flex-1">
           <h2 id="clube-jogo" className="font-menu text-2xl font-semibold text-white sm:text-3xl">
