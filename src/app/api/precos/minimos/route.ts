@@ -1,8 +1,9 @@
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
 import { lowestNowFor, saoPauloDay } from "@/lib/precos/historico";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 
 /** Dos jogos pedidos (?jogos=a,b,c), os que estão no menor preço dos últimos 90 dias. */
 export async function GET(request: Request) {

@@ -1,8 +1,9 @@
 import { removeItemDb, saveItemDb } from "@/lib/conta/dados";
 import { parseContaItem } from "@/lib/conta/itens";
 import { json, noContent, readJson, withUser } from "@/lib/conta/rota";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 
 /** Salva (ou troca a situação/preço-alvo de) um jogo da lista. */
 export async function PUT(request: Request) {

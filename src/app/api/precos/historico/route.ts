@@ -1,8 +1,9 @@
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
 import { getHistory, saoPauloDay, summarize } from "@/lib/precos/historico";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 const EMPTY = { since: null, points: [], summary: null };
 
 /** Histórico de preços do jogo nos últimos 90 dias (?jogo=slug), com o resumo. A CDN guarda por 1 hora. */

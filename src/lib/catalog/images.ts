@@ -8,3 +8,9 @@ export function igdbImageUrl(imageId: string, size: ImageSize): string {
 export function resizeIgdbUrl(url: string, size: ImageSize): string {
   return url.replace(/(images\.igdb\.com\/igdb\/image\/upload\/)t_[a-z0-9_]+\//, `$1t_${size}/`);
 }
+
+/** Como resizeIgdbUrl, mas pedindo a versão WebP (bem mais leve) que o IGDB também serve. */
+export function igdbWebp(url: string, size: ImageSize): string {
+  const resized = resizeIgdbUrl(url, size);
+  return resized === url && !/images\.igdb\.com\//.test(url) ? url : resized.replace(/\.(?:jpe?g|png)$/, ".webp");
+}

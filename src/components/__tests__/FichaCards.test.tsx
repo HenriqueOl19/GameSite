@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { FichaCards } from "../FichaCards";
+import { ClassIndBadge, FichaCards } from "../FichaCards";
 import type { PortugueseSupport, TimeToBeat } from "@/lib/catalog/types";
 
 const PT_BR: PortugueseSupport = { kind: "pt-BR", interface: true, subtitles: true, audio: false };
@@ -87,5 +87,20 @@ describe("FichaCards", () => {
     expect(within(section("Jogar com amigos")).getByText("Cooperativo online até 4 jogadores")).toBeInTheDocument();
     rerender(<FichaCards portuguese={{ kind: "none" }} classInd={null} timeToBeat={null} gameModes={[]} friends={null} />);
     expect(screen.queryByText("Jogar com amigos")).not.toBeInTheDocument();
+  });
+});
+
+describe("selo da classificação indicativa", () => {
+  // Contraste WCAG (texto grande e em negrito pede pelo menos 3:1).
+  const lum = (hex: string) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const rgbToHex = (rgb: string) => "#" + (rgb.match(/\d+/g) ?? []).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, "0")).join("");
+  it.each(["L", "10", "12", "14", "16", "18"] as const)("%s tem contraste de pelo menos 3:1", (rating) => {
+    const { container } = render(<ClassIndBadge rating={rating} />);
+    const el = container.querySelector("span") as HTMLElement;
+    const [a, b] = [lum(rgbToHex(el.style.color)), lum(rgbToHex(el.style.backgroundColor))].sort((x, y) => y - x);
+    expect((a + 0.05) / (b + 0.05)).toBeGreaterThanOrEqual(3);
   });
 });

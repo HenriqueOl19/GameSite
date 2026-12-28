@@ -1,8 +1,9 @@
 import { gostoDosJogos, sortearJogo, type Taste } from "@/lib/catalog/catalog";
 import { filtersToParams, parseFilters } from "@/lib/catalog/filtros";
 import { CONSOLES_COOKIE, parseConsolesCookie } from "@/lib/plataformas/consoles";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 /** Quantos jogos salvos/vistos entram no gosto. */
 const MAX_TASTE = 24;
 

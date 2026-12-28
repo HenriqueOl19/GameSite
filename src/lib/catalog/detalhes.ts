@@ -1,6 +1,7 @@
 // Funções puras que transformam campos crus do IGDB nos dados da página do jogo.
 // Os valores (tipos de site, formatos de data, perspectivas) foram conferidos no IGDB em 2026-12-21.
 import { isAdult, mapGameSummary } from "./mappers";
+import { GAME_SLUG } from "./slug";
 import type {
   GameExtras,
   GameSummary,
@@ -259,7 +260,7 @@ export function mapSeriesPage(raw: unknown): { slug: string; name: string } | nu
     const s = list(raw, key)[0];
     const slug = typeof s?.slug === "string" ? s.slug : "";
     const name = typeof s?.name === "string" ? s.name : "";
-    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && name) return { slug, name };
+    if (GAME_SLUG.test(slug) && name) return { slug, name };
   }
   return null;
 }

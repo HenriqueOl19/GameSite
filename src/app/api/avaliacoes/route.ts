@@ -15,8 +15,9 @@ import {
 } from "@/lib/avaliacoes/dados";
 import { checkRules } from "@/lib/moderacao/regras";
 import { ModerationUnavailable, moderate, moderationEnabled } from "@/lib/moderacao/openai";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 const validSlug = (s: unknown): s is string => typeof s === "string" && SLUG.test(s) && s.length <= 120;
 const EMPTY = { enabled: false, average: null, count: 0, reviews: [], next: null, me: null };
 

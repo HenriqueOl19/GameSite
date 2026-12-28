@@ -1,6 +1,7 @@
 import { parseGameSummary } from "@/lib/browser/gameSummary";
 import type { GameSummary } from "@/lib/catalog/types";
 import { isRecord } from "@/lib/isRecord";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
 /** Situações da Minha lista (as mesmas de lib/browser/lista.ts). */
 export const CONTA_STATUSES = ["quero", "jogando", "pausado", "desejo", "zerei"] as const;
@@ -11,7 +12,7 @@ export type ContaDados = { lista: ContaItem[]; vistos: ContaVisto[] };
 
 export const MAX_CONTA_LISTA = 1000;
 export const MAX_CONTA_VISTOS = 12;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 const MAX_TARGET = 9_999_999;
 
 /** O resumo do jogo que veio do navegador, limpo: capa só do IGDB, textos com tamanho limitado. */

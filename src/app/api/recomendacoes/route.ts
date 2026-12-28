@@ -2,8 +2,9 @@ import { getRecomendados, gostoDosJogos } from "@/lib/catalog/catalog";
 import { STYLES } from "@/lib/catalog/styles";
 import { isRecord } from "@/lib/isRecord";
 import { likedGenreIds } from "@/lib/perfil/sugestoes";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 const MAX_SLUGS = 300;
 const PER_STYLE = 12;
 const MAX_GAMES = 12;
