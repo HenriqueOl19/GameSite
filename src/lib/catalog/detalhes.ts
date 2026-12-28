@@ -253,6 +253,17 @@ export function mapSeries(raw: unknown): SeriesRef | null {
   return collection !== null ? { kind: "collection", id: collection } : null;
 }
 
+/** Para a página /franquia/[slug]: a coleção (série principal), senão a franquia. */
+export function mapSeriesPage(raw: unknown): { slug: string; name: string } | null {
+  for (const key of ["collections", "franchises"]) {
+    const s = list(raw, key)[0];
+    const slug = typeof s?.slug === "string" ? s.slug : "";
+    const name = typeof s?.name === "string" ? s.name : "";
+    if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && name) return { slug, name };
+  }
+  return null;
+}
+
 export function mapDeveloperId(raw: unknown): number | null {
   const dev = list(raw, "involved_companies").find((c) => c.developer === true);
   return num((dev?.company as Raw | undefined)?.id);

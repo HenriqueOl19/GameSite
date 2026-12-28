@@ -31,6 +31,8 @@ import {
   getBaralhoMatch,
   getParecidos,
   getMelhoresDaPlataforma,
+  getFranquia,
+  getMelhoresDoAno,
 } from "../catalog";
 import type { Style } from "../types";
 import { parseFilters } from "../filtros";
@@ -844,7 +846,9 @@ describe("getCooperativos", () => {
 });
 
 describe("getMelhoresDaPlataforma", () => {
-  beforeEach(() => igdbQuery.mockReset());
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
 
   it("mais bem avaliados da plataforma, já lançados e com muitas avaliações", async () => {
     igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A" }, { id: 2, slug: "", name: "Sem slug" }]);
@@ -855,6 +859,81 @@ describe("getMelhoresDaPlataforma", () => {
     expect(body).toMatch(/first_release_date < \d+/);
     expect(body).toContain("sort total_rating desc");
     expect(body).toContain("limit 12");
+    expect(games.map((g) => g.slug)).toEqual(["a"]);
+  });
+});
+
+describe("getFranquia", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  const ts = (y: number) => Date.UTC(y, 0, 1) / 1000;
+
+  it("procura primeiro a coleção pelo slug e separa os principais (10+ avaliações) dos outros, em ordem de lançamento", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => {
+      if (endpoint === "collections") return [{ id: 7, name: "The Legend of Zelda", slug: "the-legend-of-zelda" }];
+      if (endpoint === "games")
+        return [
+          { id: 1, slug: "zelda", name: "The Legend of Zelda", first_release_date: ts(1986), total_rating_count: 300 },
+          { id: 2, slug: "bs-zelda", name: "BS Zelda", first_release_date: ts(1995), total_rating_count: 3 },
+          { id: 3, slug: "totk", name: "Tears of the Kingdom", first_release_date: ts(2023), total_rating_count: 500 },
+          { id: 4, slug: "", name: "Sem slug", first_release_date: ts(2000), total_rating_count: 50 },
+        ];
+      return [];
+    });
+    const f = await getFranquia("the-legend-of-zelda", NOW);
+    expect(igdbQuery.mock.calls[0][1]).toContain('where slug = "the-legend-of-zelda"');
+    const g = bodyFor("games");
+    expect(g).toContain("collections = (7)");
+    expect(g).toContain("sort first_release_date asc");
+    expect(f).toMatchObject({ name: "The Legend of Zelda", slug: "the-legend-of-zelda" });
+    expect(f!.main.map((x) => x.slug)).toEqual(["zelda", "totk"]);
+    expect(f!.others.map((x) => x.slug)).toEqual(["bs-zelda"]);
+  });
+
+  it("sem coleção com esse slug (ou sem jogos nela), usa a franquia", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string, body: string) => {
+      if (endpoint === "collections") return [];
+      if (endpoint === "franchises") return [{ id: 9, name: "Call of Duty", slug: "call-of-duty" }];
+      if (endpoint === "games" && body.includes("franchises = (9)")) return [{ id: 1, slug: "cod", name: "Call of Duty", first_release_date: ts(2003), total_rating_count: 99 }];
+      return [];
+    });
+    const f = await getFranquia("call-of-duty", NOW);
+    expect(f?.main.map((x) => x.slug)).toEqual(["cod"]);
+  });
+
+  it("jogo que ainda não saiu entra nos principais mesmo sem avaliações", async () => {
+    igdbQuery.mockImplementation(async (endpoint: string) => {
+      if (endpoint === "collections") return [{ id: 7, name: "X", slug: "x" }];
+      return [{ id: 1, slug: "novo", name: "Novo", first_release_date: ts(2028), total_rating_count: 0 }];
+    });
+    expect((await getFranquia("x", NOW))?.main.map((g) => g.slug)).toEqual(["novo"]);
+  });
+
+  it("slug inválido ou desconhecido: null, sem consultar jogos", async () => {
+    igdbQuery.mockResolvedValue([]);
+    expect(await getFranquia("x\" & id = 1", NOW)).toBeNull();
+    expect(igdbQuery).not.toHaveBeenCalled();
+    expect(await getFranquia("nao-existe", NOW)).toBeNull();
+    expect(bodiesFor("games")).toEqual([]);
+  });
+});
+
+describe("getMelhoresDoAno", () => {
+  beforeEach(() => {
+    igdbQuery.mockReset();
+  });
+
+  it("lançados no ano (UTC), com avaliações suficientes, pela nota", async () => {
+    igdbQuery.mockResolvedValue([{ id: 1, slug: "a", name: "A" }]);
+    const games = await getMelhoresDoAno(2025, 50);
+    const body = bodyFor("games");
+    expect(body).toContain(`first_release_date >= ${Date.UTC(2025, 0, 1) / 1000}`);
+    expect(body).toContain(`first_release_date < ${Date.UTC(2026, 0, 1) / 1000}`);
+    expect(body).toContain("total_rating_count >= 50");
+    expect(body).toContain("sort total_rating desc");
+    expect(body).toContain("limit 50");
     expect(games.map((g) => g.slug)).toEqual(["a"]);
   });
 });

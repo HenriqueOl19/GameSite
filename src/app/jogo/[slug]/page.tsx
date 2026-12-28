@@ -217,7 +217,17 @@ export default async function GamePage({ params }: Props) {
       <GameLists slug={game.slug} gameName={game.name} />
 
       <GameExtras extras={game.extras} />
-      <GameRow title="Da mesma franquia" games={game.franchiseGames} />
+      <GameRow
+        title="Da mesma franquia"
+        games={game.franchiseGames}
+        notice={
+          game.seriesPage && (
+            <Link href={`/franquia/${game.seriesPage.slug}`} className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
+              Ver todos os jogos de {game.seriesPage.name} em ordem de lançamento
+            </Link>
+          )
+        }
+      />
       {game.developer && <GameRow title={`Mais da ${game.developer}`} games={game.studioGames} />}
       <GameRow
         title="Se você curtiu este, experimente"

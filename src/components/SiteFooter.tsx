@@ -10,6 +10,8 @@ const GROUPS: { title: string; links: { href: string; label: string }[] }[] = [
       { href: "/lancamentos/calendario", label: "Calendário" },
       { href: "/promocoes", label: "Promoções" },
       { href: "/estilos", label: "Estilos" },
+      { href: "/franquias", label: "Franquias" },
+      { href: "/melhores", label: "Melhores do ano" },
     ],
   },
   {

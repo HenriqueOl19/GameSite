@@ -73,6 +73,8 @@ export type GameDetail = GameSummary & {
   videos: GameVideo[];
   extras: GameExtras;
   series: SeriesRef | null;
+  /** Para o link "todos os jogos da série" (/franquia/[slug]). */
+  seriesPage: { slug: string; name: string } | null;
   developerId: number | null;
   franchiseGames: GameSummary[];
   studioGames: GameSummary[];

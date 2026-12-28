@@ -39,6 +39,8 @@ describe("sitemap", () => {
     expect(urls).not.toContain(`${SITE_URL}/minha-lista`);
     for (const p of ["/sobre", "/match", "/desafio", "/privacidade"]) expect(urls).toContain(`${SITE_URL}${p}`);
     for (const p of ["pc", "playstation", "xbox", "nintendo", "celular"]) expect(urls).toContain(`${SITE_URL}/plataforma/${p}`);
+    for (const p of ["/franquias", "/franquia/the-legend-of-zelda", "/melhores", "/melhores/1990", `/melhores/${new Date().getUTCFullYear()}`]) expect(urls).toContain(`${SITE_URL}${p}`);
+    expect(urls).not.toContain(`${SITE_URL}/melhores/1989`);
   });
 
   it("com o IGDB fora do ar, só as páginas fixas e os estilos", async () => {

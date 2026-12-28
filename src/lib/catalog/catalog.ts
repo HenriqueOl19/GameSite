@@ -194,6 +194,63 @@ export async function getMelhoresDaPlataforma(family: PlatformFamily, limit = 20
   return raw.map(mapGameSummary).filter((g) => g.slug !== "");
 }
 
+export type Franquia = { name: string; slug: string; main: GameSummary[]; others: GameSummary[] };
+
+/** Avaliações mínimas para um jogo contar como "principal" da franquia (tira relançamentos obscuros e brindes). */
+const FRANCHISE_MAIN_MIN_RATINGS = 10;
+const SERIES_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Os jogos de uma série em ordem de lançamento. Procura a coleção do IGDB (a série principal) pelo slug;
+ * sem ela (ou sem jogos), a franquia (mais ampla). Principais: 10+ avaliações ou ainda não lançados.
+ */
+export async function getFranquia(slug: string, now: Date = new Date()): Promise<Franquia | null> {
+  if (!SERIES_SLUG.test(slug) || slug.length > 120) return null;
+  for (const [endpoint, field] of [["collections", "collections"], ["franchises", "franchises"]] as const) {
+    const [series] = await igdbQuery<{ id?: number; name?: string; slug?: string }>(
+      endpoint,
+      `fields id,name,slug; where slug = "${slug}"; limit 1;`,
+      { revalidate: REVALIDATE.game },
+    );
+    if (typeof series?.id !== "number" || !series.name) continue;
+    const raw = await igdbQuery<{ first_release_date?: number; total_rating_count?: number }>(
+      "games",
+      `fields ${GAME_SUMMARY_FIELDS},total_rating_count; where ${field} = (${series.id}) & ${baseFilters()}; ` +
+        `sort first_release_date asc; limit ${MAX_LIMIT};`,
+      { revalidate: REVALIDATE.game },
+    );
+    const nowS = Math.floor(now.getTime() / 1000);
+    const main: GameSummary[] = [];
+    const others: GameSummary[] = [];
+    for (const r of raw) {
+      const g = mapGameSummary(r);
+      if (g.slug === "") continue;
+      const upcoming = typeof r.first_release_date === "number" && r.first_release_date > nowS;
+      ((r.total_rating_count ?? 0) >= FRANCHISE_MAIN_MIN_RATINGS || upcoming ? main : others).push(g);
+    }
+    if (main.length + others.length === 0) continue;
+    return { name: series.name, slug: series.slug ?? slug, main, others };
+  }
+  return null;
+}
+
+/** Avaliações mínimas no ranking do ano: com menos, jogos quase desconhecidos com nota 95+ tomam o topo. */
+const BEST_OF_YEAR_MIN_RATINGS = 50;
+
+/** Os mais bem avaliados lançados num ano (datas do IGDB em UTC), com avaliações suficientes para a nota valer. */
+export async function getMelhoresDoAno(year: number, limit = 50): Promise<GameSummary[]> {
+  const start = Date.UTC(year, 0, 1) / 1000;
+  const end = Date.UTC(year + 1, 0, 1) / 1000;
+  const raw = await igdbQuery<unknown>(
+    "games",
+    `fields ${GAME_SUMMARY_FIELDS}; ` +
+      `where first_release_date >= ${start} & first_release_date < ${end} & total_rating_count >= ${BEST_OF_YEAR_MIN_RATINGS} & ${baseFilters()}; ` +
+      `sort total_rating desc; limit ${limit};`,
+    { revalidate: REVALIDATE.ranking },
+  );
+  return raw.map(mapGameSummary).filter((g) => g.slug !== "");
+}
+
 export async function getJogosDoEstilo(
   style: Style,
   sort: StyleSort,

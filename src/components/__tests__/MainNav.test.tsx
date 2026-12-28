@@ -33,7 +33,7 @@ describe("MainNav", () => {
     fireEvent.click(button);
     const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
     const links = within(panel).getAllByRole("link");
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/em-alta", "/lancamentos", "/promocoes", "/desafio", "/match", "/surpresa", "/busca"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/em-alta", "/lancamentos", "/promocoes", "/melhores", "/franquias", "/desafio", "/match", "/surpresa", "/busca"]);
     expect(within(panel).getByText("O que mais estão jogando agora")).toBeInTheDocument();
   });
 
