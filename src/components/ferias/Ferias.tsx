@@ -32,7 +32,9 @@ export function Ferias() {
   const id = useId();
 
   const all = Object.values(list ?? {});
-  const playing = all.filter((i) => i.status === "jogando").sort((a, b) => b.addedAt - a.addedAt);
+  const byNewest = (a: { addedAt: number }, b: { addedAt: number }) => b.addedAt - a.addedAt;
+  // Já começados: os que está jogando, depois os pausados.
+  const playing = [...all.filter((i) => i.status === "jogando").sort(byNewest), ...all.filter((i) => i.status === "pausado").sort(byNewest)];
   const queue = backlogOrder(all.filter((i) => i.status === "quero"));
   const ordered = [...(withPlaying ? playing : []), ...queue];
   const times = useTimesToBeatLoaded(ordered.map((i) => i.id));
@@ -54,7 +56,7 @@ export function Ferias() {
     slug: i.slug,
     name: i.name,
     coverUrl: i.coverUrl,
-    seconds: remainingSeconds(times?.[i.id] ?? null, i.status === "jogando" ? i.steamMinutes : undefined),
+    seconds: remainingSeconds(times?.[i.id] ?? null, i.status !== "quero" ? i.steamMinutes : undefined),
   }));
   const plan = times ? planVacation(items, safeDays, hours) : null;
   const leftoverHours = plan ? Math.floor(plan.leftover / 3600) : 0;
@@ -93,7 +95,7 @@ export function Ferias() {
         {playing.length > 0 && (
           <label className="flex items-center gap-2 text-sm text-zinc-300 sm:col-span-2">
             <input type="checkbox" checked={withPlaying} onChange={(e) => setWithPlaying(e.target.checked)} className="h-4 w-4 accent-cyan-300" />
-            Começar pelos jogos que estou jogando
+            Começar pelos jogos que estou jogando ou pausei
           </label>
         )}
       </form>

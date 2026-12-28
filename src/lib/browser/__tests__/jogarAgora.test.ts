@@ -37,6 +37,15 @@ describe("O que jogar agora", () => {
     expect(suggestNow([short], times, "hoje", "qualquer", NOW)[0].reasons).toContain("~3 h para zerar");
   });
 
+  it("pausados vêm depois de Jogando e antes da fila, sem filtro de tempo", () => {
+    const q = item({});
+    const p = item({ status: "pausado" });
+    const j = item({ status: "jogando" });
+    const r = suggestNow([q, p, j], { [p.id]: 80 * H, [q.id]: 2 * H }, "hoje", "qualquer", NOW);
+    expect(r.map((s) => s.item.slug)).toEqual([j.slug, p.slug, q.slug]);
+    expect(r[1].reasons).toContain("Você pausou no meio");
+  });
+
   it("clima filtra pelos estilos", () => {
     const rpg = item({ genres: ["RPG", "Aventura"] });
     const puzzle = item({ genres: ["Quebra-cabeça"] });

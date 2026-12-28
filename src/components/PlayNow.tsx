@@ -19,7 +19,7 @@ export function PlayNow({ items }: { items: ListItem[] }) {
   const [mood, setMood] = useState<Mood>("qualquer");
   const [index, setIndex] = useState(0);
   const [now] = useState(() => Date.now());
-  const pool = items.filter((i) => i.status === "quero" || i.status === "jogando");
+  const pool = items.filter((i) => i.status === "quero" || i.status === "jogando" || i.status === "pausado");
   const times = useTimesToBeat(open ? pool.map((i) => i.id) : []);
   if (pool.length === 0) return null;
 
@@ -74,6 +74,11 @@ export function PlayNow({ items }: { items: ListItem[] }) {
                   {current.item.status === "quero" && (
                     <button type="button" onClick={() => saveToList(current.item, "jogando")} className="bg-brand-gradient rounded-full px-4 py-1.5 text-sm font-bold text-zinc-950 hover:opacity-90">
                       Começar a jogar
+                    </button>
+                  )}
+                  {current.item.status === "pausado" && (
+                    <button type="button" onClick={() => saveToList(current.item, "jogando")} className="bg-brand-gradient rounded-full px-4 py-1.5 text-sm font-bold text-zinc-950 hover:opacity-90">
+                      Retomar
                     </button>
                   )}
                   <Link href={`/jogo/${current.item.slug}`} className="pixel-corners border border-white/15 px-4 py-1.5 text-sm text-zinc-100 hover:bg-white/10">
