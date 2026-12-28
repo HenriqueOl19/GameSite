@@ -48,7 +48,7 @@ describe("Calculadora de férias", () => {
 
   it("sem os que estou jogando, começa pela fila; com tempo de sobra, sugere curtinhos", async () => {
     render(<Ferias />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Começar pelos jogos que estou jogando" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Começar pelos jogos que estou jogando ou pausei" }));
     setDays(10);
     setHours(4);
     await screen.findByRole("list", { name: "Plano das férias" });
@@ -62,5 +62,18 @@ describe("Calculadora de férias", () => {
     render(<Ferias />);
     expect(screen.getByText(/Sua fila está vazia/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver jogos em alta" })).toHaveAttribute("href", "/em-alta");
+  });
+
+  it("os pausados entram depois dos que está jogando e antes da fila", async () => {
+    act(() =>
+      listStore.set({
+        a: it_(4, "fila-c", "quero", { position: 1 }),
+        b: it_(2, "pausado-a", "pausado"),
+        c: it_(3, "jogando-b", "jogando"),
+      }),
+    );
+    render(<Ferias />);
+    const plan = await screen.findByRole("list", { name: "Plano das férias" });
+    expect(within(plan).getAllByRole("link").map((l) => l.textContent)).toEqual(["JOGANDO-B", "PAUSADO-A", "FILA-C"]);
   });
 });

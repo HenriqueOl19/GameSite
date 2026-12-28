@@ -29,6 +29,16 @@ describe("O que jogar agora", () => {
     expect(listStore.get()!.j1.status).toBe("jogando");
   });
 
+  it("pausado: sugere retomar", async () => {
+    const items = [item(1, { status: "pausado" })];
+    listStore.set(Object.fromEntries(items.map((i) => [i.slug, i])));
+    render(<PlayNow items={items} />);
+    fireEvent.click(screen.getByRole("button", { name: "O que jogar agora?" }));
+    expect(await screen.findByText("Você pausou no meio")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retomar" }));
+    expect(listStore.get()!.j1.status).toBe("jogando");
+  });
+
   it("nada combina: convida a mudar a escolha", async () => {
     const items = [item(2)];
     render(<PlayNow items={items} />);

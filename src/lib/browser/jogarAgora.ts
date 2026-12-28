@@ -25,21 +25,25 @@ function age(ms: number): string | null {
   return null;
 }
 
-/** Sugestões da própria lista (Jogando primeiro, depois a fila na ordem da pessoa), filtradas pelo tempo e pelo clima. */
+/** Sugestões da própria lista (Jogando, depois Pausados, depois a fila na ordem da pessoa), filtradas pelo tempo e pelo clima. */
 export function suggestNow(items: ListItem[], times: Record<number, number>, time: TimeChoice, mood: Mood, now: number): Suggestion[] {
   const max = MAX_HOURS[time];
   const fitsMood = (i: ListItem) => mood === "qualquer" || i.genres.some((g) => MOOD_GENRES[mood].includes(g));
   const playing = items.filter((i) => i.status === "jogando");
+  const paused = items.filter((i) => i.status === "pausado").sort((a, b) => b.addedAt - a.addedAt);
   const queue = backlogOrder(items.filter((i) => i.status === "quero"));
   const firstInQueue = queue[0]?.slug;
   const out: Suggestion[] = [];
-  for (const i of [...playing, ...queue]) {
+  for (const i of [...playing, ...paused, ...queue]) {
     if (!fitsMood(i)) continue;
     const secs = times[i.id];
     const known = typeof secs === "number" && secs > 0 && !isEndless(secs);
-    if (max !== null && i.status !== "jogando" && (!known || secs > max * 3600)) continue;
+    // Jogando e pausado já estão no meio: não some por causa do tempo total.
+    const started = i.status === "jogando" || i.status === "pausado";
+    if (max !== null && !started && (!known || secs > max * 3600)) continue;
     const reasons: string[] = [];
     if (i.status === "jogando") reasons.push("Você já está jogando");
+    if (i.status === "pausado") reasons.push("Você pausou no meio");
     if (i.slug === firstInQueue) reasons.push("Primeiro da sua fila");
     if (known) reasons.push(`~${Math.max(1, Math.round(secs / 3600))} h para zerar`);
     const old = i.status === "quero" ? age(now - i.addedAt) : null;
