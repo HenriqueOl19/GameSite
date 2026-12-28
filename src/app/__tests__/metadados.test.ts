@@ -15,6 +15,7 @@ const PUBLIC: [string, () => Promise<{ metadata: Metadata }>][] = [
   ["/desafio", () => import("../desafio/page")],
   ["/listas", () => import("../listas/page")],
   ["/privacidade", () => import("../privacidade/page")],
+  ["/sobre", () => import("../sobre/page")],
 ];
 
 describe("metadados para o Google", () => {

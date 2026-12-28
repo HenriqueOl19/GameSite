@@ -36,6 +36,7 @@ describe("sitemap", () => {
     expect(urls.filter((u) => u === `${SITE_URL}/jogo/hades`)).toHaveLength(1);
     expect(urls).toContain(`${SITE_URL}/jogo/futuro`);
     expect(urls).not.toContain(`${SITE_URL}/minha-lista`);
+    for (const p of ["/sobre", "/match", "/desafio", "/privacidade"]) expect(urls).toContain(`${SITE_URL}${p}`);
   });
 
   it("com o IGDB fora do ar, só as páginas fixas e os estilos", async () => {
