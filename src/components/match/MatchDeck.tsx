@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnreleased } from "@/lib/catalog/lancamento";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -143,6 +144,8 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
 
   const decide = (action: MatchAction) => {
     if (!current || leaving || !state) return;
+    // Jogo que ainda não saiu não dá para ter zerado.
+    if (action === "zerei" && isUnreleased(current)) return;
     const commit = () => {
       const likedAfter = state.liked.length + (action === "pular" ? 0 : 1);
       const reachesResult = state.swipes + 1 >= RESULT_AT && !state.resultSeen && likedAfter > 0;
@@ -200,7 +203,8 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
     if (!start.current) return;
     start.current = null;
     const action = directionOf(drag.dx, drag.dy);
-    if (action) decide(action);
+    // Para cima num jogo que ainda não saiu: a carta volta ao lugar.
+    if (action && !(action === "zerei" && current && isUnreleased(current))) decide(action);
     else setDrag({ dx: 0, dy: 0 });
   };
 
@@ -232,7 +236,7 @@ export function MatchDeck({ deck }: { deck: GameSummary[] }) {
           <div className="mt-6 flex items-end justify-center gap-5">
             <RoundButton label="Desfazer" icon="↶" onClick={back} tone="border-white/20 text-zinc-300" disabled={!state.last || Boolean(leaving)} />
             <RoundButton label="Pular" icon="✕" onClick={() => decide("pular")} tone="border-rose-400/70 text-rose-300" big />
-            <RoundButton label="Já zerei" icon="✓" onClick={() => decide("zerei")} tone="border-cyan-300/70 text-cyan-200" />
+            <RoundButton label="Já zerei" icon="✓" onClick={() => decide("zerei")} tone="border-cyan-300/70 text-cyan-200" disabled={isUnreleased(current) || Boolean(leaving)} />
             <RoundButton label="Quero jogar" icon="♥" onClick={() => decide("quero")} tone="border-emerald-400/70 text-emerald-300" big />
           </div>
           <p className="mt-4 hidden text-center text-xs text-zinc-500 sm:block">Arraste a carta ou use as setas: ← pular, ↑ já zerei, → quero jogar</p>

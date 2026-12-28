@@ -1,5 +1,6 @@
 "use client";
 
+import { isUnreleased } from "@/lib/catalog/lancamento";
 import { useCompare } from "@/lib/browser/comparar";
 import { removeFromList, saveToList, useListItem } from "@/lib/browser/lista";
 import { announceSaved } from "@/lib/browser/salvoAviso";
@@ -46,7 +47,7 @@ export function CardActions({
         <HeartIcon filled={saved} />
       </button>
       )}
-      {showSave && (
+      {showSave && !isUnreleased(game) && (
         <button
           type="button"
           onClick={() => {

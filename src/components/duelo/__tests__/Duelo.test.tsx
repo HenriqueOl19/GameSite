@@ -42,6 +42,14 @@ describe("Duelo de jogos", () => {
     expect(screen.getByText("Está no topo da sua fila.")).toBeInTheDocument();
   });
 
+  it("'Qual jogar agora?' deixa de fora o jogo que ainda não saiu", () => {
+    seed([1, 2].map((i) => item(i, "quero")).concat({ ...item(8, "quero"), year: 2031, releaseDate: Date.UTC(2031, 0, 1) }));
+    render(<Duelo />);
+    fireEvent.click(screen.getByRole("button", { name: "Qual jogar agora?" }));
+    expect(screen.getByText(/pelo menos 3/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Escolher Jogo 8" })).toBeNull();
+  });
+
   it("com poucos jogos, explica o que falta", () => {
     seed([item(1, "zerei"), item(2, "zerei")]);
     render(<Duelo />);

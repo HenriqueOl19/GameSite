@@ -89,6 +89,14 @@ describe("MyList", () => {
     expect(within(screen.getByRole("navigation", { name: "Resumo da lista" })).queryByText(/pausado/)).not.toBeInTheDocument();
   });
 
+  it("jogo não lançado: seletor só com Quero jogar e Lista de desejos, sem Começar", () => {
+    saveToList({ ...game(9, "futuro", "Futuro"), year: 2031, releaseDate: Date.UTC(2031, 0, 1) }, "quero");
+    render(<MyList />);
+    const select = screen.getByRole("combobox", { name: "Situação de Futuro" });
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Quero jogar", "Lista de desejos"]);
+    expect(screen.queryByRole("button", { name: "Começar a jogar Futuro" })).not.toBeInTheDocument();
+  });
+
   it("o resumo do topo leva a cada seção", () => {
     fill();
     render(<MyList />);

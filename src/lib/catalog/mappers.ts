@@ -90,6 +90,7 @@ export function mapGameSummary(input: unknown): GameSummary {
       })
       .filter((n): n is string => n !== null),
     platformFamilies: platformFamiliesOf(raw),
+    releaseDate: ts !== null ? ts * 1000 : null,
   };
 }
 

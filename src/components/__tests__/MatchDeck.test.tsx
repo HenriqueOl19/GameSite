@@ -39,6 +39,16 @@ describe("Match de jogos", () => {
     expect(screen.getByText(`1 de ${RESULT_AT} para ver jogos parecidos`)).toBeInTheDocument();
   });
 
+  it("carta de jogo que ainda não saiu: sem 'Já zerei', e a seta ↑ não faz nada", () => {
+    const soon = DECK.map((x) => ({ ...x, year: 2031, releaseDate: Date.UTC(2031, 0, 1) }));
+    render(<MatchDeck deck={soon} />);
+    const a = shown();
+    expect(screen.getByRole("button", { name: "Já zerei" })).toBeDisabled();
+    fireEvent.keyDown(window, { key: "ArrowUp" });
+    expect(shown()).toBe(a);
+    expect(listStore.get()?.[a]).toBeUndefined();
+  });
+
   it("teclado: ← pula, → quero jogar, ↑ já zerei", () => {
     render(<MatchDeck deck={DECK} />);
     const a = shown();

@@ -76,4 +76,16 @@ describe("Calculadora de férias", () => {
     const plan = await screen.findByRole("list", { name: "Plano das férias" });
     expect(within(plan).getAllByRole("link").map((l) => l.textContent)).toEqual(["JOGANDO-B", "PAUSADO-A", "FILA-C"]);
   });
+
+  it("jogo não lançado fica de fora do plano", async () => {
+    act(() =>
+      listStore.set({
+        a: it_(3, "fila-b", "quero", { position: 1, year: 2031, releaseDate: Date.UTC(2031, 0, 1) }),
+        b: it_(2, "fila-a", "quero", { position: 2 }),
+      }),
+    );
+    render(<Ferias />);
+    const plan = await screen.findByRole("list", { name: "Plano das férias" });
+    expect(within(plan).getAllByRole("link").map((l) => l.textContent)).toEqual(["FILA-A"]);
+  });
 });

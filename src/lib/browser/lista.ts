@@ -1,6 +1,7 @@
 "use client";
 
 import type { GameSummary } from "@/lib/catalog/types";
+import { allowedStatuses } from "@/lib/catalog/lancamento";
 import { parseGameSummary, pickSummary } from "./gameSummary";
 import { createLocalStore, isRecord } from "./localStore";
 import { cloud } from "./nuvem";
@@ -59,9 +60,11 @@ function parseList(raw: unknown): ListMap | null {
 export const listStore = createLocalStore<ListMap>("gamesite:lista", parseList, {}, (jogos) => ({ v: 1, jogos }));
 
 export function saveToList(game: GameSummary, status: ListStatus): void {
+  // Antes do lançamento só dá para querer o jogo: Jogando, Pausado e Zerei não fazem sentido.
+  const now = Date.now();
+  if (!allowedStatuses(game, now).includes(status)) return;
   const list = listStore.get() ?? {};
   const prev = list[game.slug];
-  const now = Date.now();
   // Zerei: guarda quando (para a retrospectiva). Quero jogar: entra no fim da fila.
   const finishedAt = status === "zerei" ? (prev?.status === "zerei" && prev.finishedAt ? prev.finishedAt : now) : undefined;
   const position = status === "quero" ? (prev?.status === "quero" && prev.position !== undefined ? prev.position : now) : undefined;

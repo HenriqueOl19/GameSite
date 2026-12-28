@@ -13,6 +13,7 @@ describe("mapGameSummary", () => {
     const g = mapGameSummary({ id: 1, slug: "x", name: "X", first_release_date: 1645747200, total_rating: 93.7 });
     expect(g.year).toBe(2022);
     expect(g.rating).toBe(94);
+    expect(g.releaseDate).toBe(1645747200 * 1000);
   });
 
   it("aguenta jogo sem nenhum campo opcional", () => {
@@ -25,6 +26,7 @@ describe("mapGameSummary", () => {
       rating: null,
       genres: [],
       platformFamilies: [],
+      releaseDate: null,
     });
   });
 

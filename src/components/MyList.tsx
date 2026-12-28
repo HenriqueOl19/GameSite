@@ -1,5 +1,6 @@
 "use client";
 
+import { allowedStatuses, isUnreleased } from "@/lib/catalog/lancamento";
 import Image from "next/image";
 import Link from "next/link";
 import { PlayNow } from "./PlayNow";
@@ -160,6 +161,7 @@ function Cover({ item, className }: { item: ListItem; className: string }) {
 /** Seletor de situação e "Remover": os mesmos em toda linha. */
 function ItemControls({ item }: { item: ListItem }) {
   const selectId = useId();
+  const allowed = allowedStatuses(item);
   return (
     <>
       <label htmlFor={selectId} className="sr-only">
@@ -171,7 +173,7 @@ function ItemControls({ item }: { item: ListItem }) {
         onChange={(e) => saveToList(item, e.target.value as ListStatus)}
         className="max-w-[9.5rem] border-2 border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-xs font-bold text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-300"
       >
-        {STATUSES.map((s) => (
+        {STATUSES.filter((s) => allowed.includes(s) || s === item.status).map((s) => (
           <option key={s} value={s}>
             {LIST_STATUS_LABEL[s]}
           </option>
@@ -312,7 +314,7 @@ function SaveSlot({ item, index, time, queue, wish }: { item: ListItem; index: n
               Retomar
             </button>
           )}
-          {item.status === "quero" && (
+          {item.status === "quero" && !isUnreleased(item) && (
             <button
               type="button"
               onClick={() => {

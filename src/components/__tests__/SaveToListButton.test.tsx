@@ -13,6 +13,12 @@ beforeEach(() => {
 });
 
 describe("SaveToListButton", () => {
+  it("jogo não lançado: só Quero jogar e Lista de desejos", () => {
+    render(<SaveToListButton game={{ ...ELDEN, year: null, releaseDate: null }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar na lista" }));
+    expect(screen.getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["Quero jogar", "Lista de desejos"]);
+  });
+
   it("abre o menu com as cinco situações", () => {
     render(<SaveToListButton game={ELDEN} />);
     const button = screen.getByRole("button", { name: "Salvar na lista" });

@@ -12,6 +12,9 @@ const ELDEN: GameSummary = {
   genres: ["RPG"], platformFamilies: ["pc", "playstation"],
 };
 
+// Para testes que fingem que "agora" é 1970: com a data explícita, o jogo conta como lançado.
+const ELDEN_OUT = { ...ELDEN, releaseDate: 0 };
+
 const stored = () => JSON.parse(localStorage.getItem("gamesite:lista") ?? "null");
 
 beforeEach(async () => {
@@ -28,15 +31,15 @@ const game = (slug: string): GameSummary => ({ ...ELDEN, id: slug.length, slug, 
 describe("datas e ordem do backlog", () => {
   it("marcar Zerei grava a data; sair de Zerei apaga", () => {
     const now = vi.spyOn(Date, "now").mockReturnValue(1000);
-    lista.saveToList(ELDEN, "jogando");
+    lista.saveToList(ELDEN_OUT, "jogando");
     expect(stored().jogos["elden-ring"].finishedAt).toBeUndefined();
     now.mockReturnValue(9000);
-    lista.saveToList(ELDEN, "zerei");
+    lista.saveToList(ELDEN_OUT, "zerei");
     expect(stored().jogos["elden-ring"]).toMatchObject({ status: "zerei", addedAt: 1000, finishedAt: 9000 });
     now.mockReturnValue(12000);
-    lista.saveToList(ELDEN, "zerei");
+    lista.saveToList(ELDEN_OUT, "zerei");
     expect(stored().jogos["elden-ring"].finishedAt).toBe(9000);
-    lista.saveToList(ELDEN, "jogando");
+    lista.saveToList(ELDEN_OUT, "jogando");
     expect(stored().jogos["elden-ring"].finishedAt).toBeUndefined();
   });
 
@@ -115,8 +118,8 @@ describe("lista no navegador", () => {
 
   it("salvar de novo troca o status e mantém a data", () => {
     vi.spyOn(Date, "now").mockReturnValueOnce(1000).mockReturnValue(5000);
-    lista.saveToList(ELDEN, "quero");
-    lista.saveToList(ELDEN, "zerei");
+    lista.saveToList(ELDEN_OUT, "quero");
+    lista.saveToList(ELDEN_OUT, "zerei");
     expect(stored().jogos["elden-ring"]).toMatchObject({ status: "zerei", addedAt: 1000 });
   });
 
@@ -201,3 +204,19 @@ describe("lista no navegador", () => {
     expect(lista.LIST_STATUS_LABEL).toEqual({ quero: "Quero jogar", jogando: "Jogando", pausado: "Pausado", desejo: "Lista de desejos", zerei: "Zerei" });
   });
 });
+
+describe("jogo ainda não lançado", () => {
+  it("só entra como Quero jogar ou Lista de desejos; o resto é ignorado", () => {
+    const soon = { id: 77, slug: "em-breve", name: "Em breve", coverUrl: null, year: 2030, rating: null, genres: [], platformFamilies: [], releaseDate: Date.UTC(2030, 0, 1) };
+    lista.listStore.set({});
+    lista.saveToList(soon, "zerei");
+    lista.saveToList(soon, "jogando");
+    expect(lista.listStore.get()).toEqual({});
+    lista.saveToList(soon, "desejo");
+    expect(lista.listStore.get()?.["em-breve"]?.status).toBe("desejo");
+    expect(lista.listStore.get()?.["em-breve"]?.releaseDate).toBe(Date.UTC(2030, 0, 1));
+    lista.saveToList(soon, "pausado");
+    expect(lista.listStore.get()?.["em-breve"]?.status).toBe("desejo");
+  });
+});
+

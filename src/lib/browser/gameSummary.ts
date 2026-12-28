@@ -18,6 +18,8 @@ export function parseGameSummary(v: unknown): GameSummary | null {
     platformFamilies: Array.isArray(v.platformFamilies)
       ? v.platformFamilies.filter((p): p is PlatformFamily => FAMILIES.includes(p as PlatformFamily))
       : [],
+    // Só quando veio: item antigo, sem a data, continua sem ela (e cai na regra do ano).
+    ...(v.releaseDate === null || (typeof v.releaseDate === "number" && Number.isFinite(v.releaseDate)) ? { releaseDate: v.releaseDate } : {}),
   };
 }
 
@@ -30,4 +32,5 @@ export const pickSummary = (g: GameSummary): GameSummary => ({
   rating: g.rating,
   genres: g.genres,
   platformFamilies: g.platformFamilies,
+  ...(g.releaseDate !== undefined ? { releaseDate: g.releaseDate } : {}),
 });
