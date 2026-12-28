@@ -72,7 +72,7 @@ function Card({ game, drag, leaving, onPointerDown, onPointerMove, onPointerUp }
       className="absolute inset-0 cursor-grab touch-none select-none overflow-hidden rounded-sm border border-white/10 bg-zinc-900 shadow-2xl shadow-black/60 active:cursor-grabbing"
     >
       {game.coverUrl ? (
-        <Image src={game.coverUrl} alt="" fill sizes="(min-width: 640px) 360px, 85vw" priority draggable={false} className="pointer-events-none object-cover" />
+        <Image src={game.coverUrl} alt="" fill sizes="(min-width: 640px) 360px, 85vw" preload draggable={false} className="pointer-events-none object-cover" />
       ) : (
         <div className="absolute inset-0 bg-[radial-gradient(400px_300px_at_30%_20%,rgba(255,179,71,.25),transparent)]" />
       )}

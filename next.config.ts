@@ -4,9 +4,10 @@ const nextConfig: NextConfig = {
   // Modelo de cache "anterior" (fetch next.revalidate + revalidate por rota), conforme o plano.
   cacheComponents: false,
   images: {
-    // O IGDB já entrega cada imagem no tamanho certo (t_cover_big, t_1080p...);
-    // sem otimização, não gastamos a cota do otimizador de imagens da Vercel.
-    unoptimized: true,
+    // Sem o otimizador da Vercel (tem cota): o loader pede ao próprio IGDB o tamanho certo para cada
+    // tela (t_cover_small, t_cover_big, t_720p...), já em WebP.
+    loader: "custom",
+    loaderFile: "./src/lib/imagens/igdbLoader.ts",
     remotePatterns: [{ protocol: "https", hostname: "images.igdb.com", pathname: "/igdb/image/upload/**" }],
   },
   turbopack: {

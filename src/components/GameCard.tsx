@@ -37,6 +37,7 @@ export function GameCard({
   subtitle,
   badge,
   hideSave = false,
+  eager = false,
 }: {
   game: GameSummary;
   rank?: number;
@@ -44,6 +45,8 @@ export function GameCard({
   badge?: string;
   /** Na Minha lista o coração sai do card (a página tem seu próprio "Remover"). */
   hideSave?: boolean;
+  /** Primeiros cards da página: a capa carrega logo, com prioridade (é o que aparece primeiro). */
+  eager?: boolean;
 }) {
   const genre = game.genres[0];
   const platforms = game.platformFamilies
@@ -78,6 +81,7 @@ export function GameCard({
             alt={game.name}
             fill
             sizes="(max-width: 640px) 40vw, 180px"
+            {...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
             className="object-cover transition duration-500 group-hover:scale-105 group-hover:brightness-110 motion-reduce:transition-none"
           />
         ) : (

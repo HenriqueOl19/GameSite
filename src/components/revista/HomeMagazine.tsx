@@ -61,7 +61,9 @@ export function GameOfWeek({ data }: { data: GameOfWeekData }) {
             alt=""
             width={960}
             height={480}
-            priority
+            sizes="(max-width: 1024px) 100vw, 760px"
+            preload
+            fetchPriority="high"
             className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-[1.03] motion-reduce:transition-none"
           />
         )}

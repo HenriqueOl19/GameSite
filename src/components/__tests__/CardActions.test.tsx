@@ -53,6 +53,17 @@ describe("CardActions", () => {
     expect(compareStore.get()).toHaveLength(3);
   });
 
+  it("card com capa: preguiçosa por padrão; 'eager' carrega primeiro (topo da página)", () => {
+    const withCover = { ...ELDEN, coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg" };
+    const { unmount } = render(<GameCard game={withCover} />);
+    expect(screen.getByRole("img", { name: "Elden Ring" })).toHaveAttribute("loading", "lazy");
+    unmount();
+    render(<GameCard game={withCover} eager />);
+    const img = screen.getByRole("img", { name: "Elden Ring" });
+    expect(img).not.toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("fetchpriority", "high");
+  });
+
   it("os botões ficam fora do link do card", () => {
     render(<GameCard game={ELDEN} />);
     const link = screen.getByRole("link");
