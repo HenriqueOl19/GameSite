@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Melhores jogos de ${style.name} — SavePoint`,
     description: `Os jogos de ${style.name} mais bem avaliados e em alta, com filtros por plataforma, nota, ano, preço e duração.`,
+    alternates: { canonical: `/estilo/${style.slug}` },
   };
 }
 

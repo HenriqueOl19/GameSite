@@ -9,6 +9,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: "Match de jogos: ache jogos parecidos com os que você curte — SavePoint",
   description: "Arraste capas de jogos para a direita ou para a esquerda, monte sua lista em um minuto e ganhe sugestões de jogos parecidos com os que você curtiu.",
+  alternates: { canonical: "/match" },
 };
 
 export default async function MatchPage() {

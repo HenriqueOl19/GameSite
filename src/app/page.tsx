@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { GameRow } from "@/components/GameRow";
 import { ComecarRedirect } from "@/components/comecar/ComecarRedirect";
 import { ParaVoceRow } from "@/components/comecar/ParaVoceRow";
@@ -26,6 +27,9 @@ import { getPool } from "@/lib/conta/db";
 import { getPromocoes } from "@/lib/precos/promocoes";
 import { filterDeals } from "@/lib/precos/promocoesFiltro";
 import { traduzirResumo } from "@/lib/translate/deepl";
+
+/** O título e a descrição vêm do layout; aqui só o endereço principal. */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** Abaixo disso a fileira fica vazia demais para valer a pena. */
 const MIN_WEEKLY = 3;

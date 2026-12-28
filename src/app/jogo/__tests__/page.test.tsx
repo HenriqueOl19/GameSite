@@ -45,7 +45,7 @@ describe("título da página do jogo", () => {
     const og = meta.openGraph as { title: string; description: string };
     expect(og.title).toBe("Elden Ring: tempo para zerar, preço e jogos parecidos — SavePoint");
     expect(og.description).toBe(`PT: ${FULL.summary}`);
-    expect((meta.twitter as { card: string }).card).toBe("summary_large_image");
+    expect((meta.twitter as { card: string }).card).toBe("summary_large_image");    expect(meta.alternates?.canonical).toBe("/jogo/elden-ring");
   });
 
   it("não fixa imagens: a prévia vem do opengraph-image do jogo", async () => {

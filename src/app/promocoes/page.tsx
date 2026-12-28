@@ -12,6 +12,7 @@ import { DEAL_SORTS, filterDeals, type DealSort } from "@/lib/precos/promocoesFi
 export const metadata: Metadata = {
   title: "Promoções da semana — SavePoint",
   description: "Jogos em promoção nas lojas brasileiras: Steam, GOG, PlayStation, Xbox, Nintendo e App Store.",
+  alternates: { canonical: "/promocoes" },
 };
 // A 1ª montagem da lista confere muitas lojas; depois fica guardada por 6 h.
 export const maxDuration = 60;

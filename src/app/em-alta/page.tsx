@@ -5,7 +5,11 @@ import { getEmAlta } from "@/lib/catalog/catalog";
 import { resolvePlatforms } from "@/lib/plataformas/consoles";
 import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 
-export const metadata: Metadata = { title: "Em alta agora — SavePoint" };
+export const metadata: Metadata = {
+  title: "Em alta agora — SavePoint",
+  description: "Os jogos mais jogados e comentados do momento, com nota, tempo para zerar e preço nas lojas brasileiras.",
+  alternates: { canonical: "/em-alta" },
+};
 
 type Props = { searchParams: Promise<{ plataforma?: string | string[] }> };
 
