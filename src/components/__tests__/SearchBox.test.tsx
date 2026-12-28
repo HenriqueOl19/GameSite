@@ -5,6 +5,7 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 import { SearchBox } from "../SearchBox";
+import { recentStore } from "@/lib/browser/vistos";
 
 const RESPONSE = {
   games: [{ id: 1, slug: "elden-ring", name: "Elden Ring", coverUrl: null, year: 2022, rating: 94, genres: [] }],
@@ -12,7 +13,7 @@ const RESPONSE = {
 };
 
 async function typeAndWait(text: string) {
-  fireEvent.change(screen.getByRole("searchbox"), { target: { value: text } });
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: text } });
   await act(async () => {
     await vi.advanceTimersByTimeAsync(250);
   });
@@ -24,6 +25,7 @@ describe("SearchBox", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     push.mockReset();
+    recentStore.set([]);
     fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(RESPONSE)));
     vi.stubGlobal("fetch", fetchMock);
   });
@@ -34,8 +36,8 @@ describe("SearchBox", () => {
 
   it("espera 250 ms depois de digitar e busca uma vez", async () => {
     render(<SearchBox />);
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "el" } });
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "eld" } });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "el" } });
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "eld" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(249);
     });
@@ -49,9 +51,9 @@ describe("SearchBox", () => {
 
   it("o campo só aponta para a lista de resultados quando ela existe", async () => {
     render(<SearchBox />);
-    expect(screen.getByRole("searchbox")).not.toHaveAttribute("aria-controls");
+    expect(screen.getByRole("combobox")).not.toHaveAttribute("aria-controls");
     await typeAndWait("eld");
-    const id = screen.getByRole("searchbox").getAttribute("aria-controls");
+    const id = screen.getByRole("combobox").getAttribute("aria-controls");
     expect(id && document.getElementById(id)).toBeTruthy();
   });
 
@@ -87,5 +89,74 @@ describe("SearchBox", () => {
     await typeAndWait("eld");
     fireEvent.submit(screen.getByRole("search"));
     expect(push).toHaveBeenCalledWith("/busca?q=eld");
+  });
+
+  it("/ em qualquer lugar da página vai para a busca, menos quando já se está digitando", () => {
+    render(
+      <>
+        <input aria-label="outro campo" />
+        <SearchBox />
+      </>,
+    );
+    const box = screen.getByRole("combobox", { name: "Buscar jogo ou estilo" });
+    expect(box).toHaveAttribute("aria-keyshortcuts", "/ Control+K Meta+K");
+    const other = screen.getByRole("textbox", { name: "outro campo" });
+    other.focus();
+    fireEvent.keyDown(other, { key: "/" });
+    expect(document.activeElement).toBe(other);
+    other.blur();
+    const ev = new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(ev);
+    expect(document.activeElement).toBe(box);
+    expect(ev.defaultPrevented).toBe(true);
+  });
+
+  it("Ctrl+K (ou Cmd+K) também vai para a busca", () => {
+    render(<SearchBox />);
+    const box = screen.getByRole("combobox");
+    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
+    expect(document.activeElement).toBe(box);
+    box.blur();
+    fireEvent.keyDown(document.body, { key: "K", metaKey: true });
+    expect(document.activeElement).toBe(box);
+  });
+
+  it("setas escolhem a sugestão e Enter abre", async () => {
+    render(<SearchBox />);
+    await typeAndWait("eld");
+    const box = screen.getByRole("combobox");
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    const first = screen.getByRole("option", { name: /Elden Ring/ });
+    expect(box).toHaveAttribute("aria-activedescendant", first.id);
+    expect(first).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(screen.getByRole("option", { name: "Soulslike" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(first).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(push).toHaveBeenCalledWith("/estilo/soulslike");
+  });
+
+  it("busca vazia mostra os jogos vistos por último", () => {
+    recentStore.set([
+      { id: 9, slug: "hades", name: "Hades", coverUrl: null, year: 2020, rating: 93, genres: [], platformFamilies: [], viewedAt: 2 },
+      { id: 8, slug: "celeste", name: "Celeste", coverUrl: null, year: 2018, rating: 91, genres: [], platformFamilies: [], viewedAt: 1 },
+    ]);
+    render(<SearchBox />);
+    const box = screen.getByRole("combobox");
+    fireEvent.focus(box);
+    expect(screen.getByText("Vistos por último")).toBeInTheDocument();
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(push).toHaveBeenCalledWith("/jogo/hades");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("sem jogos vistos, a busca vazia não abre nada", () => {
+    render(<SearchBox />);
+    fireEvent.focus(screen.getByRole("combobox"));
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
 });
