@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { formatBRL } from "@/lib/precos/formato";
-import { MIN_DAYS, type HistoryPoint, type HistorySummary } from "@/lib/precos/historico";
+import { HISTORY_DAYS, MIN_DAYS, saoPauloDay, type HistoryPoint, type HistorySummary } from "@/lib/precos/historico";
+import { buyAdvice, type BuyAdviceKind } from "@/lib/precos/vale";
 import type { PriceStore } from "@/lib/precos/types";
 
 type Data = { since: string | null; points: HistoryPoint[]; summary: HistorySummary | null };
@@ -235,6 +236,53 @@ function Chart({ points, usual }: { points: HistoryPoint[]; usual: number }) {
   );
 }
 
+const ADVICE_TITLE: Record<BuyAdviceKind, string> = {
+  bom: "Bom momento para comprar",
+  promocao: "Em promoção, mas já esteve mais barato",
+  esperar: "Talvez valha esperar",
+  estavel: "Preço estável",
+};
+const ADVICE_BORDER: Record<BuyAdviceKind, string> = {
+  bom: "border-emerald-400",
+  promocao: "border-cyan-400",
+  esperar: "border-violet-500",
+  estavel: "border-zinc-500",
+};
+
+/** "Vale a pena comprar agora?": compara o preço de hoje com o menor e o normal do período. */
+function BuyAdviceBox({ points, since }: { points: HistoryPoint[]; since: string }) {
+  const today = saoPauloDay(new Date());
+  const advice = buyAdvice(points, today);
+  if (!advice) return null;
+  const cutoff = new Date(Date.parse(`${today}T12:00:00Z`) - HISTORY_DAYS * 86_400_000).toISOString().slice(0, 10);
+  // Com menos de 90 dias de dados, diz desde quando: "nos últimos 90 dias" seria exagero.
+  const period = since > cutoff ? `desde ${ddmm(since)}` : `nos últimos ${HISTORY_DAYS} dias`;
+  const Period = period.charAt(0).toUpperCase() + period.slice(1);
+  const { kind, now, lowest, sales } = advice;
+  const nowText = `${formatBRL(now.final)} na ${STORE_LABEL[now.store]}`;
+
+  let text: string;
+  if (kind === "bom") {
+    text = now.final <= lowest.final
+      ? `${nowText} é o menor preço ${period}.`
+      : `${nowText} está perto do menor preço ${period} (${formatBRL(lowest.final)}).`;
+  } else if (kind === "promocao") {
+    text = `Hoje ${nowText}. O menor preço ${period} foi ${formatBRL(lowest.final)} na ${STORE_LABEL[lowest.store]}, em ${ddmm(lowest.day)}.`;
+  } else if (kind === "esperar") {
+    text = `Hoje está no preço normal (${formatBRL(now.final)}). ${Period} entrou em promoção ${sales} ${sales === 1 ? "vez" : "vezes"} e chegou a ${formatBRL(lowest.final)}.`;
+  } else {
+    text = `Não entrou em promoção ${period}, então esperar pode não adiantar.`;
+  }
+
+  return (
+    <section aria-labelledby="vale-a-pena" className={`mt-4 rounded-lg border-l-4 bg-white/5 px-4 py-3 ${ADVICE_BORDER[kind]}`}>
+      <h4 id="vale-a-pena" className="text-xs text-zinc-400">Vale a pena comprar agora?</h4>
+      <p className="mt-0.5 font-semibold text-white">{ADVICE_TITLE[kind]}</p>
+      <p className="mt-1 text-sm text-zinc-300">{text}</p>
+    </section>
+  );
+}
+
 /** Histórico de preços do jogo (90 dias): gráfico por loja, menor preço e preço normal. Some sem dados. */
 export function PriceHistory({ slug }: { slug: string }) {
   const [data, setData] = useState<Data | null>(null);
@@ -267,6 +315,7 @@ export function PriceHistory({ slug }: { slug: string }) {
           <span className="rounded-full bg-cyan-400/15 px-2.5 py-0.5 text-xs font-bold text-cyan-200">Menor preço dos últimos 90 dias</span>
         )}
       </div>
+      <BuyAdviceBox points={data.points} since={data.since} />
       <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs text-zinc-400">Menor preço em 90 dias</dt>
