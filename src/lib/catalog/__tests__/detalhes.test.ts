@@ -11,6 +11,7 @@ import {
   mapRatings,
   mapRelease,
   mapSeries,
+  mapSeriesPage,
   mapStores,
   mapVideos,
 } from "../detalhes";
@@ -232,6 +233,13 @@ describe("mapExtras", () => {
 });
 
 describe("série e estúdio", () => {
+  it("página da série: coleção (série principal), senão franquia; precisa de slug e nome", () => {
+    expect(mapSeriesPage({ franchises: [{ id: 1, slug: "zelda-f", name: "Zelda F" }], collections: [{ id: 2, slug: "the-legend-of-zelda", name: "The Legend of Zelda" }] })).toEqual({ slug: "the-legend-of-zelda", name: "The Legend of Zelda" });
+    expect(mapSeriesPage({ franchises: [{ id: 1, slug: "call-of-duty", name: "Call of Duty" }], collections: [{ id: 2 }] })).toEqual({ slug: "call-of-duty", name: "Call of Duty" });
+    expect(mapSeriesPage({ collections: [{ id: 2, slug: "Ruim!", name: "X" }] })).toBeNull();
+    expect(mapSeriesPage({})).toBeNull();
+  });
+
   it("franquia, senão coleção", () => {
     expect(mapSeries({ franchises: [{ id: 8190 }], collections: [{ id: 1 }] })).toEqual({ kind: "franchise", id: 8190 });
     expect(mapSeries({ collections: [{ id: 847 }] })).toEqual({ kind: "collection", id: 847 });

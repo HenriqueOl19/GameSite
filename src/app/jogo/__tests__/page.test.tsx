@@ -119,6 +119,13 @@ describe("página do jogo", () => {
     expect(within(similar).getByRole("link", { name: "Ver todos os jogos parecidos com Elden Ring" })).toHaveAttribute("href", "/parecidos/elden-ring");
   });
 
+  it("da mesma franquia leva à lista completa da série em ordem", async () => {
+    getJogo.mockResolvedValue({ ...FULL, seriesPage: { slug: "elden-ring", name: "Elden Ring" }, franchiseGames: [{ id: 11, slug: "nightreign", name: "Elden Ring Nightreign", coverUrl: null, year: 2025, rating: null, genres: [], platformFamilies: [] }] });
+    await renderPage("elden-ring");
+    const row = screen.getByRole("heading", { name: "Da mesma franquia" }).closest("section")!;
+    expect(within(row).getByRole("link", { name: "Ver todos os jogos de Elden Ring em ordem de lançamento" })).toHaveAttribute("href", "/franquia/elden-ring");
+  });
+
   it("sem trailer, imagens nem parecidos, as seções somem e a página não quebra", async () => {
     getJogo.mockResolvedValue({ ...FULL, videos: [], screenshots: [], similar: [], summary: null, rating: null });
     await renderPage("elden-ring");

@@ -27,6 +27,13 @@ describe("rodapé", () => {
     expect(within(nav).getByRole("link", { name: "Celular" })).toHaveAttribute("href", "/plataforma/celular");
   });
 
+  it("leva às franquias e aos melhores do ano", () => {
+    render(<SiteFooter />);
+    const nav = screen.getByRole("navigation", { name: "Rodapé" });
+    expect(within(nav).getByRole("link", { name: "Franquias" })).toHaveAttribute("href", "/franquias");
+    expect(within(nav).getByRole("link", { name: "Melhores do ano" })).toHaveAttribute("href", "/melhores");
+  });
+
   it("linha de créditos com o ano e o aviso de marcas", () => {
     render(<SiteFooter />);
     expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} SavePoint`))).toBeInTheDocument();

@@ -9,6 +9,7 @@ import {
   mapRatings,
   mapRelease,
   mapSeries,
+  mapSeriesPage,
   mapStores,
   mapVideos,
 } from "./detalhes";
@@ -35,7 +36,7 @@ export const GAME_DETAIL_FIELDS = [
   "release_dates.date,release_dates.date_format,release_dates.y,release_dates.m",
   "aggregated_rating,aggregated_rating_count,rating,rating_count,websites.type,websites.url",
   "external_games.uid,external_games.external_game_source,external_games.url",
-  "franchises.id,collections.id,player_perspectives.id,game_engines.name,videos.name,involved_companies.company.id",
+  "franchises.id,franchises.slug,franchises.name,collections.id,collections.slug,collections.name,player_perspectives.id,game_engines.name,videos.name,involved_companies.company.id",
   ...["dlcs", "expansions", "standalone_expansions", "remakes", "remasters"].map(
     (k) => `${k}.name,${k}.slug,${k}.cover.image_id,${k}.first_release_date,${k}.themes,${k}.platforms.id,${k}.platforms.platform_family`,
   ),
@@ -136,6 +137,7 @@ export function mapGameDetail(
     videos: mapVideos(raw),
     extras: mapExtras(raw),
     series: mapSeries(raw),
+    seriesPage: mapSeriesPage(raw),
     developerId: mapDeveloperId(raw),
     franchiseGames: [],
     studioGames: [],

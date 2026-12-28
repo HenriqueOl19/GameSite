@@ -35,6 +35,7 @@ export const FULL: GameDetail = {
   videos: [{ videoId: "E3Huy2cdih0", label: "Gameplay" }],
   extras: { expansions: [], dlcs: [], remakes: [] },
   series: null,
+  seriesPage: null,
   developerId: null,
   franchiseGames: [],
   studioGames: [],

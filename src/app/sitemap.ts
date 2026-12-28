@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { bestYears } from "@/lib/catalog/anos";
 import { getAcabaramDeSair, getEmAlta, getEmBreve } from "@/lib/catalog/catalog";
+import { FRANQUIAS } from "@/lib/catalog/franquias";
 import { STYLES } from "@/lib/catalog/styles";
 import type { Db } from "@/lib/conta/dados";
 import { getPool } from "@/lib/conta/db";
@@ -17,6 +19,8 @@ const FIXED: { path: string; changeFrequency: "daily" | "weekly"; priority: numb
   { path: "/lancamentos/calendario", changeFrequency: "daily", priority: 0.7 },
   { path: "/promocoes", changeFrequency: "daily", priority: 0.8 },
   { path: "/estilos", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/franquias", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/melhores", changeFrequency: "weekly", priority: 0.6 },
   { path: "/busca", changeFrequency: "weekly", priority: 0.5 },
   { path: "/listas", changeFrequency: "daily", priority: 0.7 },
   { path: "/clube", changeFrequency: "daily", priority: 0.7 },
@@ -38,6 +42,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...FIXED.map(({ path, changeFrequency, priority }) => ({ url: `${SITE_URL}${path}`, lastModified: now, changeFrequency, priority })),
     ...PLATFORM_PAGES.map((p) => ({ url: `${SITE_URL}/plataforma/${p.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...FRANQUIAS.map((f) => ({ url: `${SITE_URL}/franquia/${f.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    // De 1990 em diante: antes disso há poucos jogos com avaliações suficientes.
+    ...bestYears(now).filter((y) => y >= 1990).map((y) => ({ url: `${SITE_URL}/melhores/${y}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...STYLES.map((s) => ({ url: `${SITE_URL}/estilo/${s.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/jogo/${slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...[...slugs].map((slug) => ({ url: `${SITE_URL}/parecidos/${slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),

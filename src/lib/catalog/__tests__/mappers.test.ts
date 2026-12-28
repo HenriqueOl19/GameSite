@@ -132,6 +132,9 @@ describe("mapGameDetail", () => {
     expect(g.stores.map((x) => x.store)).toEqual(["steam"]);
     expect(g.videos).toEqual([{ videoId: "E3Huy2cdih0", label: "Gameplay" }]);
     expect(g.series).toEqual({ kind: "franchise", id: 8190 });
+    expect(g.seriesPage).toBeNull();
+    const withSlug = mapGameDetail({ ...fixture, collections: [{ id: 10964, slug: "elden-ring", name: "Elden Ring" }] }, findStyle);
+    expect(withSlug.seriesPage).toEqual({ slug: "elden-ring", name: "Elden Ring" });
     expect(g.developerId).toBe(1012);
     expect(g.extras.expansions.map((x) => x.slug)).toEqual(["shadow-of-the-erdtree"]);
     expect(g.perspectives).toEqual(["Terceira pessoa"]);
