@@ -47,6 +47,14 @@ describe("SearchBox", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("/api/busca?q=eld");
   });
 
+  it("o campo só aponta para a lista de resultados quando ela existe", async () => {
+    render(<SearchBox />);
+    expect(screen.getByRole("searchbox")).not.toHaveAttribute("aria-controls");
+    await typeAndWait("eld");
+    const id = screen.getByRole("searchbox").getAttribute("aria-controls");
+    expect(id && document.getElementById(id)).toBeTruthy();
+  });
+
   it("menos de 2 letras não busca", async () => {
     render(<SearchBox />);
     await typeAndWait("e");

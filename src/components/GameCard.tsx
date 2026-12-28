@@ -7,7 +7,7 @@ import { CardActions } from "./CardActions";
 import { CardPlatforms } from "./CardPlatforms";
 
 const TONE_CLASS: Record<RatingTone, string> = {
-  high: "bg-emerald-600 text-white",
+  high: "bg-emerald-700 text-white",
   mid: "bg-amber-500 text-zinc-950",
   low: "bg-rose-600 text-white",
 };

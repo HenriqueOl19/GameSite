@@ -436,8 +436,8 @@ const SECTIONS: Record<ListStatus, SectionCopy> = {
         <path d="M9.5 2.5c1.2 0 2 .7 2.5 1.6.5-.9 1.3-1.6 2.5-1.6a2.75 2.75 0 0 1 2.4 4H20a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1h-7V6.5h-2V11H4a1 1 0 0 1-1-1V7.5a1 1 0 0 1 1-1h3.1a2.75 2.75 0 0 1 2.4-4Zm0 1.75a1 1 0 0 0 0 2h1.3c-.2-1.1-.6-2-1.3-2Zm5 0c-.7 0-1.1.9-1.3 2h1.3a1 1 0 0 0 0-2ZM4.5 12.5H11V21H6a1.5 1.5 0 0 1-1.5-1.5v-7Zm8.5 0h6.5v7A1.5 1.5 0 0 1 18 21h-5v-8.5Z" />
       </svg>
     ),
-    chip: "bg-violet-500 text-white",
-    tab: "!bg-violet-500 !text-white",
+    chip: "bg-violet-500 text-zinc-950",
+    tab: "!bg-violet-500 !text-zinc-950",
   },
   zerei: {
     title: "Zerei",

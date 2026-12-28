@@ -168,7 +168,7 @@ export default async function GamePage({ params }: Props) {
                   {tag.styleSlug ? (
                     <Link
                       href={`/estilo/${tag.styleSlug}`}
-                      className="block pixel-corners bg-zinc-800 px-3 py-1 text-xs font-bold text-zinc-100 transition hover:bg-violet-500 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
+                      className="block pixel-corners bg-zinc-800 px-3 py-1 text-xs font-bold text-zinc-100 transition hover:bg-violet-500 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-cyan-400"
                     >
                       {tag.name}
                     </Link>
