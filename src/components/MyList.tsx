@@ -18,6 +18,7 @@ import {
 } from "@/lib/browser/promocoesDesejos";
 import { useLowestNow } from "@/lib/browser/historicoPrecos";
 import { formatBRL, parseBRL } from "@/lib/precos/formato";
+import { queueSummary, wishlistTotal } from "@/lib/lista/resumo";
 import type { StorePrice } from "@/lib/precos/types";
 import { RatingBadge } from "./GameCard";
 import { Recommendations } from "./Recommendations";
@@ -470,6 +471,15 @@ function sortBacklog(items: ListItem[], sort: BacklogSort, times: Record<number,
   return ordered;
 }
 
+/** "Comprar tudo hoje: R$ X…" da lista de desejos; null sem nenhum preço. */
+function wishSummary(items: ListItem[], prices: WishlistPrices): string | null {
+  const t = wishlistTotal(items.map((i) => i.slug), prices);
+  if (!t) return null;
+  const savings = t.savings > 0 ? ` Economia de ${formatBRL(t.savings)} com as promoções.` : "";
+  const missing = t.missing === 0 ? "" : t.missing === 1 ? " 1 jogo sem preço fica de fora." : ` ${t.missing} jogos sem preço ficam de fora.`;
+  return `Comprar tudo hoje: ${formatBRL(t.total)}, na loja mais barata de cada jogo.${savings}${missing}`;
+}
+
 function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus; items: ListItem[]; baseId: string; wish?: Wish }) {
   const s = SECTIONS[status];
   const headingId = `${baseId}-h-${status}`;
@@ -477,6 +487,7 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
   const [sort, setSort] = useState<BacklogSort>("minha");
   const times = useTimesToBeat(backlog || status === "jogando" ? raw.map((i) => i.id) : []);
   const items = backlog ? sortBacklog(raw, sort, times) : raw;
+  const summary = items.length < 2 ? null : backlog ? (queueSummary(raw.map((i) => i.id), times)?.text ?? null) : status === "desejo" && wish?.prices ? wishSummary(raw, wish.prices) : null;
 
   let content;
   if (items.length === 0) {
@@ -538,6 +549,7 @@ function ListSection({ status, items: raw, baseId, wish }: { status: ListStatus;
           </div>
         )}
       </div>
+      {summary && <p className="mt-2 text-sm text-zinc-300">{summary}</p>}
       {content}
     </section>
   );

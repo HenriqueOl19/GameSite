@@ -131,6 +131,31 @@ describe("aviso de promoção da lista de desejos", () => {
     expect(desejos).toHaveTextContent(/R\$\s74,97 na Steam/);
   });
 
+  it("na Minha lista: total para comprar a lista de desejos hoje, com a economia", async () => {
+    stubPrices({ "t1-hades": [price("steam", "Steam", 7497, 29990), price("gog", "GOG", 9000, 29990)], "t2-celeste": [price("steam", "Steam", 3699, 3699)], "t3-x": [] });
+    save("t1-hades", "desejo");
+    save("t2-celeste", "desejo");
+    save("t3-x", "desejo");
+    render(<MyList />);
+    const desejos = screen.getByRole("region", { name: "Lista de desejos" });
+    await waitFor(() => expect(desejos).toHaveTextContent(/Comprar tudo hoje: R\$\s111,96, na loja mais barata de cada jogo\./));
+    expect(desejos).toHaveTextContent(/Economia de R\$\s224,93 com as promoções\./);
+    expect(desejos).toHaveTextContent("1 jogo sem preço fica de fora.");
+  });
+
+  it("na Minha lista: Quero jogar mostra quanto tempo a fila leva", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const u = new URL(url, "http://x");
+      if (u.pathname === "/api/tempos") return { ok: true, json: async () => ({ tempos: { 7: 20 * 3600, 8: 40 * 3600 } }) };
+      return { ok: true, json: async () => ({ prices: [] }) };
+    }));
+    saveToList({ ...game("q1"), id: 7 }, "quero");
+    saveToList({ ...game("q2"), id: 8 }, "quero");
+    render(<MyList />);
+    const fila = screen.getByRole("region", { name: "Quero jogar" });
+    await waitFor(() => expect(fila).toHaveTextContent("Sua fila leva cerca de 60 h para zerar, umas 5 semanas jogando 2 h por dia."));
+  });
+
   it("na Minha lista: preço de hoje, campo do preço-alvo e aviso 'No seu preço!'", async () => {
     stubPrices({ "d7-hades": [price("steam", "Steam", 29990, 29990)] });
     save("d7-hades", "desejo");
