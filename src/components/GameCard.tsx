@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { ratingTone, type RatingTone } from "@/lib/catalog/rating";
 import type { GameSummary } from "@/lib/catalog/types";
 import { CardActions } from "./CardActions";
@@ -49,23 +48,17 @@ export function GameCard({
   eager?: boolean;
 }) {
   const genre = game.genres[0];
-  const platforms = game.platformFamilies
-    .map((f) => PLATFORM_LABEL[f])
-    .join(", ");
-  // No Top 10 o aria-label substitui o conteúdo do link, então as plataformas entram nele também.
-  const rankLabel = rank
-    ? `${rank}º lugar: ${game.name}${platforms ? `. Disponível em: ${platforms}` : ""}`
-    : undefined;
 
   return (
     <div className="group/card relative w-full">
     <Link
       href={`/jogo/${game.slug}`}
-      aria-label={rankLabel}
       className={`group relative w-full rounded-md outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${rank === undefined ? "block" : "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-1 sm:grid-cols-[4.25rem_minmax(0,1fr)]"}`}
     >
       {/* Ranking: o número avança um pouco sobre a borda da capa (na frente dela),
           com uma sombra suave. A coluna tem largura fixa, então todas as capas ficam do mesmo tamanho. */}
+      {/* A posição é lida antes do resto; o nome do link vem do conteúdo, então inclui o texto visível. */}
+      {rank !== undefined && <span className="sr-only">{rank}º lugar: </span>}
       {rank !== undefined && (
         <span
           aria-hidden="true"
