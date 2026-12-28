@@ -67,6 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // Sem "images": a prévia vem de ./opengraph-image (uma chave images, mesmo vazia, sobreporia o arquivo).
       openGraph: { title, description, type: "website", locale: "pt_BR", siteName: "SavePoint" },
       twitter: { card: "summary_large_image", title, description },
+      alternates: { canonical: `/jogo/${slug}` },
     };
   } catch {
     return { title: "SavePoint" };

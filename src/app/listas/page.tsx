@@ -8,6 +8,7 @@ import { browseLists, type ListSummary } from "@/lib/listas/dados";
 export const metadata: Metadata = {
   title: "Listas da comunidade: melhores jogos escolhidos por jogadores — SavePoint",
   description: "Listas de jogos feitas por jogadores: co-op no sofá, jogos curtos, metroidvanias, para jogar com amigos e muito mais. Crie a sua.",
+  alternates: { canonical: "/listas" },
 };
 
 type Props = { searchParams: Promise<{ aba?: string; pagina?: string }> };

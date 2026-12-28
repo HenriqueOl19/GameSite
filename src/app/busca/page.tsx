@@ -13,8 +13,15 @@ import type { GameSummary } from "@/lib/catalog/types";
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { q } = parseFilters(await searchParams);
-  return { title: q ? `Busca: ${q} — SavePoint` : "Buscar jogos — SavePoint" };
+  const params = await searchParams;
+  const { q } = parseFilters(params);
+  const base: Metadata = {
+    title: q ? `Busca: ${q} — SavePoint` : "Buscar jogos — SavePoint",
+    description: "Busque jogos pelo nome ou filtre por plataforma, estilo, ano, nota, duração e preço.",
+    alternates: { canonical: "/busca" },
+  };
+  // Resultados de busca não vão para o Google (o Google pede isso), mas os links deles são seguidos.
+  return Object.keys(params).length > 0 ? { ...base, robots: { index: false, follow: true } } : base;
 }
 
 const href = (f: SearchFilters, overrides: Partial<SearchFilters> = {}) => {

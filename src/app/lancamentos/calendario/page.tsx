@@ -14,6 +14,7 @@ export const revalidate = 21600;
 export const metadata: Metadata = {
   title: "Calendário de lançamentos — SavePoint",
   description: "Os jogos que chegam nos próximos 6 meses, dia a dia. Peça para ser avisado no lançamento.",
+  alternates: { canonical: "/lancamentos/calendario" },
 };
 
 const MONTH_NAMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];

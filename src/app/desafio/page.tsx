@@ -5,6 +5,7 @@ import { MAX_TRIES } from "@/lib/desafio/dia";
 export const metadata: Metadata = {
   title: "Que jogo é esse? Desafio diário — SavePoint",
   description: "Todo dia uma capa de jogo pixelada. Você tem 6 tentativas para adivinhar, e a imagem fica mais nítida a cada erro.",
+  alternates: { canonical: "/desafio" },
 };
 
 export default function DesafioPage() {

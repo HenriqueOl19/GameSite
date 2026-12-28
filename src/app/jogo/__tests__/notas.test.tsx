@@ -29,6 +29,7 @@ describe("página da nota da crítica", () => {
   it("título da aba", async () => {
     getJogo.mockResolvedValue(FULL);
     expect((await criticaMeta(params)).title).toBe("Nota da crítica de Elden Ring — SavePoint");
+    expect((await criticaMeta(params)).alternates?.canonical).toBe("/jogo/elden-ring/critica");
   });
 
   it("medidor da crítica, faixa, cartão dos jogadores, comparação e OpenCritic — sem Steam", async () => {
@@ -66,6 +67,7 @@ describe("página da nota dos jogadores", () => {
   it("título da aba", async () => {
     getJogo.mockResolvedValue(FULL);
     expect((await jogadoresMeta(params)).title).toBe("Nota dos jogadores de Elden Ring — SavePoint");
+    expect((await jogadoresMeta(params)).alternates?.canonical).toBe("/jogo/elden-ring/jogadores");
   });
 
   it("medidor dos jogadores, avaliações da Steam e link para a Steam", async () => {

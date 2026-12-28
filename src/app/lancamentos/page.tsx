@@ -10,7 +10,11 @@ import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
 import type { GameSummary } from "@/lib/catalog/types";
 
 export const revalidate = 21600;
-export const metadata: Metadata = { title: "Lançamentos — SavePoint" };
+export const metadata: Metadata = {
+  title: "Lançamentos — SavePoint",
+  description: "Os jogos que acabaram de sair e os que chegam em breve, para PC, PlayStation, Xbox e Nintendo.",
+  alternates: { canonical: "/lancamentos" },
+};
 
 type Item = { game: GameSummary; subtitle?: string; badge?: string };
 

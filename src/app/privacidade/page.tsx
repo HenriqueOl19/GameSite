@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { enabledProviders, providerNames } from "@/lib/conta/config";
 
-export const metadata: Metadata = { title: "Privacidade — SavePoint" };
+export const metadata: Metadata = {
+  title: "Privacidade — SavePoint",
+  description: "O que o SavePoint guarda sobre você, onde fica e como apagar.",
+  alternates: { canonical: "/privacidade" },
+};
 
 const P = "mt-3 text-zinc-300";
 const H2 = "mt-8 font-display text-xl font-bold text-white";

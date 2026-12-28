@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { MyList } from "@/components/MyList";
 
-export const metadata: Metadata = { title: "Minha lista — SavePoint" };
+export const metadata: Metadata = { title: "Minha lista — SavePoint", robots: { index: false } };
 
 export default function MinhaListaPage() {
   return (
