@@ -10,4 +10,19 @@ describe("rodapé", () => {
     expect(within(nav).getByRole("link", { name: "Privacidade" })).toHaveAttribute("href", "/privacidade");
     expect(screen.getByRole("link", { name: "IGDB" })).toHaveAttribute("href", "https://www.igdb.com");
   });
+
+  it("separa os atalhos em grupos com título e leva à página Sobre", () => {
+    render(<SiteFooter />);
+    const nav = screen.getByRole("navigation", { name: "Rodapé" });
+    expect(within(nav).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Descobrir", "Jogar", "Comunidade", "O site"]);
+    expect(within(nav).getByRole("link", { name: "Sobre o SavePoint" })).toHaveAttribute("href", "/sobre");
+    expect(within(nav).getByRole("link", { name: "Desafio diário" })).toHaveAttribute("href", "/desafio");
+    expect(within(nav).getByRole("link", { name: "Calendário" })).toHaveAttribute("href", "/lancamentos/calendario");
+  });
+
+  it("linha de créditos com o ano e o aviso de marcas", () => {
+    render(<SiteFooter />);
+    expect(screen.getByText(new RegExp(`© ${new Date().getFullYear()} SavePoint`))).toBeInTheDocument();
+    expect(screen.getByText(/Nomes, capas e marcas pertencem aos seus donos/)).toBeInTheDocument();
+  });
 });

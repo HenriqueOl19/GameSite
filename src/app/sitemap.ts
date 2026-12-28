@@ -19,6 +19,10 @@ const FIXED: { path: string; changeFrequency: "daily" | "weekly"; priority: numb
   { path: "/busca", changeFrequency: "weekly", priority: 0.5 },
   { path: "/listas", changeFrequency: "daily", priority: 0.7 },
   { path: "/clube", changeFrequency: "daily", priority: 0.7 },
+  { path: "/match", changeFrequency: "weekly", priority: 0.6 },
+  { path: "/desafio", changeFrequency: "daily", priority: 0.6 },
+  { path: "/sobre", changeFrequency: "weekly", priority: 0.4 },
+  { path: "/privacidade", changeFrequency: "weekly", priority: 0.3 },
 ];
 
 /** Páginas fixas, estilos e os jogos das listas principais. Se o IGDB falhar, sai sem os jogos. */
