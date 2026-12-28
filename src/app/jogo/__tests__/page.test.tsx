@@ -179,7 +179,7 @@ describe("página do jogo", () => {
   it("a capa da página usa a versão em alta resolução", async () => {
     getJogo.mockResolvedValue(FULL);
     await renderPage("elden-ring");
-    expect(decodeURIComponent(screen.getByAltText("Capa de Elden Ring").getAttribute("src")!)).toContain("t_cover_big_2x/co.jpg");
+    expect(decodeURIComponent(screen.getByAltText("Capa de Elden Ring").getAttribute("src")!)).toContain("t_cover_big_2x/co.webp");
   });
 
   it("mostra onde comprar e o botão de compartilhar", async () => {
@@ -223,7 +223,7 @@ describe("página do jogo", () => {
     const { container } = await renderPage("elden-ring");
     const hero = container.querySelector<HTMLImageElement>("[data-hero] img");
     expect(hero).not.toBeNull();
-    expect(decodeURIComponent(hero!.getAttribute("src")!)).toContain("t_1080p/ar.jpg");
+    expect(decodeURIComponent(hero!.getAttribute("src")!)).toContain("t_screenshot_big/ar.webp");
     expect(hero!.className).not.toContain("blur");
   });
 

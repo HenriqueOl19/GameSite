@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { igdbImageUrl, resizeIgdbUrl } from "../images";
+import { igdbImageUrl, igdbWebp, resizeIgdbUrl } from "../images";
 
 describe("igdbImageUrl", () => {
   it("monta a URL da CDN do IGDB com o tamanho", () => {
@@ -23,5 +23,17 @@ describe("resizeIgdbUrl", () => {
     expect(resizeIgdbUrl("https://images.igdb.com/igdb/image/upload/t_cover_big/abc.jpg", "cover_big_2x")).toBe(
       "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/abc.jpg",
     );
+  });
+});
+
+describe("igdbWebp", () => {
+  it("troca o tamanho e pede WebP ao IGDB", () => {
+    expect(igdbWebp("https://images.igdb.com/igdb/image/upload/t_1080p/xyz.jpg", "screenshot_med")).toBe(
+      "https://images.igdb.com/igdb/image/upload/t_screenshot_med/xyz.webp",
+    );
+  });
+
+  it("deixa outras URLs como estão", () => {
+    expect(igdbWebp("https://i.ytimg.com/vi/x/hqdefault.jpg", "screenshot_med")).toBe("https://i.ytimg.com/vi/x/hqdefault.jpg");
   });
 });

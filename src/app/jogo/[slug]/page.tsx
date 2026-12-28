@@ -25,7 +25,7 @@ import { ForumPreview } from "@/components/forum/ForumPreview";
 import { GameLists } from "@/components/listas/GameLists";
 import { getJogo, getJogoBase } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
-import { resizeIgdbUrl } from "@/lib/catalog/images";
+import { igdbWebp } from "@/lib/catalog/images";
 import { previewDescription } from "@/lib/catalog/preview";
 import { gameJsonLd, jsonLdScript } from "@/lib/catalog/jsonld";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -106,7 +106,7 @@ export default async function GamePage({ params }: Props) {
       {heroArt && (
         <figure data-hero className="relative mt-6 h-52 overflow-hidden border-2 border-zinc-800 bg-zinc-900 shadow-[4px_4px_0_0_#0d1230] sm:h-80 lg:h-[24rem]">
           {/* A arte é o maior elemento da página: carrega primeiro, no tamanho da tela. */}
-          <Image src={heroArt} alt="" fill sizes="(max-width: 1152px) 100vw, 1152px" preload fetchPriority="high" className="object-cover" />
+          <Image src={igdbWebp(heroArt, "screenshot_big")} alt="" fill sizes="(max-width: 1152px) 100vw, 1152px" preload fetchPriority="high" className="object-cover" />
           <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-transparent to-transparent" />
         </figure>
       )}
@@ -117,7 +117,7 @@ export default async function GamePage({ params }: Props) {
           <span aria-hidden="true" className="absolute inset-0 translate-x-2.5 translate-y-2.5 bg-cyan-400" />
           <div className="relative aspect-[3/4] overflow-hidden border-2 border-zinc-950 bg-zinc-800">
             {game.coverUrl ? (
-              <Image src={resizeIgdbUrl(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="192px" className="object-cover" preload />
+              <Image src={igdbWebp(game.coverUrl, "cover_big_2x")} alt={`Capa de ${game.name}`} fill sizes="192px" className="object-cover" preload />
             ) : (
               <div className="flex h-full items-end p-3 text-sm text-zinc-300">{game.name}</div>
             )}

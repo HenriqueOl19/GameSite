@@ -10,6 +10,7 @@ import { resizeIgdbUrl } from "@/lib/catalog/images";
 import { comparisonRows, ratingGap, reviewLinks } from "@/lib/catalog/notas";
 import type { GameDetail } from "@/lib/catalog/types";
 import { steamAppId } from "@/lib/steam/reviews";
+import { igdbWebp } from "@/lib/catalog/images";
 
 export type RatingKind = "critica" | "jogadores";
 
@@ -53,7 +54,7 @@ export function RatingDetail({ game, kind }: { game: GameDetail; kind: RatingKin
           className="pointer-events-none absolute left-1/2 -top-32 -z-10 h-[36rem] w-screen -translate-x-1/2 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_30%,black_20%,transparent_100%)]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={game.heroUrl} alt="" className="h-full w-full object-cover opacity-30 blur-3xl saturate-150" />
+          <img src={igdbWebp(game.heroUrl, "screenshot_med")} alt="" className="h-full w-full object-cover opacity-30 blur-3xl saturate-150" />
         </div>
       )}
 

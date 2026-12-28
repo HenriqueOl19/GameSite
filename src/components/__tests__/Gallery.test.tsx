@@ -63,14 +63,14 @@ describe("Gallery", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("as miniaturas usam a imagem pequena e o diálogo a grande", () => {
+  it("as miniaturas usam a imagem pequena e o diálogo a grande, as duas em WebP", () => {
     const big = "https://images.igdb.com/igdb/image/upload/t_1080p/s1.jpg";
     const { container } = render(<Gallery images={[big]} title="Elden Ring" />);
     expect(container.querySelector("ul img")).toHaveAttribute(
       "src",
-      "https://images.igdb.com/igdb/image/upload/t_screenshot_med/s1.jpg",
+      "https://images.igdb.com/igdb/image/upload/t_screenshot_med/s1.webp",
     );
     fireEvent.click(screen.getByRole("button", { name: "Abrir imagem 1 de 1" }));
-    expect(dialogImage()).toHaveAttribute("src", big);
+    expect(dialogImage()).toHaveAttribute("src", "https://images.igdb.com/igdb/image/upload/t_1080p/s1.webp");
   });
 });

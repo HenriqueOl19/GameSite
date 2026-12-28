@@ -2,8 +2,9 @@ import { getParecidos } from "@/lib/catalog/catalog";
 import { isRecord } from "@/lib/isRecord";
 import { rankSimilar, similarReason } from "@/lib/match/parecidos";
 import { parsePlatforms } from "@/lib/plataformas/validar";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 const MAX_SOURCES = 20;
 const MAX_EXCLUDE = 1500;
 const slugList = (v: unknown, max: number): string[] | null =>

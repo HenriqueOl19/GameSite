@@ -16,6 +16,7 @@ import { getGamePassIds } from "@/lib/precos/assinaturas";
 import { mapStoreIds } from "@/lib/precos/ids";
 import type { StoreIds } from "@/lib/precos/types";
 import type { GameDetail, GameSummary, PlatformFamily, ReleaseInfo, SeriesRef, Style, TimeToBeat } from "./types";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
 /** Uma plataforma, várias (basta estar em uma) ou nenhuma (todas). */
 export type PlatformFilterArg = PlatformFamily | PlatformFamily[] | null | undefined;
@@ -198,7 +199,7 @@ export type Franquia = { name: string; slug: string; main: GameSummary[]; others
 
 /** Avaliações mínimas para um jogo contar como "principal" da franquia (tira relançamentos obscuros e brindes). */
 const FRANCHISE_MAIN_MIN_RATINGS = 10;
-const SERIES_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SERIES_SLUG = GAME_SLUG;
 
 /**
  * Os jogos de uma série em ordem de lançamento. Procura a coleção do IGDB (a série principal) pelo slug;

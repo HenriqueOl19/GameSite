@@ -1,3 +1,4 @@
+import { GAME_SLUG } from "@/lib/catalog/slug";
 /** Situações da Minha lista e a letra de cada uma no link compartilhado. */
 export type SharedStatus = "quero" | "jogando" | "pausado" | "desejo" | "zerei";
 export type SharedItem = { slug: string; status: SharedStatus };
@@ -5,7 +6,7 @@ export type SharedItem = { slug: string; status: SharedStatus };
 export const MAX_SHARED = 100;
 const CODE: Record<SharedStatus, string> = { quero: "q", jogando: "j", pausado: "p", desejo: "d", zerei: "z" };
 const FROM_CODE: Record<string, SharedStatus> = { q: "quero", j: "jogando", p: "pausado", d: "desejo", z: "zerei" };
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG = GAME_SLUG;
 
 const toBase64Url = (text: string) => btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 function fromBase64Url(value: string): string | null {

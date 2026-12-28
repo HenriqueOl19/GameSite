@@ -4,8 +4,9 @@ import type { Db } from "@/lib/conta/dados";
 import { json } from "@/lib/conta/rota";
 import { checkRules } from "@/lib/moderacao/regras";
 import { ModerationUnavailable, moderate, moderationEnabled } from "@/lib/moderacao/openai";
+import { GAME_SLUG } from "@/lib/catalog/slug";
 
-export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const SLUG = GAME_SLUG;
 export const validSlug = (s: unknown): s is string => typeof s === "string" && SLUG.test(s) && s.length <= 120;
 export const validId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 export const fail = (status: number, error: string, message: string) => json({ error, message }, status);

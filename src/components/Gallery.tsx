@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { resizeIgdbUrl } from "@/lib/catalog/images";
+import { igdbWebp } from "@/lib/catalog/images";
 
 function Icon({ d }: { d: string }) {
   return (
@@ -100,7 +100,7 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={resizeIgdbUrl(src, "screenshot_med")}
+                src={igdbWebp(src, "screenshot_med")}
                 alt=""
                 loading="lazy"
                 className="aspect-video w-full object-cover transition duration-300 group-hover:scale-105 motion-reduce:transition-none"
@@ -123,7 +123,7 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={images[open]}
+            src={igdbWebp(images[open], "1080p")}
             alt={`Imagem ${open + 1} de ${count} de ${title}`}
             className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl"
           />

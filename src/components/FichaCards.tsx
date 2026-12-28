@@ -79,7 +79,7 @@ const CLASS_IND_STYLE: Record<ClassInd, { bg: string; text: string; border?: str
   L: { bg: "#0c9447", text: "#ffffff" },
   "10": { bg: "#0f7dc2", text: "#ffffff" },
   "12": { bg: "#f8c411", text: "#18181b" },
-  "14": { bg: "#e67824", text: "#ffffff" },
+  "14": { bg: "#e67824", text: "#18181b" },
   "16": { bg: "#db2827", text: "#ffffff" },
   "18": { bg: "#1d1815", text: "#ffffff", border: "rgb(255 255 255 / 0.4)" },
 };
