@@ -73,6 +73,66 @@ describe("histórico de preços na página do jogo", () => {
   });
 });
 
+describe("vale a pena comprar agora", () => {
+  beforeEach(() => {
+    // Só o relógio: o "hoje" fica fixo e o resto (promessas, waitFor) segue normal.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T12:00:00-03:00"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const steam = (prices: Record<number, number>) =>
+    Object.entries(prices).map(([d, final]) => ({ store: "steam", day: day(Number(d)), final, initial: 9999 }));
+  const summaryOf = (lowest: number) => ({ days: 7, lowest: { final: lowest, store: "steam", day: day(12) }, usual: 9999, lowestNow: false });
+
+  it("no menor preço: bom momento, dizendo desde quando acompanhamos", async () => {
+    route(() => res({ since: day(10), points: POINTS, summary: SUMMARY }));
+    render(<PriceHistory slug="hades" />);
+    const box = await screen.findByRole("region", { name: "Vale a pena comprar agora?" });
+    expect(box).toHaveTextContent("Bom momento para comprar");
+    expect(box).toHaveTextContent(/R\$\s?49,99 na Steam é o menor preço desde 10\/12\./);
+  });
+
+  it("no preço normal depois de promoção: talvez valha esperar", async () => {
+    const points = steam({ 10: 9999, 11: 9999, 12: 4999, 13: 9999, 14: 9999, 15: 9999, 16: 9999 });
+    route(() => res({ since: day(10), points, summary: summaryOf(4999) }));
+    render(<PriceHistory slug="hades" />);
+    const box = await screen.findByRole("region", { name: "Vale a pena comprar agora?" });
+    expect(box).toHaveTextContent("Talvez valha esperar");
+    expect(box).toHaveTextContent(/Hoje está no preço normal \(R\$\s?99,99\)\. Desde 10\/12 entrou em promoção 1 vez e chegou a R\$\s?49,99\./);
+  });
+
+  it("em promoção mas já esteve mais barato", async () => {
+    const points = steam({ 10: 9999, 11: 9999, 12: 4999, 13: 9999, 14: 9999, 15: 7999, 16: 7999 });
+    route(() => res({ since: day(10), points, summary: summaryOf(4999) }));
+    render(<PriceHistory slug="hades" />);
+    const box = await screen.findByRole("region", { name: "Vale a pena comprar agora?" });
+    expect(box).toHaveTextContent("Em promoção, mas já esteve mais barato");
+    expect(box).toHaveTextContent(/Hoje R\$\s?79,99 na Steam\. O menor preço desde 10\/12 foi R\$\s?49,99 na Steam, em 12\/12\./);
+  });
+
+  it("sem promoção no período: preço estável; com 90 dias de dados, fala dos últimos 90 dias", async () => {
+    const points = [
+      { store: "steam", day: "2026-09-01", final: 9999, initial: 9999 },
+      ...steam({ 10: 9999, 11: 9999, 12: 9999, 13: 9999, 14: 9999, 15: 9999, 16: 9999 }),
+    ];
+    route(() => res({ since: "2026-06-01", points, summary: summaryOf(9999) }));
+    render(<PriceHistory slug="hades" />);
+    const box = await screen.findByRole("region", { name: "Vale a pena comprar agora?" });
+    expect(box).toHaveTextContent("Preço estável");
+    expect(box).toHaveTextContent("Não entrou em promoção nos últimos 90 dias, então esperar pode não adiantar.");
+  });
+
+  it("menos de 7 dias de dados: sem veredito", async () => {
+    route(() => res({ since: day(15), points: POINTS.slice(5, 7), summary: { ...SUMMARY, days: 2 } }));
+    render(<PriceHistory slug="hades" />);
+    await screen.findByText(/Começamos a acompanhar/);
+    expect(screen.queryByRole("region", { name: "Vale a pena comprar agora?" })).toBeNull();
+  });
+});
+
 describe("lista de desejos", () => {
   beforeEach(() => listStore.set({}));
 
