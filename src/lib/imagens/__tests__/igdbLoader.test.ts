@@ -7,7 +7,9 @@ describe("loader das imagens do IGDB", () => {
   it("capas: escolhe o menor tamanho do IGDB que cobre a largura pedida, em WebP", () => {
     expect(igdbLoader({ src: `${U}/t_cover_big/co1.jpg`, width: 64 })).toBe(`${U}/t_cover_small/co1.webp`);
     expect(igdbLoader({ src: `${U}/t_cover_big/co1.jpg`, width: 256 })).toBe(`${U}/t_cover_big/co1.webp`);
-    expect(igdbLoader({ src: `${U}/t_cover_big/co1.jpg`, width: 384 })).toBe(`${U}/t_cover_big_2x/co1.webp`);
+    // Até 400 px a capa normal (264) basta: um pouco de ampliação no celular pesa bem menos que a 2x.
+    expect(igdbLoader({ src: `${U}/t_cover_big/co1.jpg`, width: 384 })).toBe(`${U}/t_cover_big/co1.webp`);
+    expect(igdbLoader({ src: `${U}/t_cover_big/co1.jpg`, width: 640 })).toBe(`${U}/t_cover_big_2x/co1.webp`);
     expect(igdbLoader({ src: `${U}/t_cover_small/co1.jpg`, width: 3840 })).toBe(`${U}/t_cover_big_2x/co1.webp`);
   });
 

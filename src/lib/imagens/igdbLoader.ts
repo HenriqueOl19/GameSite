@@ -10,7 +10,7 @@ const IGDB = /^(https:\/\/images\.igdb\.com\/igdb\/image\/upload\/)t_([a-z0-9_]+
 // Larguras de cada tamanho do IGDB (capas em pé; arte e capturas deitadas).
 const COVER: [number, string][] = [
   [90, "cover_small"],
-  [264, "cover_big"],
+  [400, "cover_big"], // 264 px de verdade: cobre até 400 com pouca ampliação
   [528, "cover_big_2x"],
 ];
 const WIDE: [number, string][] = [
