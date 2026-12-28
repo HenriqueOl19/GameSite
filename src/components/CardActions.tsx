@@ -2,14 +2,16 @@
 
 import { isUnreleased } from "@/lib/catalog/lancamento";
 import { useCompare } from "@/lib/browser/comparar";
-import { removeFromList, saveToList, useListItem } from "@/lib/browser/lista";
+import { removeFromList, saveToList, saveWant, useListItem } from "@/lib/browser/lista";
 import { announceSaved } from "@/lib/browser/salvoAviso";
 import type { GameSummary } from "@/lib/catalog/types";
 import { CompareButton, ROUND_ACTION } from "./CompareButton";
 import { HeartIcon } from "./icons";
+import { PurchaseToggle } from "./PurchaseToggle";
 
 /**
- * Coração (salvar como "Quero jogar" / remover), troféu (zerei) e balança (comparar) por cima da capa.
+ * Coração (salvar no "Quero jogar" / remover), etiqueta ou cartucho (comprado ou não), troféu (zerei)
+ * e balança (comparar) por cima da capa.
  * Fica ao lado do link do card, nunca dentro dele. Aparecem ao passar o mouse ou focar;
  * ficam sempre visíveis em telas de toque e quando o jogo está salvo ou escolhido.
  */
@@ -38,8 +40,8 @@ export function CardActions({
         type="button"
         onClick={() => {
           if (saved) return removeFromList(game.slug);
-          saveToList(game, "quero");
-          announceSaved(game.name, "quero");
+          saveWant(game);
+          announceSaved(game.name, "desejo");
         }}
         aria-label={saved ? `Remover ${game.name} da lista` : `Salvar ${game.name} na lista`}
         className={`${ROUND_ACTION} ${saved ? "border-rose-300/70 bg-rose-500/30 text-rose-100" : "border-white/15 bg-zinc-950/70 text-zinc-100 hover:border-rose-300/60 hover:bg-rose-500/15"}`}
@@ -47,6 +49,7 @@ export function CardActions({
         <HeartIcon filled={saved} />
       </button>
       )}
+      {showSave && <PurchaseToggle game={game} />}
       {showSave && !isUnreleased(game) && (
         <button
           type="button"
