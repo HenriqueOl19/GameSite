@@ -17,6 +17,22 @@ describe("tier list", () => {
     expect(place(t, "hades", null).B).toEqual([]);
   });
 
+  it("coloca o jogo antes de outro da fileira, para ordenar do melhor ao pior", () => {
+    const t = { ...EMPTY_TIERS, S: ["a", "b", "c"], A: ["d"] };
+    expect(place(t, "c", "S", "a").S).toEqual(["c", "a", "b"]);
+    expect(place(t, "a", "S", "c").S).toEqual(["b", "a", "c"]);
+    const vindo = place(t, "d", "S", "b");
+    expect(vindo.S).toEqual(["a", "d", "b", "c"]);
+    expect(vindo.A).toEqual([]);
+  });
+
+  it("se o jogo de referência não está na fileira (ou é ele mesmo), vai para o fim", () => {
+    const t = { ...EMPTY_TIERS, S: ["a", "b"] };
+    expect(place(t, "a", "S", "zzz").S).toEqual(["b", "a"]);
+    expect(place(t, "a", "S", "a").S).toEqual(["b", "a"]);
+    expect(place(t, "a", "S", null).S).toEqual(["b", "a"]);
+  });
+
   it("monta as fileiras só com os zerados; o resto fica esperando nota, e os que saíram dos zerados somem", () => {
     const tiers = { ...EMPTY_TIERS, S: ["hades", "saiu"], A: ["celeste"] };
     const { rows, pool } = arrange(tiers, [game("celeste"), game("hades"), game("ori")]);

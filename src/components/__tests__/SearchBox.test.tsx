@@ -159,4 +159,26 @@ describe("SearchBox", () => {
     fireEvent.focus(screen.getByRole("combobox"));
     expect(screen.queryByRole("listbox")).toBeNull();
   });
+  it("no celular, a busca aberta ganha a largura toda e um botão para fechar", async () => {
+    render(<SearchBox />);
+    expect(screen.queryByRole("button", { name: "Fechar a busca" })).toBeNull();
+    fireEvent.focus(screen.getByRole("combobox"));
+    expect(screen.getByRole("search").className).toContain("max-sm:fixed");
+    await typeAndWait("eld");
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar a busca" }));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Fechar a busca" })).toBeNull();
+    expect(screen.getByRole("search").className).not.toContain("max-sm:fixed");
+  });
+
+  it("escolher um resultado fecha a busca e tira o foco do campo (fecha o teclado do celular)", async () => {
+    render(<SearchBox />);
+    const input = screen.getByRole("combobox");
+    input.focus();
+    await typeAndWait("eld");
+    fireEvent.click(screen.getByRole("option", { name: /Elden Ring/ }));
+    expect(document.activeElement).not.toBe(input);
+    expect(screen.queryByRole("button", { name: "Fechar a busca" })).toBeNull();
+  });
 });

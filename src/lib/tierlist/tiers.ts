@@ -13,10 +13,17 @@ const MAX_PER_TIER = 500;
 
 type Game = { slug: string; name: string; coverUrl: string | null };
 
-/** Põe o jogo no fim da fileira (null = tira da tier list), saindo de onde estava. */
-export function place(tiers: Tiers, slug: string, tier: Tier | null): Tiers {
+/**
+ * Põe o jogo na fileira (null = tira da tier list), saindo de onde estava: antes do jogo `before`
+ * se ele estiver nessa fileira, senão no fim.
+ */
+export function place(tiers: Tiers, slug: string, tier: Tier | null, before: string | null = null): Tiers {
   const next = Object.fromEntries(TIERS.map((t) => [t, tiers[t].filter((s) => s !== slug)])) as Tiers;
-  if (tier) next[tier] = [...next[tier], slug];
+  if (tier) {
+    const row = next[tier];
+    const at = before ? row.indexOf(before) : -1;
+    next[tier] = at === -1 ? [...row, slug] : [...row.slice(0, at), slug, ...row.slice(at)];
+  }
   return next;
 }
 

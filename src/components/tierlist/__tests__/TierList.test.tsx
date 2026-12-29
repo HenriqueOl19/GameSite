@@ -86,4 +86,58 @@ describe("tier list dos zerados", () => {
     const img = within(screen.getByRole("dialog", { name: "Sua tier list" })).getByRole("img", { name: "Prévia da sua tier list" });
     expect(img).toHaveAttribute("src", "/api/og/tierlist?S=co1&B=co2");
   });
+  describe("ordem dentro da fileira", () => {
+    beforeEach(() => {
+      act(() => {
+        listStore.set({ hades: item(1, "hades", "Hades"), celeste: item(2, "celeste", "Celeste"), ori: item(3, "ori", "Ori") });
+        tierStore.set({ ...EMPTY_TIERS, S: ["hades", "celeste", "ori"] });
+      });
+    });
+    const names = () => within(row("S")).getAllByRole("button").filter((b) => b.hasAttribute("aria-pressed")).map((b) => b.getAttribute("aria-label"));
+
+    it("com o jogo escolhido, as setas mudam a posição e ele continua escolhido", () => {
+      render(<TierList />);
+      fireEvent.click(screen.getByRole("button", { name: "Ori" }));
+      fireEvent.click(screen.getByRole("button", { name: "Mover Ori para a esquerda" }));
+      expect(names()).toEqual(["Hades", "Ori", "Celeste"]);
+      expect(tierStore.get()?.S).toEqual(["hades", "ori", "celeste"]);
+      expect(screen.getByRole("button", { name: "Ori" })).toHaveAttribute("aria-pressed", "true");
+      fireEvent.click(screen.getByRole("button", { name: "Mover Ori para a direita" }));
+      expect(names()).toEqual(["Hades", "Celeste", "Ori"]);
+    });
+
+    it("nas pontas, a seta daquele lado fica desativada", () => {
+      render(<TierList />);
+      fireEvent.click(screen.getByRole("button", { name: "Hades" }));
+      expect(screen.getByRole("button", { name: "Mover Hades para a esquerda" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Pôr Hades em primeiro na fileira S" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Hades" }));
+      fireEvent.click(screen.getByRole("button", { name: "Ori" }));
+      expect(screen.getByRole("button", { name: "Mover Ori para a direita" })).toBeDisabled();
+    });
+
+    it("põe o melhor da fileira em primeiro de uma vez", () => {
+      render(<TierList />);
+      fireEvent.click(screen.getByRole("button", { name: "Ori" }));
+      fireEvent.click(screen.getByRole("button", { name: "Pôr Ori em primeiro na fileira S" }));
+      expect(names()).toEqual(["Ori", "Hades", "Celeste"]);
+    });
+
+    it("as setas só aparecem para jogos que já estão numa fileira", () => {
+      act(() => tierStore.set({ ...EMPTY_TIERS, S: ["hades"] }));
+      render(<TierList />);
+      fireEvent.click(screen.getByRole("button", { name: "Ori" }));
+      expect(screen.queryByRole("button", { name: /Mover Ori/ })).toBeNull();
+    });
+
+    it("arrastando por cima de outra capa, o jogo entra antes dela", () => {
+      render(<TierList />);
+      const data = new Map<string, string>();
+      const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? "", effectAllowed: "", dropEffect: "" };
+      fireEvent.dragStart(screen.getByRole("button", { name: "Ori" }), { dataTransfer });
+      fireEvent.dragOver(screen.getByRole("button", { name: "Hades" }), { dataTransfer });
+      fireEvent.drop(screen.getByRole("button", { name: "Hades" }), { dataTransfer });
+      expect(names()).toEqual(["Ori", "Hades", "Celeste"]);
+    });
+  });
 });

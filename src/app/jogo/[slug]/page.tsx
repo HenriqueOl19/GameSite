@@ -229,7 +229,7 @@ export default async function GamePage({ params }: Props) {
         games={game.franchiseGames}
         notice={
           game.seriesPage && (
-            <Link href={`/franquia/${game.seriesPage.slug}`} className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
+            <Link href={`/franquia/${game.seriesPage.slug}`} className="-mt-1 mb-4 block w-fit text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
               Ver todos os jogos de {game.seriesPage.name} em ordem de lançamento
             </Link>
           )
@@ -240,7 +240,7 @@ export default async function GamePage({ params }: Props) {
         title="Se você curtiu este, experimente"
         games={game.similar}
         notice={
-          <Link href={`/parecidos/${game.slug}`} className="text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          <Link href={`/parecidos/${game.slug}`} className="-mt-1 mb-4 block w-fit text-sm font-semibold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300">
             Ver todos os jogos parecidos com {game.name}
           </Link>
         }
