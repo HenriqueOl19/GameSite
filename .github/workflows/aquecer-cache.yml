@@ -1,0 +1,24 @@
+# Depois de cada deploy de produção na Vercel, visita a home, o Em alta e os jogos em alta,
+# para a primeira pessoa não esperar o IGDB. Só lê páginas públicas: não usa segredo nenhum.
+name: Aquecer cache depois do deploy
+
+on:
+  status
+
+permissions:
+  contents: read
+
+jobs:
+  aquecer:
+    # A Vercel marca o commit com o status "Vercel" quando o deploy termina; só o do main é produção.
+    if: github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/aquecer-cache.mjs https://game-site-blush-five.vercel.app 24
