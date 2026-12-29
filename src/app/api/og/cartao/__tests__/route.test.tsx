@@ -76,6 +76,26 @@ describe("cartão de jogador", () => {
     expect(screen.getByText("Faltam 3 zerados para o nível 2")).toBeInTheDocument();
   });
 
+  it("mostra o favorito, o último zerado, onde joga e a meta do ano", async () => {
+    getJogoBase.mockImplementation(async (slug: string) => (slug === "hades" ? game("hades", "Hades") : game("celeste", "Celeste")));
+    await GET(new Request("https://x/api/og/cartao?z=7&s=hades&u=celeste&p=pc,playstation&m=2-12"));
+    render(captured.el!);
+    expect(screen.getByTestId("favorito")).toHaveTextContent("FavoritoHades");
+    expect(screen.getByTestId("ultimo")).toHaveTextContent("Último zeradoCeleste");
+    expect(screen.getByText("Joga no PC e PlayStation")).toBeInTheDocument();
+    expect(screen.getByTestId("meta")).toHaveTextContent("Meta do ano: 2 de 12");
+  });
+
+  it("sem esses dados, as partes novas não aparecem", async () => {
+    getJogoBase.mockResolvedValue(null);
+    await GET(new Request("https://x/api/og/cartao?z=7&s=sumiu"));
+    render(captured.el!);
+    expect(screen.queryByTestId("favorito")).toBeNull();
+    expect(screen.queryByTestId("ultimo")).toBeNull();
+    expect(screen.queryByTestId("meta")).toBeNull();
+    expect(screen.queryByText(/^Joga no/)).toBeNull();
+  });
+
   it("se o IGDB falhar, o cartão sai mesmo assim", async () => {
     getJogoBase.mockRejectedValue(new Error("IGDB"));
     await GET(new Request("https://x/api/og/cartao?j=hades&z=0"));
