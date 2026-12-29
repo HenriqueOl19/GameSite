@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { FichaCards } from "@/components/FichaCards";
 import { Gallery } from "@/components/Gallery";
 import { GameExtras } from "@/components/GameExtras";
+import { ReleaseReminder, SoundtrackLinks } from "@/components/GameListenRemind";
 import { GameSummaryText, SummarySkeleton } from "@/components/GameSummaryText";
 import { PlatformStrip } from "@/components/PlatformStrip";
 import { GameFit } from "@/components/comecar/GameFit";
@@ -26,6 +27,7 @@ import { GameLists } from "@/components/listas/GameLists";
 import { getJogo, getJogoBase } from "@/lib/catalog/catalog";
 import { releasePhrase } from "@/lib/catalog/detalhes";
 import { igdbWebp } from "@/lib/catalog/images";
+import { releaseDay } from "@/lib/catalog/lembrete";
 import { previewDescription } from "@/lib/catalog/preview";
 import { gameJsonLd, jsonLdScript } from "@/lib/catalog/jsonld";
 import type { GameSummary } from "@/lib/catalog/types";
@@ -92,7 +94,10 @@ export default async function GamePage({ params }: Props) {
     platformFamilies: game.platformFamilies,
   };
   const hasMedia = game.videos.length > 0 || game.screenshots.length > 0;
-  const release = releasePhrase(game.release, new Date());
+  const now = new Date();
+  const release = releasePhrase(game.release, now);
+  const reminderDay = releaseDay(game.release, now);
+  const released = release.text.startsWith("Lançado");
   const facts = [release.text, game.developer].filter(Boolean).join(" · ");
   // A arte grande do topo; sem ela, uma imagem do jogo.
   const heroArt = game.heroUrl ?? game.screenshots[0] ?? null;
@@ -152,6 +157,7 @@ export default async function GamePage({ params }: Props) {
             <FollowButton game={{ slug: game.slug, name: game.name, coverUrl: game.coverUrl }} />
             <ShareButton title={game.name} />
           </div>
+          {reminderDay && <ReleaseReminder game={game} day={reminderDay} site={SITE_URL} />}
         </div>
 
         <aside aria-label="Ficha rápida" className="min-w-0">
@@ -188,6 +194,7 @@ export default async function GamePage({ params }: Props) {
             </p>
           )}
           <PlatformStrip platforms={game.platforms} otherPlatforms={game.otherPlatforms} />
+          {released && <SoundtrackLinks name={game.name} />}
         </aside>
       </div>
 
