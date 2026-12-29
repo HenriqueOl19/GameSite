@@ -44,7 +44,7 @@ describe("cardQuery: o que vai no link do cartão", () => {
 describe("parseCard: o que o servidor aceita do link", () => {
   it("lê os dados e calcula o nível pelos zerados", () => {
     const card = parseCard(new URLSearchParams("j=hades,celeste&z=7&f=4&e=RPG,Plataforma"));
-    expect(card).toEqual({ playing: ["hades", "celeste"], finished: 7, queue: 4, styles: ["RPG", "Plataforma"], level: 3 });
+    expect(card).toEqual({ playing: ["hades", "celeste"], finished: 7, queue: 4, styles: ["RPG", "Plataforma"], level: 3, platforms: [], goal: null, last: null, favorite: null });
   });
 
   it("só aceita estilos que existem no site e slugs válidos (nada de texto livre no cartão)", () => {
@@ -60,6 +60,40 @@ describe("parseCard: o que o servidor aceita do link", () => {
   });
 
   it("link sem nada: cartão de quem está começando", () => {
-    expect(parseCard(new URLSearchParams(""))).toEqual({ playing: [], finished: 0, queue: 0, styles: [], level: 1 });
+    expect(parseCard(new URLSearchParams(""))).toEqual({ playing: [], finished: 0, queue: 0, styles: [], level: 1, platforms: [], goal: null, last: null, favorite: null });
+  });
+});
+
+describe("cartão com mais informações", () => {
+  const now = Date.UTC(2026, 11, 29, 12);
+  const items = [
+    item("hades", { status: "zerei", finishedAt: Date.UTC(2026, 2, 1) }),
+    item("celeste", { status: "zerei", finishedAt: Date.UTC(2026, 10, 5) }),
+    item("ori", { status: "zerei", finishedAt: Date.UTC(2025, 5, 1) }),
+  ];
+
+  it("leva o último zerado, o favorito da tier list, as plataformas e a meta do ano", () => {
+    const q = new URLSearchParams(cardQuery(items, { now, platforms: ["pc", "playstation"], goals: { 2026: 12 }, favorite: "hades" }));
+    expect(q.get("u")).toBe("celeste");
+    expect(q.get("s")).toBe("hades");
+    expect(q.get("p")).toBe("pc,playstation");
+    // Meta: zerados deste ano (2) de 12.
+    expect(q.get("m")).toBe("2-12");
+  });
+
+  it("sem meta, favorito ou plataformas, esses campos nem vão no link", () => {
+    const q = new URLSearchParams(cardQuery(items, { now, platforms: [], goals: {}, favorite: null }));
+    expect(q.has("m")).toBe(false);
+    expect(q.has("s")).toBe(false);
+    expect(q.has("p")).toBe(false);
+  });
+
+  it("o servidor lê os campos novos e recusa o que não presta", () => {
+    const card = parseCard(new URLSearchParams("u=celeste&s=hades&p=pc,playstation,geladeira&m=2-12"));
+    expect(card).toMatchObject({ last: "celeste", favorite: "hades", platforms: ["pc", "playstation"], goal: { done: 2, target: 12 } });
+    const bad = parseCard(new URLSearchParams("u=<b>&s=Hades!&m=5-0&p=x"));
+    expect(bad).toMatchObject({ last: null, favorite: null, goal: null, platforms: [] });
+    expect(parseCard(new URLSearchParams("m=900-12")).goal).toEqual({ done: 12, target: 12 });
+    expect(parseCard(new URLSearchParams("m=3-9999")).goal).toBeNull();
   });
 });

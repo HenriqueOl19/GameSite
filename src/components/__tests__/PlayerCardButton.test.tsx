@@ -1,6 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ListItem } from "@/lib/browser/lista";
+import { goalsStore } from "@/lib/browser/metas";
+import { myPlatformsStore } from "@/lib/browser/plataformas";
+import { tierStore } from "@/lib/browser/tierList";
+import { EMPTY_TIERS } from "@/lib/tierlist/tiers";
 import { PlayerCardButton } from "../PlayerCardButton";
 
 const items: ListItem[] = [
@@ -25,6 +29,28 @@ describe("PlayerCardButton", () => {
     expect(src.searchParams.get("j")).toBe("hades");
     expect(src.searchParams.get("z")).toBe("1");
     expect(within(dialog).getByRole("link", { name: "Baixar imagem" })).toHaveAttribute("download", "meu-save-savepoint.png");
+  });
+
+  it("leva também as plataformas, a meta do ano e o favorito da tier list", () => {
+    const year = new Date(Date.now() - 3 * 3600_000).getUTCFullYear();
+    act(() => {
+      myPlatformsStore.set(["pc", "nintendo"]);
+      goalsStore.set({ [year]: 10 });
+      // "sumiu" não está mais como zerado: o favorito é o primeiro da fileira S que ainda é zerado.
+      tierStore.set({ ...EMPTY_TIERS, S: ["sumiu", "celeste"] });
+    });
+    render(<PlayerCardButton items={items} />);
+    fireEvent.click(screen.getByRole("button", { name: "Meu cartão" }));
+    const src = new URL(screen.getByRole("img", { name: "Prévia do seu cartão de jogador" }).getAttribute("src")!, "https://x");
+    expect(src.searchParams.get("p")).toBe("pc,nintendo");
+    expect(src.searchParams.get("m")).toMatch(/^\d+-10$/);
+    expect(src.searchParams.get("s")).toBe("celeste");
+    expect(src.searchParams.get("u")).toBe("celeste");
+    act(() => {
+      myPlatformsStore.set([]);
+      goalsStore.set({});
+      tierStore.set(EMPTY_TIERS);
+    });
   });
 
   it("Esc fecha e o foco volta para o botão", () => {

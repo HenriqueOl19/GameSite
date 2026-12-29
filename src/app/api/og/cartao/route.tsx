@@ -2,6 +2,8 @@ import { ImageResponse } from "next/og";
 import { PER_LEVEL } from "@/lib/browser/nivel";
 import { parseCard } from "@/lib/cartao";
 import { getJogoBase } from "@/lib/catalog/catalog";
+import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
+import type { GameSummary } from "@/lib/catalog/types";
 import { crisUri, loadFonts } from "@/lib/og/fontes";
 import { SITE_URL } from "@/lib/site";
 
@@ -29,10 +31,28 @@ function Stat({ id, value, label, color }: { id: string; value: number; label: s
   return (
     <div
       data-testid={id}
-      style={{ display: "flex", alignItems: "baseline", gap: 18, flex: 1, padding: "20px 28px", background: SHELL_DARK, border: `4px solid ${INK}`, borderRadius: 10 }}
+      style={{ display: "flex", alignItems: "baseline", gap: 18, flex: 1, padding: "14px 26px", background: SHELL_DARK, border: `4px solid ${INK}`, borderRadius: 10 }}
     >
-      <div style={{ display: "flex", fontSize: 88, fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
+      <div style={{ display: "flex", fontSize: 76, fontWeight: 700, color, lineHeight: 1 }}>{value}</div>
       <div style={{ display: "flex", fontSize: 34, color: SOFT }}>{label}</div>
+    </div>
+  );
+}
+
+/** Jogo de destaque (favorito, último zerado): capinha e nome. */
+function MiniGame({ id, label, game }: { id: string; label: string; game: GameSummary }) {
+  return (
+    <div data-testid={id} style={{ display: "flex", alignItems: "center", gap: 18, flex: 1, padding: 12, background: SHELL_DARK, border: `4px solid ${INK}`, borderRadius: 10 }}>
+      {game.coverUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={game.coverUrl} width={66} height={88} style={{ objectFit: "cover", border: `3px solid ${INK}`, borderRadius: 4 }} alt="" />
+      ) : (
+        <div style={{ display: "flex", width: 66, height: 88, background: NAVY, border: `3px solid ${INK}`, borderRadius: 4 }} />
+      )}
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        <div style={{ display: "flex", fontSize: 24, color: "#9aa6d6" }}>{label}</div>
+        <div style={{ display: "flex", fontSize: 29, fontWeight: 700, lineHeight: 1.15, maxHeight: 68, overflow: "hidden" }}>{fit(game.name, 28)}</div>
+      </div>
     </div>
   );
 }
@@ -43,12 +63,21 @@ const FAN: Record<number, number[]> = { 1: [0], 2: [-4, 4], 3: [-6, 0, 6] };
 /** Cartão de jogador para compartilhar (1080 × 1350, retrato do Instagram). Os dados vêm do link (ver lib/cartao.ts). */
 export async function GET(request: Request) {
   const card = parseCard(new URL(request.url).searchParams);
-  const [games, { fonts, pixel, body }] = await Promise.all([
-    Promise.all(card.playing.map((slug) => getJogoBase(slug).catch(() => null))),
+  const lookup = (slug: string | null) => (slug ? getJogoBase(slug).catch(() => null) : Promise.resolve(null));
+  const [games, favorite, last, { fonts, pixel, body }] = await Promise.all([
+    Promise.all(card.playing.map(lookup)),
+    lookup(card.favorite),
+    lookup(card.last),
     loadFonts(`${TITLE}${BRAND}`),
   ]);
   const playing = games.flatMap((g) => (g && g.name ? [g] : []));
-  const coverW = playing.length === 1 ? 300 : playing.length === 2 ? 270 : 232;
+  const highlights = [
+    favorite?.name ? { id: "favorito", label: "Favorito", game: favorite } : null,
+    last?.name ? { id: "ultimo", label: "Último zerado", game: last } : null,
+  ].flatMap((h) => (h ? [h] : []));
+  // No meio da frase, "celular" vai em minúscula.
+  const platforms = joinNames(card.platforms.map((p) => (p === "mobile" ? "celular" : PLATFORM_LABEL[p])));
+  const coverW = playing.length === 1 ? 230 : playing.length === 2 ? 205 : 182;
   const coverH = Math.round((coverW * 4) / 3);
   const maxName = playing.length === 1 ? 40 : playing.length === 2 ? 30 : 26;
   const angles = FAN[playing.length] ?? [];
@@ -88,12 +117,12 @@ export async function GET(request: Request) {
           </div>
 
           {/* O adesivo do cartucho. */}
-          <div style={{ display: "flex", flexDirection: "column", flex: 1, marginTop: 24, padding: "30px 36px 34px", background: AMBER, border: `5px solid ${INK}`, borderRadius: 16, color: NAVY }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1, marginTop: 22, padding: "26px 34px 26px", background: AMBER, border: `5px solid ${INK}`, borderRadius: 16, color: NAVY }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ display: "flex", fontSize: 92, lineHeight: 1, fontFamily: pixel, fontWeight: 600 }}>{TITLE}</div>
+              <div style={{ display: "flex", fontSize: 80, lineHeight: 1, fontFamily: pixel, fontWeight: 600 }}>{TITLE}</div>
               <div style={{ display: "flex", padding: "10px 22px", background: NAVY, color: AMBER, fontSize: 40, fontWeight: 700, borderRadius: 8 }}>{`Nível ${card.level}`}</div>
             </div>
-            <div style={{ display: "flex", marginTop: 18, fontSize: 32, fontWeight: 700, color: "#5a3a0a" }}>Jogando agora</div>
+            <div style={{ display: "flex", marginTop: 12, fontSize: 30, fontWeight: 700, color: "#5a3a0a" }}>Jogando agora</div>
             {playing.length > 0 ? (
               <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", gap: 26, marginTop: 10 }}>
                 {playing.map((g, i) => (
@@ -104,7 +133,7 @@ export async function GET(request: Request) {
                     ) : (
                       <div style={{ display: "flex", width: coverW, height: coverH, background: SHELL_DARK, border: `5px solid ${INK}`, borderRadius: 8 }} />
                     )}
-                    <div style={{ display: "flex", marginTop: 18, fontSize: 28, fontWeight: 700, lineHeight: 1.15, textAlign: "center", justifyContent: "center", maxHeight: 66, overflow: "hidden" }}>
+                    <div style={{ display: "flex", marginTop: 14, fontSize: 26, fontWeight: 700, lineHeight: 1.15, textAlign: "center", justifyContent: "center", maxHeight: 60, overflow: "hidden" }}>
                       {fit(g.name, maxName)}
                     </div>
                   </div>
@@ -113,20 +142,20 @@ export async function GET(request: Request) {
             ) : (
               <div style={{ display: "flex", flex: 1, flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 30 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={crisUri()} width={156} height={182} alt="" />
-                <div style={{ display: "flex", fontSize: 60, fontWeight: 700, lineHeight: 1.1, textAlign: "center" }}>Escolhendo o próximo jogo</div>
+                <img src={crisUri()} width={120} height={140} alt="" />
+                <div style={{ display: "flex", fontSize: 54, fontWeight: 700, lineHeight: 1.1, textAlign: "center" }}>Escolhendo o próximo jogo</div>
               </div>
             )}
           </div>
 
           {/* Números em baixo-relevo. */}
-          <div style={{ display: "flex", gap: 24, marginTop: 28 }}>
+          <div style={{ display: "flex", gap: 24, marginTop: 22 }}>
             <Stat id="zerados" value={card.finished} label={card.finished === 1 ? "zerado" : "zerados"} color={AMBER} />
             <Stat id="fila" value={card.queue} label="na fila" color={PINK} />
           </div>
 
           {/* Progresso até o próximo nível: um bloco por zerado. */}
-          <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 20 }}>
             <div data-testid="progresso" style={{ display: "flex", gap: 8 }}>
               {Array.from({ length: PER_LEVEL }, (_, i) => (
                 <div
@@ -139,9 +168,27 @@ export async function GET(request: Request) {
             <div style={{ display: "flex", fontSize: 30, color: SOFT }}>{toNext === 1 ? `Falta 1 zerado para o nível ${card.level + 1}` : `Faltam ${toNext} zerados para o nível ${card.level + 1}`}</div>
           </div>
 
-          {card.styles.length > 0 && <div style={{ display: "flex", marginTop: 22, fontSize: 34, color: SOFT }}>{`Curte ${joinNames(card.styles)}`}</div>}
+          {card.goal && (
+            <div data-testid="meta" style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 16 }}>
+              <div style={{ display: "flex", width: 178, height: 30, background: SHELL_DARK, border: `4px solid ${INK}`, borderRadius: 4 }}>
+                <div style={{ display: "flex", width: `${Math.round((card.goal.done / card.goal.target) * 100)}%`, height: "100%", background: PINK }} />
+              </div>
+              <div style={{ display: "flex", fontSize: 30, color: SOFT }}>{`Meta do ano: ${card.goal.done} de ${card.goal.target}`}</div>
+            </div>
+          )}
 
-          <div style={{ display: "flex", height: 30 }} />
+          {highlights.length > 0 && (
+            <div style={{ display: "flex", gap: 24, marginTop: 22 }}>
+              {highlights.map((h) => (
+                <MiniGame key={h.id} id={h.id} label={h.label} game={h.game} />
+              ))}
+            </div>
+          )}
+
+          {card.styles.length > 0 && <div style={{ display: "flex", marginTop: 18, fontSize: 31, color: SOFT }}>{`Curte ${joinNames(card.styles)}`}</div>}
+          {platforms && <div style={{ display: "flex", marginTop: 8, fontSize: 31, color: SOFT }}>{`Joga no ${platforms}`}</div>}
+
+          <div style={{ display: "flex", height: 24 }} />
           {/* Contatos dourados na borda de baixo. */}
           <div style={{ display: "flex", justifyContent: "center", gap: 12, padding: "0 30px" }}>
             {Array.from({ length: 16 }, (_, i) => (
