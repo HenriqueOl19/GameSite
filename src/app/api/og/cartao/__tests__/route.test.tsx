@@ -58,6 +58,24 @@ describe("cartão de jogador", () => {
     expect(screen.getByText("The Legend of Zelda: Tear…")).toBeInTheDocument();
   });
 
+  it("mostra quanto falta para o próximo nível, com um bloco por zerado", async () => {
+    getJogoBase.mockResolvedValue(null);
+    await GET(new Request("https://x/api/og/cartao?z=14"));
+    render(captured.el!);
+    expect(screen.getByText("Nível 5")).toBeInTheDocument();
+    expect(screen.getByText("Falta 1 zerado para o nível 6")).toBeInTheDocument();
+    const blocks = screen.getByTestId("progresso").children;
+    expect(blocks).toHaveLength(3);
+    expect([...blocks].filter((b) => b.getAttribute("data-cheio") === "sim")).toHaveLength(2);
+  });
+
+  it("no plural, faltam zerados", async () => {
+    getJogoBase.mockResolvedValue(null);
+    await GET(new Request("https://x/api/og/cartao?z=0"));
+    render(captured.el!);
+    expect(screen.getByText("Faltam 3 zerados para o nível 2")).toBeInTheDocument();
+  });
+
   it("se o IGDB falhar, o cartão sai mesmo assim", async () => {
     getJogoBase.mockRejectedValue(new Error("IGDB"));
     await GET(new Request("https://x/api/og/cartao?j=hades&z=0"));
