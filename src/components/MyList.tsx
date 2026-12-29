@@ -21,6 +21,7 @@ import { formatBRL, parseBRL } from "@/lib/precos/formato";
 import { queueSummary, wishlistTotal } from "@/lib/lista/resumo";
 import type { StorePrice } from "@/lib/precos/types";
 import { RatingBadge } from "./GameCard";
+import { ShelfRoulette } from "./ShelfRoulette";
 import { Recommendations } from "./Recommendations";
 import { ShareListButton } from "./ShareListButton";
 import { PlayerCardButton } from "./PlayerCardButton";
@@ -605,6 +606,11 @@ function ListSection({ status, items: raw, baseId, wish, sub = false }: { status
         )}
       </div>
       {summary && <p className="mt-2 text-sm text-zinc-300">{summary}</p>}
+      {status === "quero" && (
+        <div className="mt-3 flex flex-wrap">
+          <ShelfRoulette items={raw} />
+        </div>
+      )}
       {content}
     </section>
   );
@@ -700,6 +706,9 @@ export function MyList() {
           </Link>
           <Link href="/minha-lista/conquistas" className={TOP_LINK}>
             Conquistas
+          </Link>
+          <Link href="/minha-lista/tier-list" className={TOP_LINK}>
+            Tier list
           </Link>
           <Link href="/minha-lista/ferias" className={TOP_LINK}>
             Calculadora de férias

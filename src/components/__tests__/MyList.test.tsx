@@ -46,6 +46,8 @@ describe("MyList", () => {
     expect(within(quero).getByRole("link", { name: "Elden Ring" })).toBeInTheDocument();
     expect(within(quero).getByRole("link", { name: "Hollow Knight" })).toBeInTheDocument();
     expect(within(quero).queryByRole("link", { name: "Hades" })).not.toBeInTheDocument();
+    // Com 2 ou mais jogos na estante, dá para sortear um.
+    expect(within(quero).getByRole("button", { name: "Sortear um jogo" })).toBeInTheDocument();
     const jogando = screen.getByRole("region", { name: "Jogando agora" });
     expect(within(jogando).getByText("1 jogo")).toBeInTheDocument();
     expect(within(jogando).getByRole("link", { name: /Hades/ })).toBeInTheDocument();
@@ -70,6 +72,7 @@ describe("MyList", () => {
     render(<MyList />);
     expect(screen.getByRole("link", { name: "Minha retrospectiva" })).toHaveAttribute("href", "/minha-lista/retrospectiva");
     expect(screen.getByRole("link", { name: "Calculadora de férias" })).toHaveAttribute("href", "/minha-lista/ferias");
+    expect(screen.getByRole("link", { name: "Tier list" })).toHaveAttribute("href", "/minha-lista/tier-list");
     expect(screen.getByRole("link", { name: "Duelo de jogos" })).toHaveAttribute("href", "/minha-lista/duelo");
     expect(screen.getByRole("link", { name: "Conquistas" })).toHaveAttribute("href", "/minha-lista/conquistas");
   });
