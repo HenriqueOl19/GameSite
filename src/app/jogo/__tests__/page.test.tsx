@@ -247,4 +247,31 @@ describe("página do jogo", () => {
     const script = container.querySelector('script[type="application/ld+json"]');
     expect(JSON.parse(script?.innerHTML ?? "{}")).toMatchObject({ "@type": "VideoGame", name: "Elden Ring" });
   });
+  it("jogo que ainda vai sair no dia certo ganha lembrete no Google Agenda e no celular, sem a trilha", async () => {
+    const future = Math.floor(Date.now() / 1000) + 40 * 86400;
+    getJogo.mockResolvedValue({ ...FULL, release: { timestamp: future, year: 2027, month: 2, quarter: 1, precision: "day" } });
+    await renderPage("elden-ring");
+    const lembrete = screen.getByRole("group", { name: "Lembrar do lançamento" });
+    const google = within(lembrete).getByRole("link", { name: /Google Agenda/ });
+    expect(google.getAttribute("href")).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE/);
+    expect(google).toHaveAttribute("target", "_blank");
+    expect(within(lembrete).getByRole("link", { name: /Calendário do celular/ })).toHaveAttribute("href", "/jogo/elden-ring/lembrete");
+    expect(screen.queryByRole("group", { name: "Ouvir a trilha sonora" })).not.toBeInTheDocument();
+  });
+
+  it("jogo já lançado mostra a trilha sonora no YouTube e no Spotify, sem lembrete", async () => {
+    getJogo.mockResolvedValue(FULL);
+    await renderPage("elden-ring");
+    expect(screen.queryByRole("group", { name: "Lembrar do lançamento" })).not.toBeInTheDocument();
+    const trilha = screen.getByRole("group", { name: "Ouvir a trilha sonora" });
+    expect(within(trilha).getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/results?search_query=Elden%20Ring%20soundtrack");
+    expect(within(trilha).getByRole("link", { name: /Spotify/ })).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("sem dia exato (só o ano), não tem lembrete nem trilha", async () => {
+    getJogo.mockResolvedValue({ ...FULL, release: { timestamp: null, year: 2030, month: null, quarter: null, precision: "year" } });
+    await renderPage("elden-ring");
+    expect(screen.queryByRole("group", { name: "Lembrar do lançamento" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Ouvir a trilha sonora" })).not.toBeInTheDocument();
+  });
 });
