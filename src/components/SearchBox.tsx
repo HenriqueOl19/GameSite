@@ -75,9 +75,15 @@ export function SearchBox() {
     };
   }, []);
 
-  function go(href: string) {
+  /** Fecha as sugestões e tira o foco do campo (no celular, isso também fecha o teclado). */
+  function close() {
     setOpen(false);
     setActive(-1);
+    inputRef.current?.blur();
+  }
+
+  function go(href: string) {
+    close();
     router.push(href);
   }
 
@@ -146,7 +152,11 @@ export function SearchBox() {
     <form
       ref={boxRef}
       role="search"
-      className="relative w-full max-w-md"
+      className={`relative w-full max-w-md ${
+        open
+          ? "max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:z-40 max-sm:flex max-sm:max-w-none max-sm:items-center max-sm:gap-2 max-sm:border-b-2 max-sm:border-zinc-800 max-sm:bg-zinc-950 max-sm:px-4 max-sm:py-3"
+          : ""
+      }`}
       onSubmit={(e) => {
         e.preventDefault();
         const term = query.trim();
@@ -172,7 +182,7 @@ export function SearchBox() {
         aria-expanded={expanded}
         aria-controls={expanded ? listId : undefined}
         aria-activedescendant={activeKey ? optionId(activeKey) : undefined}
-        className="peer w-full rounded-md bg-zinc-800 px-3 py-2 pr-9 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none ring-1 ring-white/10 focus:ring-violet-400"
+        className="peer w-full min-w-0 rounded-md bg-zinc-800 px-3 py-2 pr-9 text-base sm:text-sm text-zinc-100 placeholder:text-zinc-500 outline-none ring-1 ring-white/10 focus:ring-violet-400"
       />
       {/* Dica do atalho: some ao focar ou digitar. */}
       {query === "" && (
@@ -183,12 +193,22 @@ export function SearchBox() {
           /
         </kbd>
       )}
+      {open && (
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Fechar a busca"
+          className="shrink-0 pixel-corners px-2 py-2 text-sm font-bold text-cyan-300 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden"
+        >
+          Fechar
+        </button>
+      )}
       {expanded && (
         <div
           id={listId}
           role="listbox"
           aria-label="Sugestões"
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-96 overflow-y-auto rounded-md bg-zinc-900 p-2 shadow-xl ring-1 ring-white/10"
+          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-96 max-sm:inset-x-3 max-sm:max-h-[70vh] overflow-y-auto rounded-md bg-zinc-900 p-2 shadow-xl ring-1 ring-white/10"
         >
           {recentShown.length > 0 && (
             <div role="group" aria-labelledby={`${listId}-vistos`}>

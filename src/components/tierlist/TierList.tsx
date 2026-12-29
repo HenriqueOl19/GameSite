@@ -20,7 +20,21 @@ const DRAG_TYPE = "text/plain";
 const PLACE_BTN =
   "pixel-corners border-2 border-dashed border-cyan-300/70 bg-cyan-400/10 px-3 py-2 text-sm font-bold text-cyan-200 hover:bg-cyan-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
 
-function GameTile({ item, selected, onPick }: { item: ListItem; selected: boolean; onPick: () => void }) {
+const ORDER_BTN =
+  "grid h-9 min-w-9 place-items-center pixel-corners bg-zinc-800 px-2 text-sm font-bold text-zinc-100 hover:bg-cyan-400 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-zinc-800 disabled:hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300";
+
+function GameTile({
+  item,
+  selected,
+  onPick,
+  onDropHere,
+}: {
+  item: ListItem;
+  selected: boolean;
+  onPick: () => void;
+  /** Soltar outro jogo em cima desta capa o põe antes dela. */
+  onDropHere?: (slug: string) => void;
+}) {
   return (
     <button
       type="button"
@@ -32,6 +46,16 @@ function GameTile({ item, selected, onPick }: { item: ListItem; selected: boolea
         e.dataTransfer.setData(DRAG_TYPE, item.slug);
         e.dataTransfer.effectAllowed = "move";
       }}
+      onDragOver={onDropHere && ((e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      })}
+      onDrop={onDropHere && ((e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const slug = e.dataTransfer.getData(DRAG_TYPE);
+        if (slug && slug !== item.slug) onDropHere(slug);
+      })}
       onClick={onPick}
       className={`relative block h-24 w-[4.5rem] shrink-0 cursor-grab overflow-hidden border-2 bg-zinc-800 transition-transform active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:h-28 sm:w-[5.25rem] ${
         selected ? "-translate-y-1 border-cyan-300 shadow-[3px_3px_0_0_#67e8f9]" : "border-zinc-950 hover:-translate-y-0.5"
@@ -70,10 +94,13 @@ export function TierList() {
   const { rows, pool } = arrange(tiers, finished);
   const chosen = selected ? finished.find((g) => g.slug === selected) : undefined;
   const chosenTier = chosen ? TIERS.find((t) => rows[t].some((g) => g.slug === chosen.slug)) : undefined;
-  const move = (slug: string, tier: Tier | null) => {
-    tierStore.set(place(tiers, slug, tier));
+  const move = (slug: string, tier: Tier | null, before: string | null = null) => {
+    tierStore.set(place(tiers, slug, tier, before));
     setSelected(null);
   };
+  /** Muda a posição dentro da fileira e mantém o jogo escolhido, para apertar de novo. */
+  const reorder = (slug: string, tier: Tier, before: string | null) => tierStore.set(place(tiers, slug, tier, before));
+  const chosenIndex = chosen && chosenTier ? rows[chosenTier].findIndex((g) => g.slug === chosen.slug) : -1;
   const pick = (slug: string) => setSelected((s) => (s === slug ? null : slug));
   const dropOn = (tier: Tier | null) => ({
     onDragOver: (e: DragEvent) => {
@@ -108,7 +135,7 @@ export function TierList() {
           disabled={placedCount === 0}
         />
         <p role="status" className="text-sm text-zinc-300">
-          {chosen ? `Escolha a fileira de ${chosen.name}.` : `${placedCount} de ${finished.length} com nota.`}
+          {chosen ? (chosenTier ? `Mude a fileira de ${chosen.name} ou a posição com as setas.` : `Escolha a fileira de ${chosen.name}.`) : `${placedCount} de ${finished.length} com nota.`}
         </p>
       </div>
 
@@ -120,8 +147,45 @@ export function TierList() {
             </span>
             <div className="flex flex-1 flex-wrap items-center gap-2 p-2">
               {rows[t].map((g) => (
-                <GameTile key={g.slug} item={g} selected={g.slug === selected} onPick={() => pick(g.slug)} />
+                <GameTile
+                  key={g.slug}
+                  item={g}
+                  selected={g.slug === selected}
+                  onPick={() => pick(g.slug)}
+                  onDropHere={(slug) => finished.some((f) => f.slug === slug) && move(slug, t, g.slug)}
+                />
               ))}
+              {chosen && chosenTier === t && (
+                <div role="group" aria-label={`Ordem de ${chosen.name} na fileira`} className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => reorder(chosen.slug, t, rows[t][chosenIndex - 1].slug)}
+                    disabled={chosenIndex === 0}
+                    aria-label={`Mover ${chosen.name} para a esquerda`}
+                    className={ORDER_BTN}
+                  >
+                    <span aria-hidden="true">◀</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => reorder(chosen.slug, t, rows[t][chosenIndex + 2]?.slug ?? null)}
+                    disabled={chosenIndex === rows[t].length - 1}
+                    aria-label={`Mover ${chosen.name} para a direita`}
+                    className={ORDER_BTN}
+                  >
+                    <span aria-hidden="true">▶</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => reorder(chosen.slug, t, rows[t][0].slug)}
+                    disabled={chosenIndex === 0}
+                    aria-label={`Pôr ${chosen.name} em primeiro na fileira ${t}`}
+                    className={ORDER_BTN}
+                  >
+                    Primeiro
+                  </button>
+                </div>
+              )}
               {chosen && chosenTier !== t && (
                 <button type="button" onClick={() => move(chosen.slug, t)} aria-label={`Colocar ${chosen.name} na fileira ${t}`} className={PLACE_BTN}>
                   Pôr em {t}
