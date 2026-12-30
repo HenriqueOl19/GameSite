@@ -13,7 +13,8 @@ import { STYLES } from "@/lib/catalog/styles";
 export const PEDIDO_MAX = 200;
 export const PEDIDOS_POR_MINUTO = 6;
 const ENTENDI_MAX = 200;
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 7000;
+const RETRY_MS = 400;
 /** Um pedido igual fica guardado por 30 dias: a IA só é chamada uma vez para ele. */
 const CACHE_TTL = 2592000;
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
@@ -84,6 +85,10 @@ Transforme o pedido da pessoa em filtros. Use SÓ os valores permitidos e deixe 
 - q: SÓ o nome de um jogo ou série que a pessoa citou (ex.: "Zelda"). Quase sempre fica vazio. Nunca ponha em q plataforma, estilo, gênero, ano ou o próprio pedido. "Parecido com X" NÃO é q: escolha o estilo de X.
 - Se o pedido citar ano ou década, preencha de e ate.
 - entendi: uma frase curta em português explicando o que você vai buscar, começando com "Jogos".
+Exemplos:
+- "corrida pra jogar no sofá com os amigos no ps5" = plataforma playstation, estilo corrida, amigos sofa.
+- "metroidvania curto dos anos 2000" = estilo metroidvania, duracao 10, de 2000, ate 2009.
+- "estratégia com legenda em português pro pc, os melhores" = plataforma pc, estilo estrategia, pt true, ordem nota.
 Se o pedido não for sobre jogos, devolva só entendi explicando que não entendeu.`;
 
 const SCHEMA = {
@@ -109,7 +114,7 @@ const SCHEMA = {
 /** Chama o Gemini. Qualquer falha lança erro, para que o unstable_cache não a guarde. */
 async function askGemini(pedido: string): Promise<{ entendi: string; params: string }> {
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const chamar = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": process.env.GEMINI_API_KEY ?? "", "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -120,6 +125,12 @@ async function askGemini(pedido: string): Promise<{ entendi: string; params: str
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
+  let res = await chamar();
+  // 5xx = modelo sobrecarregado no momento: vale uma segunda tentativa. 429 (cota) não.
+  if (res.status >= 500) {
+    await new Promise((r) => setTimeout(r, RETRY_MS));
+    res = await chamar();
+  }
   if (!res.ok) throw new Error(`Gemini respondeu ${res.status}`);
   const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] };
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -129,7 +140,7 @@ async function askGemini(pedido: string): Promise<{ entendi: string; params: str
   return parsed;
 }
 
-const cachedAsk = unstable_cache(askGemini, ["busca-natural", "v2"], { revalidate: CACHE_TTL });
+const cachedAsk = unstable_cache(askGemini, ["busca-natural", "v3"], { revalidate: CACHE_TTL });
 
 // Limite por pessoa (por IP), em memória: protege a cota gratuita de quem aperta Enter sem parar.
 const recentes = new Map<string, number[]>();

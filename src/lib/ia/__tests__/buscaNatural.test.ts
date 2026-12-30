@@ -137,6 +137,22 @@ describe("interpretarPedido (Gemini)", () => {
     expect(await interpretarPedido("jogo de terror", "1.1.1.1")).toMatchObject({ ok: true });
   });
 
+  it("se o Google estiver sobrecarregado (503), tenta mais uma vez antes de desistir", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(gemini({ entendi: "Jogos de terror.", estilo: "terror" }))
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { interpretarPedido } = await load();
+    expect(await interpretarPedido("jogo de terror", "1.1.1.1")).toMatchObject({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(await interpretarPedido("jogo de luta", "1.1.1.1")).toEqual({ ok: false, motivo: "indisponivel" });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
   it("cada pessoa tem um limite de pedidos por minuto", async () => {
     let n = 0;
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => gemini({ entendi: `Pedido ${n++}` })));
