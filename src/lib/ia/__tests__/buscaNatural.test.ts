@@ -60,6 +60,16 @@ describe("pedido em linguagem natural", () => {
     expect(aiToParams(null)).toBeNull();
   });
 
+  it("descarta o texto livre quando a IA põe nele plataforma, estilo ou o pedido inteiro", async () => {
+    const { aiToParams } = await load();
+    expect(aiToParams({ entendi: "Jogos de RPG", q: "playstation", estilo: "rpg" })?.params).toBe("estilo=rpg");
+    expect(aiToParams({ entendi: "Jogos indie", q: "plataforma indie dos anos 2010 no switch", plataforma: "nintendo" })?.params).toBe(
+      "plataforma=nintendo",
+    );
+    expect(aiToParams({ entendi: "Jogos", q: "jogos de terror" })?.params).toBe("");
+    expect(aiToParams({ entendi: "Jogos da série", q: "Hollow Knight" })?.params).toBe("q=Hollow+Knight");
+  });
+
   it("anos fora de ordem são trocados e a explicação é cortada se vier enorme", async () => {
     const { aiToParams } = await load();
     const r = aiToParams({ entendi: "x".repeat(400), de: 2022, ate: 2015, q: "Zelda" });
