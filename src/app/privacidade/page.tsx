@@ -60,6 +60,13 @@ export default function PrivacidadePage() {
         jogo, use “Deixar de seguir” em <Link href="/conta" className="underline hover:text-white">Minha conta</Link> ou na página do jogo.
       </p>
 
+      <h2 className={H2}>Busca com IA</h2>
+      <p className={P}>
+        Na busca com IA, só o texto do seu pedido é enviado à IA do Google (Gemini), para virar filtros de busca. Nada da sua conta,
+        da sua lista ou do seu aparelho vai junto. Como o Google pode usar esses textos para melhorar os serviços dele, não escreva
+        dados pessoais no pedido.
+      </p>
+
       <h2 className={H2}>Apagar seus dados</h2>
       <p className={P}>
         Em <Link href="/conta" className="underline hover:text-white">Minha conta</Link>, o botão “Excluir minha conta” apaga a conta e

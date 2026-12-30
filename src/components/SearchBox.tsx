@@ -20,7 +20,8 @@ function isTyping(el: Element | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (el as HTMLElement).isContentEditable;
 }
 
-export function SearchBox() {
+/** `ai`: a busca com IA está ligada no site (oferece mandar frases para ela). */
+export function SearchBox({ ai = false }: { ai?: boolean }) {
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -91,10 +92,14 @@ export function SearchBox() {
   const searching = query.trim().length >= 2;
   const visible = searching ? results : EMPTY;
   const recentShown = !searching && query.trim() === "" ? recent.slice(0, RECENT_IN_SEARCH) : [];
+  // Uma frase (3 palavras ou mais) pode ser um pedido para a busca com IA.
+  const askAi = ai && searching && query.trim().split(/\s+/).length >= 3;
+  const aiHref = `/busca?${new URLSearchParams({ pedido: query.trim() }).toString()}`;
   const options: Option[] = [
     ...recentShown.map((g) => ({ href: `/jogo/${g.slug}`, key: `v-${g.slug}` })),
     ...visible.games.map((g) => ({ href: `/jogo/${g.slug}`, key: `g-${g.id}` })),
     ...visible.styles.map((s) => ({ href: `/estilo/${s.slug}`, key: `s-${s.slug}` })),
+    ...(askAi ? [{ href: aiHref, key: "ia" }] : []),
   ];
   const hasResults = options.length > 0;
   const expanded = open && hasResults;
@@ -246,6 +251,19 @@ export function SearchBox() {
                 </button>
               ))}
             </div>
+          )}
+          {askAi && (
+            <button
+              id={optionId("ia")}
+              type="button"
+              role="option"
+              aria-selected={activeKey === "ia"}
+              tabIndex={-1}
+              onClick={() => go(aiHref)}
+              className={`mt-1 block border-t border-white/10 pt-2 font-semibold text-cyan-300 ${optionClass("ia")}`}
+            >
+              {`Perguntar à IA: “${query.trim()}”`}
+            </button>
           )}
         </div>
       )}
