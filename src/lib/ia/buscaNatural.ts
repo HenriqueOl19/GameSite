@@ -30,6 +30,24 @@ export function cleanPedido(raw: string | string[] | undefined): string {
     .slice(0, PEDIDO_MAX);
 }
 
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * Palavras que nunca são nome de jogo: plataformas, estilos de uma palavra e termos de pedido.
+ * O modelo leve às vezes joga essas palavras (ou o pedido inteiro) no texto livre, e aí nada é encontrado.
+ */
+const NAO_E_NOME = new Set([
+  ...PLATFORM_FAMILIES.map(platformSlug),
+  ...STYLES.flatMap((s) => [s.slug, s.name]).map(semAcento).filter((w) => !/[\s/]/.test(w)),
+  ..."playstation ps4 ps5 switch steam celular android iphone jogo jogos game games anos decada curto curtos longo coop online amigo amigos multiplayer portugues dublado legendado gratis".split(" "),
+]);
+const Q_MAX_PALAVRAS = 6;
+
+function textoLivreValido(q: string): boolean {
+  const palavras = semAcento(q).split(/[^a-z0-9-]+/).filter(Boolean);
+  return palavras.length > 0 && palavras.length <= Q_MAX_PALAVRAS && !palavras.some((w) => NAO_E_NOME.has(w));
+}
+
 /** Valida a resposta da IA: só valores que os filtros conhecem entram; sem explicação, não vale. */
 export function aiToParams(raw: unknown): { entendi: string; params: string } | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -43,6 +61,7 @@ export function aiToParams(raw: unknown): { entendi: string; params: string } | 
   for (const key of ["de", "ate", "nota", "duracao"]) {
     if (typeof r[key] === "number" && Number.isInteger(r[key])) params[key] = String(r[key]);
   }
+  if (params.q && !textoLivreValido(params.q)) delete params.q;
   if (r.pt === true) params.pt = "1";
   if (r.gp === true) params.gp = "1";
   return { entendi, params: filtersToParams(parseFilters(params)) };
@@ -62,7 +81,8 @@ Transforme o pedido da pessoa em filtros. Use SÓ os valores permitidos e deixe 
 - pt: true se pedir português/dublado/legendado.
 - gp: true se pedir Game Pass.
 - ordem: ${SEARCH_SORTS.join(", ")} (só se o pedido falar de ordem, ex.: "os melhores" = nota, "lançamentos" = recentes).
-- q: só quando a pessoa pede um jogo ou série pelo nome. "Parecido com X" NÃO é q: escolha o estilo de X.
+- q: SÓ o nome de um jogo ou série que a pessoa citou (ex.: "Zelda"). Quase sempre fica vazio. Nunca ponha em q plataforma, estilo, gênero, ano ou o próprio pedido. "Parecido com X" NÃO é q: escolha o estilo de X.
+- Se o pedido citar ano ou década, preencha de e ate.
 - entendi: uma frase curta em português explicando o que você vai buscar, começando com "Jogos".
 Se o pedido não for sobre jogos, devolva só entendi explicando que não entendeu.`;
 
@@ -109,7 +129,7 @@ async function askGemini(pedido: string): Promise<{ entendi: string; params: str
   return parsed;
 }
 
-const cachedAsk = unstable_cache(askGemini, ["busca-natural", "v1"], { revalidate: CACHE_TTL });
+const cachedAsk = unstable_cache(askGemini, ["busca-natural", "v2"], { revalidate: CACHE_TTL });
 
 // Limite por pessoa (por IP), em memória: protege a cota gratuita de quem aperta Enter sem parar.
 const recentes = new Map<string, number[]>();
