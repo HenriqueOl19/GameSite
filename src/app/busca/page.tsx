@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { AiSearchPanel } from "@/components/AiSearchPanel";
 import { GameGrid } from "@/components/GameGrid";
 import { SearchFiltersForm } from "@/components/SearchFiltersForm";
 import { SurpriseLink } from "@/components/SurpriseLink";
@@ -8,6 +10,7 @@ import { filtersToParams, parseFilters, usesMyConsoles, type SearchFilters, FRIE
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
 import { searchStyles } from "@/lib/catalog/styles";
 import { getMyConsoles } from "@/lib/plataformas/consolesServidor";
+import { cleanPedido, iaDisponivel, interpretarPedido } from "@/lib/ia/buscaNatural";
 import type { GameSummary } from "@/lib/catalog/types";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -48,7 +51,26 @@ function activeChips(f: SearchFilters): { label: string; href: string }[] {
 export default async function SearchPage({ searchParams }: Props) {
   const now = new Date();
   const params = await searchParams;
-  const f = { ...parseFilters(params, now), mine: await getMyConsoles() };
+  // Busca com IA: o pedido vira filtros; se a IA não responder, vira a busca normal pelo texto.
+  const pedido = cleanPedido(params.pedido);
+  let entendi: string | null = null;
+  let aviso: string | null = null;
+  let filterParams: Record<string, string | string[] | undefined> = params;
+  if (pedido) {
+    const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "anonimo";
+    const ia = await interpretarPedido(pedido, ip);
+    if (ia.ok) {
+      entendi = ia.entendi;
+      filterParams = Object.fromEntries(new URLSearchParams(ia.params));
+    } else {
+      aviso =
+        ia.motivo === "limite"
+          ? "Muitos pedidos seguidos. Espere um minuto e tente de novo."
+          : "A busca com IA não respondeu agora. Mostrando a busca normal pelo texto.";
+      filterParams = { q: pedido };
+    }
+  }
+  const f = { ...parseFilters(filterParams, now), mine: await getMyConsoles() };
   const surpriseEmpty = params.surpresa === "vazio";
   const styles = f.q.length >= 2 ? searchStyles(f.q, 10) : [];
   let result: { games: GameSummary[]; hasMore: boolean } | null;
@@ -62,8 +84,14 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <div className="pt-8">
       <h1 className="font-menu text-3xl font-semibold text-white sm:text-4xl">
-        {f.q ? `Resultados para “${f.q}”` : "Buscar jogos"}
+        {entendi ? "Busca com IA" : f.q ? `Resultados para “${f.q}”` : "Buscar jogos"}
       </h1>
+      {iaDisponivel() && <AiSearchPanel pedido={pedido} entendi={entendi} />}
+      {aviso && (
+        <p role="status" className="mt-3 rounded-md bg-amber-500/10 p-3 text-sm text-amber-200">
+          {aviso}
+        </p>
+      )}
       <SearchFiltersForm filters={f} now={now} />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <SurpriseLink query={filtersToParams(f)} />

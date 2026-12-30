@@ -5,6 +5,7 @@ import { MainNav } from "./MainNav";
 import { MobileMenu } from "./MobileMenu";
 import { NotificationBell } from "./NotificationBell";
 import { SearchBox } from "./SearchBox";
+import { iaDisponivel } from "@/lib/ia/buscaNatural";
 
 export function Header() {
   return (
@@ -21,7 +22,7 @@ export function Header() {
         </Link>
         <MainNav />
         <div className="ml-auto flex min-w-0 flex-1 justify-end">
-          <SearchBox />
+          <SearchBox ai={iaDisponivel()} />
         </div>
         <NotificationBell />
         <AccountButton />

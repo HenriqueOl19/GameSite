@@ -181,4 +181,23 @@ describe("SearchBox", () => {
     expect(document.activeElement).not.toBe(input);
     expect(screen.queryByRole("button", { name: "Fechar a busca" })).toBeNull();
   });
+  it("com uma frase (3 palavras ou mais), oferece perguntar à IA", async () => {
+    render(<SearchBox ai />);
+    await typeAndWait("jogo de terror curto");
+    const opt = screen.getByRole("option", { name: "Perguntar à IA: “jogo de terror curto”" });
+    fireEvent.click(opt);
+    expect(push).toHaveBeenCalledWith("/busca?pedido=jogo+de+terror+curto");
+  });
+
+  it("com poucas palavras, não oferece a IA", async () => {
+    render(<SearchBox ai />);
+    await typeAndWait("elden ring");
+    expect(screen.queryByRole("option", { name: /Perguntar à IA/ })).toBeNull();
+  });
+
+  it("sem a IA ligada no site, a frase não vira pedido", async () => {
+    render(<SearchBox />);
+    await typeAndWait("jogo de terror curto");
+    expect(screen.queryByRole("option", { name: /Perguntar à IA/ })).toBeNull();
+  });
 });

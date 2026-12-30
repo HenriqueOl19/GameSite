@@ -7,6 +7,16 @@ vi.mock("@/lib/catalog/catalog", () => ({ explorarJogos: (f: unknown) => explora
 const getMyConsoles = vi.fn();
 vi.mock("@/lib/plataformas/consolesServidor", () => ({ getMyConsoles: () => getMyConsoles() }));
 
+const interpretarPedido = vi.fn();
+let iaOn = true;
+vi.mock("@/lib/ia/buscaNatural", () => ({
+  PEDIDO_MAX: 200,
+  iaDisponivel: () => iaOn,
+  cleanPedido: (v: string | undefined) => (v ?? "").trim(),
+  interpretarPedido: (p: string, ip: string) => interpretarPedido(p, ip),
+}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "7.7.7.7, 10.0.0.1" }) }));
+
 import Page from "../page";
 
 const renderPage = async (searchParams: Record<string, string>) =>
@@ -121,5 +131,56 @@ describe("página de busca com filtros", () => {
     await renderPage({});
     expect(screen.queryByRole("option", { name: "Meus consoles" })).toBeNull();
     expect(screen.getByRole("option", { name: "Todas" })).toHaveValue("");
+  });
+});
+
+describe("busca com IA (pedido em linguagem natural)", () => {
+  beforeEach(() => {
+    interpretarPedido.mockReset();
+    iaOn = true;
+  });
+
+  it("sem a chave da IA configurada, o campo não aparece", async () => {
+    iaOn = false;
+    await renderPage({});
+    expect(screen.queryByRole("search", { name: "Busca com IA" })).toBeNull();
+  });
+
+  it("a página tem o campo para pedir à IA, com exemplos e o aviso de para onde vai o texto", async () => {
+    await renderPage({});
+    const form = screen.getByRole("search", { name: "Busca com IA" });
+    expect(form).toHaveAttribute("action", "/busca");
+    expect(screen.getByRole("textbox", { name: "Descreva o jogo que você procura" })).toHaveAttribute("name", "pedido");
+    expect(screen.getByRole("link", { name: "jogo curto e cooperativo pra jogar no Switch" })).toHaveAttribute(
+      "href",
+      "/busca?pedido=jogo+curto+e+cooperativo+pra+jogar+no+Switch",
+    );
+    expect(screen.getByText(/vai para a IA do Google \(Gemini\)/)).toBeInTheDocument();
+    expect(interpretarPedido).not.toHaveBeenCalled();
+  });
+
+  it("com pedido, aplica os filtros que a IA entendeu e mostra o que ela entendeu", async () => {
+    interpretarPedido.mockResolvedValue({ ok: true, entendi: "Jogos cooperativos e curtos no Nintendo.", params: "plataforma=nintendo&amigos=sofa&duracao=10" });
+    await renderPage({ pedido: "jogo curto coop no switch" });
+    expect(interpretarPedido).toHaveBeenCalledWith("jogo curto coop no switch", "7.7.7.7");
+    expect(screen.getByRole("heading", { level: 1, name: "Busca com IA" })).toBeInTheDocument();
+    expect(screen.getByText("“jogo curto coop no switch”")).toBeInTheDocument();
+    expect(screen.getByText("Jogos cooperativos e curtos no Nintendo.")).toBeInTheDocument();
+    expect(explorarJogos).toHaveBeenCalledWith(expect.objectContaining({ q: "", platform: "nintendo", friends: "sofa", maxHours: 10 }));
+    expect(screen.getByRole("link", { name: "Remover filtro: Nintendo" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Descreva o jogo que você procura" })).toHaveValue("jogo curto coop no switch");
+  });
+
+  it("se a IA não estiver disponível, avisa e faz a busca normal pelo texto", async () => {
+    interpretarPedido.mockResolvedValue({ ok: false, motivo: "indisponivel" });
+    await renderPage({ pedido: "hades" });
+    expect(screen.getByRole("status")).toHaveTextContent("A busca com IA não respondeu agora. Mostrando a busca normal pelo texto.");
+    expect(explorarJogos).toHaveBeenCalledWith(expect.objectContaining({ q: "hades" }));
+  });
+
+  it("muitos pedidos seguidos: pede para esperar um pouco", async () => {
+    interpretarPedido.mockResolvedValue({ ok: false, motivo: "limite" });
+    await renderPage({ pedido: "jogo de terror" });
+    expect(screen.getByRole("status")).toHaveTextContent("Muitos pedidos seguidos. Espere um minuto e tente de novo.");
   });
 });
