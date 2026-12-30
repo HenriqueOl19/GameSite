@@ -77,7 +77,8 @@ export async function GET(request: Request) {
   ].flatMap((h) => (h ? [h] : []));
   // No meio da frase, "celular" vai em minúscula.
   const platforms = joinNames(card.platforms.map((p) => (p === "mobile" ? "celular" : PLATFORM_LABEL[p])));
-  const coverW = playing.length === 1 ? 230 : playing.length === 2 ? 205 : 182;
+  // Cabem no adesivo mesmo com o cartão cheio (meta, favorito, último zerado), sem subir no "Jogando agora".
+  const coverW = playing.length === 1 ? 205 : playing.length === 2 ? 182 : 162;
   const coverH = Math.round((coverW * 4) / 3);
   const maxName = playing.length === 1 ? 40 : playing.length === 2 ? 30 : 26;
   const angles = FAN[playing.length] ?? [];
@@ -124,7 +125,7 @@ export async function GET(request: Request) {
             </div>
             <div style={{ display: "flex", marginTop: 12, fontSize: 30, fontWeight: 700, color: "#5a3a0a" }}>Jogando agora</div>
             {playing.length > 0 ? (
-              <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", gap: 26, marginTop: 10 }}>
+              <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", gap: 26, marginTop: 22 }}>
                 {playing.map((g, i) => (
                   <div key={g.slug} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: playing.length === 1 ? 640 : coverW, transform: `rotate(${angles[i] ?? 0}deg)` }}>
                     {g.coverUrl ? (
@@ -133,7 +134,7 @@ export async function GET(request: Request) {
                     ) : (
                       <div style={{ display: "flex", width: coverW, height: coverH, background: SHELL_DARK, border: `5px solid ${INK}`, borderRadius: 8 }} />
                     )}
-                    <div style={{ display: "flex", marginTop: 14, fontSize: 26, fontWeight: 700, lineHeight: 1.15, textAlign: "center", justifyContent: "center", maxHeight: 60, overflow: "hidden" }}>
+                    <div style={{ display: "flex", width: playing.length === 1 ? 640 : coverW + 24, marginTop: 14, fontSize: playing.length === 3 ? 24 : 26, fontWeight: 700, lineHeight: 1.15, textAlign: "center", justifyContent: "center", maxHeight: 60, overflow: "hidden" }}>
                       {fit(g.name, maxName)}
                     </div>
                   </div>
