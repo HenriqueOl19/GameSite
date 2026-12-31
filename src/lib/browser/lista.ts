@@ -110,19 +110,21 @@ export function setPurchased(slug: string, bought: boolean): void {
   if (item.status !== status) saveToList(item, status);
 }
 
-export type SteamImportEntry = { game: GameSummary; status: ListStatus; minutes: number };
+export type SteamImportEntry = { game: GameSummary; status: ListStatus; minutes?: number };
 
 /**
  * Importação da Steam: jogos novos entram na seção escolhida; os que já estão na lista
- * mantêm a seção e só atualizam as horas. Conectado, vai tudo numa chamada só.
+ * mantêm a seção e só atualizam as horas. Serve também para importar uma lista de nomes (sem horas).
+ * Jogo ainda não lançado só entra como "Quero jogar". Conectado, vai tudo numa chamada só.
  */
 export function importToList(entries: SteamImportEntry[]): void {
   const list = { ...(listStore.get() ?? {}) };
   const now = Date.now();
   const changed: ListItem[] = [];
-  for (const { game, status, minutes } of entries) {
+  for (const { game, status: wanted, minutes } of entries) {
     const prev = list[game.slug];
     const steamMinutes = minutesOf(minutes);
+    const status: ListStatus = allowedStatuses(game, now).includes(wanted) ? wanted : "desejo";
     const item: ListItem = prev
       ? { ...prev, ...(steamMinutes !== undefined ? { steamMinutes } : {}) }
       : {
