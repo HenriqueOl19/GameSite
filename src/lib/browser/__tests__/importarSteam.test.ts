@@ -19,14 +19,14 @@ afterEach(() => {
 
 describe("importar da Steam", () => {
   it("jogos novos entram na seção escolhida, com as horas", () => {
-    vi.spyOn(Date, "now").mockReturnValue(5000);
+    vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
     lista.importToList([
       { game: game(1, "hades"), status: "jogando", minutes: 600 },
       { game: game(2, "celeste"), status: "quero", minutes: 0 },
     ]);
     const j = stored().jogos;
-    expect(j.hades).toMatchObject({ status: "jogando", steamMinutes: 600, addedAt: 5000 });
-    expect(j.celeste).toMatchObject({ status: "quero", steamMinutes: 0, position: 5000 });
+    expect(j.hades).toMatchObject({ status: "jogando", steamMinutes: 600, addedAt: 1_800_000_000_000 });
+    expect(j.celeste).toMatchObject({ status: "quero", steamMinutes: 0, position: 1_800_000_000_000 });
   });
 
   it("jogo que já está na lista mantém a seção e só atualiza as horas", () => {

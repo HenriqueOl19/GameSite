@@ -673,8 +673,11 @@ export function MyList() {
       <>
         <div className="mt-8 border-2 border-dashed border-zinc-700 p-8 text-center">
           <p className="text-zinc-300">Sua lista está vazia. Use o ♡ nos jogos para salvar, ou traga sua biblioteca da Steam.</p>
-          <div className="mt-4 flex justify-center">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
             <SteamImport />
+            <Link href="/minha-lista/dados" className={TOP_LINK}>
+              Importar de uma planilha
+            </Link>
           </div>
           <Link
             href="/em-alta"
@@ -715,6 +718,9 @@ export function MyList() {
           </Link>
           <Link href="/minha-lista/duelo" className={TOP_LINK}>
             Duelo de jogos
+          </Link>
+          <Link href="/minha-lista/dados" className={TOP_LINK}>
+            Importar e baixar
           </Link>
           {signedIn && (
             <Link href={tasteHref} className={TOP_LINK}>
