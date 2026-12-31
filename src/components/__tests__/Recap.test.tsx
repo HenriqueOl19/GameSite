@@ -55,6 +55,28 @@ describe("Retrospectiva", () => {
   });
 });
 
+describe("imagem para o story", () => {
+  it("abre a prévia da imagem vertical com os dados do ano escolhido", async () => {
+    render(<Recap currentYear={2026} />);
+    await screen.findByText("~15 h");
+    fireEvent.click(screen.getByRole("button", { name: "Imagem para o story" }));
+    const dialog = screen.getByRole("dialog");
+    const src = within(dialog).getByRole("img", { name: /retrospectiva/ }).getAttribute("src") ?? "";
+    expect(src).toMatch(/^\/api\/og\/retrospectiva\?/);
+    const q = new URLSearchParams(src.split("?")[1]);
+    expect(q.get("ano")).toBe("2026");
+    expect(q.get("z")).toBe("2");
+    expect(q.get("h")).toBe("15");
+    expect(q.get("m")).toBe("3");
+  });
+
+  it("ano sem zerados não mostra o botão", () => {
+    listStore.set({});
+    render(<Recap currentYear={2026} />);
+    expect(screen.queryByRole("button", { name: "Imagem para o story" })).toBeNull();
+  });
+});
+
 describe("link na Minha lista", () => {
   it("a Minha lista leva à retrospectiva", async () => {
     const { MyList } = await import("../MyList");

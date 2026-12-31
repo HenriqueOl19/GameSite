@@ -7,6 +7,8 @@ import { useList } from "@/lib/browser/lista";
 import { buildRecap, recapYears } from "@/lib/browser/retrospectiva";
 import { useTimesToBeat } from "@/lib/browser/tempos";
 import { PLATFORM_LABEL } from "@/lib/catalog/platforms";
+import { recapImageQuery } from "@/lib/retrospectiva/imagem";
+import { ShareImageButton } from "./ShareImageButton";
 
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 const games = (n: number) => (n === 1 ? "1 jogo zerado" : `${n} jogos zerados`);
@@ -113,6 +115,24 @@ export function Recap({ currentYear }: { currentYear: number }) {
               ))}
             </select>
           </label>
+          {r.games.length > 0 && (
+            <ShareImageButton
+              label="Imagem para o story"
+              icon={
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="6" y="2" width="12" height="20" rx="2" />
+                  <path d="M10 18h4" />
+                </svg>
+              }
+              title={`Sua retrospectiva ${r.year}`}
+              subtitle="No tamanho do story do Instagram. Também serve para o WhatsApp."
+              src={`/api/og/retrospectiva?${recapImageQuery(r)}`}
+              fileName={`retrospectiva-${r.year}-savepoint.png`}
+              alt={`Prévia da sua retrospectiva ${r.year}`}
+              shareTitle={`Minha retrospectiva ${r.year} no SavePoint`}
+              aspect="aspect-[9/16]"
+            />
+          )}
           {r.games.length > 0 && (
             <button
               type="button"
